@@ -1,3 +1,4 @@
+import { Compartilhar } from '../components/Compartilhar';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { COMISSAO_REDUZIDA } from '../lib/regras';
@@ -62,6 +63,12 @@ export function PerfilPage() {
         <span className="row" style={{ flexWrap: 'nowrap', gap: 10 }}><Moeda tamanho={26} /><span><span className="eyebrow" style={{ display: 'block' }}>Meus celus</span><b className="num" style={{ fontSize: 20, fontWeight: 500 }}>{saldo}</b></span></span>
         <span className="hint" style={{ textAlign: 'right' }}>{reservado ? <>{reservado} guardados<br /></> : null}Ver e usar ›</span>
       </Link>
+
+      <div className="box convite">
+        <b>Convide amigos para a Celus</b>
+        <span className="hint">Ganhe <b>50 celus</b> por amigo que entrar pelo seu link e verificar a identidade. E +3 celus cada vez que divulgar.</span>
+        <Compartilhar d={{ rotulo: 'Convite', titulo: 'Vem pra Celus', sub: 'Espaços, serviços, eventos e amizades por perto, na hora que você precisa.', caminho: '/entrar' }} rotulo="Convidar amigos" />
+      </div>
 
       <Link to="/amizade" className="box am-entrada">
         <span className="entrada-ic am-cor" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="8" cy="8" r="3" /><circle cx="16" cy="8" r="3" /><path d="M2.5 19c.5-3 2.8-5 5.5-5 1.6 0 3 .6 4 1.7 1-1.1 2.4-1.7 4-1.7 2.7 0 5 2 5.5 5" /></svg></span>

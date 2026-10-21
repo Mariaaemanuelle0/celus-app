@@ -1,3 +1,4 @@
+import { Compartilhar } from '../components/Compartilhar';
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Voltar, toast, useAgora, useLocalizacao } from '../components/ui';
@@ -104,6 +105,7 @@ export function ComunidadePage() {
       <p className="desc">{c.descricao}</p>
       {c.regras && <div className="manual">{c.regras}</div>}
       <button className={`btn ${membro ? 'ghost' : ''}`} style={{ marginTop: 14 }} onClick={() => { alternarComunidade(c.id); toast(membro ? 'Você saiu da comunidade' : 'Você entrou. Avisamos dos próximos encontros'); }}>{membro ? 'Sair da comunidade' : 'Participar'}</button>
+      <Compartilhar d={{ rotulo: 'Comunidade', titulo: c.nome, sub: `${c.atividade} em ${c.bairro}. Vem junto!`, caminho: `/comunidade/${c.id}`, cor: '#5ED3E8' }} rotulo="Convidar para a comunidade" />
 
       {meus.length > 0 && (
         <div className="membros">{meus.map((m) => <Link key={m} to={`/pessoa/${m}`} className="avatar mini" title={usuarios[m].nome}>{usuarios[m].foto ? <img src={usuarios[m].foto} alt={usuarios[m].nome} /> : usuarios[m].nome.slice(0, 1)}</Link>)}</div>

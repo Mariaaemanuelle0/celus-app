@@ -1,0 +1,21 @@
+const {chromium}=require('playwright');const S=__dirname,U=process.env.CELUS_URL||'http://localhost:4173';
+(async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,geolocation:{latitude:-23.5505,longitude:-46.6333},permissions:['geolocation'],acceptDownloads:true});
+const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));p.setDefaultTimeout(10000);
+const log=(...a)=>console.log(...a);const O=S+'/../../.teste-saida/';const step=async(n,f)=>{try{await f()}catch(e){log('FAIL',n,e.message.split('\n')[0]);await p.screenshot({path:O+'falha-'+n+'.png'});}};
+const cad=async(n,e)=>{await p.click('text=Criar conta');await p.fill('#c-nome',n);await p.fill('#c-email',e);await p.fill('#c-senha','12345678');await p.fill('#c-nasc','1990-05-01');await p.check('#c-aceite');await p.click('button:has-text("Continuar")');await p.waitForURL('**/verificar');await p.setInputFiles('#v-doc',S+'/foto.jpg');await p.setInputFiles('#v-selfie',S+'/foto.jpg');await p.click('text=Enviar para verificação');await p.waitForURL(U+'/');};
+const saldo=async()=>{await p.goto(U+'/perfil',{waitUntil:'commit'});await p.waitForSelector('.walletmini b');return Number((await p.textContent('.walletmini b')).trim());};
+const expect=(n,v,w)=>{if(String(v)!==String(w))log('FAIL',n,'esperado',w,'veio',v);else log(n,'ok',v);};
+let uidA='';
+await step('compartilhar',async()=>{await p.goto(U+'/entrar');await cad('Ana Divulga','ana@x.com');uidA=await p.evaluate(()=>JSON.parse(localStorage.getItem('celus-db-v1')).sessao);
+  const antes=await saldo();
+  const [dl]=await Promise.all([p.waitForEvent('download'),p.click('.convite button:has-text("Convidar amigos")')]);await dl.saveAs(O+'story-convite.png');
+  await p.waitForSelector('.toast');log('toast:',await p.textContent('.toast'));
+  for(let i=0;i<3;i++){await Promise.all([p.waitForEvent('download'),p.click('.convite button:has-text("Convidar amigos")')]);await p.waitForTimeout(300);}
+  expect('máximo 3 por dia',await saldo()-antes,9);
+  await p.goto(U+'/anuncio/s17',{waitUntil:'commit'});await p.waitForSelector('.coracao.compartilhar');const [dl2]=await Promise.all([p.waitForEvent('download'),p.click('.coracao.compartilhar')]);await dl2.saveAs(O+'story-evento.png');log('evento compartilhado');});
+await step('convite',async()=>{const antes=await saldo();await p.click('text=Sair da conta');await p.waitForURL('**/entrar');
+  await p.goto(U+'/entrar?c='+uidA);await cad('Beto Amigo','beto@x.com');
+  const conv=await p.evaluate(()=>{const d=JSON.parse(localStorage.getItem('celus-db-v1'));return d.usuarios[d.sessao].convidadoPor;});expect('convidado por Ana',conv,uidA);
+  await p.click('text=Perfil');await p.click('text=Sair da conta');await p.click('text=Já tenho conta');await p.fill('#e-email','ana@x.com');await p.fill('#e-senha','12345678');await p.click('button:has-text("Entrar")');await p.waitForURL(U+'/');
+  expect('Ana ganhou o convite',await saldo()-antes,50);await p.goto(U+'/notificacoes');await p.waitForSelector('text=pelo seu convite');log('aviso:',(await p.textContent('main')).match(/Beto entrou[^!]*!/)?.[0]);});
+log('errors',errs);await b.close();})();

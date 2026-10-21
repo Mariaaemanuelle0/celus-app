@@ -4,6 +4,9 @@ import './index.css'
 import App from './App.tsx'
 import { iniciarConta } from './store/conta'
 import { iniciarTema } from './lib/tema'
+import { guardarConvite } from './lib/convite'
+
+guardarConvite()
 
 iniciarTema()
 iniciarConta()

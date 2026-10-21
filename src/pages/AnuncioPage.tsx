@@ -1,10 +1,11 @@
+import { Compartilhar } from '../components/Compartilhar';
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ACESSO, CATEGORIAS, COMODIDADES, PROFISSOES } from '../data/catalogo';
 import type { Anuncio, Extra } from '../data/types';
 import { IconeCategoria, Miniatura, Moeda, Voltar, toast, useLocalizacao } from '../components/ui';
 import { StoryRing } from '../components/Stories';
-import { brl, dataEvento, rotuloHoras, virgula } from '../lib/format';
+import { brl, dataEvento, rotuloHoras, rotuloPreco, virgula } from '../lib/format';
 import { distanciaKm, formatarDistancia } from '../lib/geo';
 import { MAX_INGRESSOS_COMPRA, SLOTS, TAXA_INGRESSO, TAXA_SERVICO, bloqueadoPorConferencia, jornada, quantidadeServico, slotDe, taxaUsuarioDe } from '../lib/regras';
 import { Pagamento as PagamentoModal } from '../components/Pagamento';
@@ -136,6 +137,8 @@ export function AnuncioPage() {
         <Miniatura a={a} grande />
         <div className="capa-acoes">
           <Voltar />
+          <span className="sp" />
+          <Compartilhar redondo d={{ rotulo: a.evento ? 'Evento' : sub || cat.nome, titulo: a.titulo, sub: a.evento ? `${dataEvento(a.evento.inicio)}, ${a.bairro}` : `${rotuloPreco(a)} em ${a.bairro}`, caminho: `/anuncio/${a.id}`, cor: cat.cor }} />
           <button className="coracao" aria-pressed={salvo} aria-label={salvo ? 'Tirar do livro dos sonhos' : 'Guardar no livro dos sonhos'} onClick={() => { alternarSonho(a.id); toast(salvo ? 'Saiu do livro dos sonhos' : 'Guardado no livro dos sonhos'); }}>
             <svg viewBox="0 0 24 24" fill={salvo ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" /></svg>
           </button>

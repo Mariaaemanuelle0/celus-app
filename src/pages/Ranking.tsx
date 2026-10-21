@@ -1,3 +1,4 @@
+import { Compartilhar } from '../components/Compartilhar';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Moeda, Voltar } from '../components/ui';
@@ -80,6 +81,8 @@ export function RankingPage() {
       ) : (
         <p className="hint" style={{ marginTop: 14 }}>{tipo === 'comercios' ? <>Você aparece no ranking de pessoas. Tem comércio, espaço ou academia? <Link to="/renda/anunciar">Anuncie</Link> e ganhe 100 celus quando a curadoria aprovar.</> : 'Sua conta anuncia na Celus, então você aparece no ranking dos comércios.'}</p>
       )}
+
+      {minhaPos >= 0 && <Compartilhar d={{ rotulo: 'Ranking Celus', titulo: `${minhaPos + 1}º lugar ${DO[p]}`, sub: `${aoVivo[minhaPos].pontos} celus ganhos usando a Celus`, caminho: '/ranking', cor: '#F5C451' }} rotulo="Compartilhar minha posição" />}
 
       <h2>Campeões {PASSADO[p]}</h2>
       <div className="box rk-coroa"><Podio top={coroados} p={p} /></div>

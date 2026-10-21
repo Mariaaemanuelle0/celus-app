@@ -1,3 +1,4 @@
+import { Compartilhar } from '../components/Compartilhar';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Moeda, Voltar, toast, useAgora } from '../components/ui';
@@ -79,6 +80,7 @@ export function LoteriaPage() {
         {est.concursos[0]?.acumulou && <span className="lot-acumulou">Acumulou!</span>}
         <span className="hint">Apostas fecham em <Relogio ate={prox.fecha} /></span>
       </div>
+      <Compartilhar d={{ rotulo: NOME_LOTERIA, titulo: `Prêmio de ${fmt(premio)} celus`, sub: `Concurso ${numeroConcurso(prox.dia)}, ${dataCurta(prox.dia)} às ${LOT_HORA} h. Acerte 3 elementos do mar!`, caminho: '/loteria', cor: '#5ED3E8' }} rotulo="Chamar amigos para jogar" />
 
       <div className="row" style={{ justifyContent: 'space-between', margin: '22px 0 10px' }}>
         <h2 style={{ margin: 0 }}>Seu jogo <span className="hint num">{escolha.length}/{LOT_ESCOLHE}</span></h2>

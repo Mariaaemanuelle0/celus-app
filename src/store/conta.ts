@@ -3,7 +3,8 @@
 import type { User } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
 import type { Usuario } from '../data/types';
-import { ganhar, ler, mudar } from './db';
+import { bonusConvite, ganhar, ler, mudar } from './db';
+import { conviteGuardado, limparConvite } from '../lib/convite';
 
 export const noServidor = !!supabase;
 type Res = { ok: true } | { ok: false; erro: string };
@@ -34,9 +35,11 @@ async function carregarPerfil(user: User): Promise<Res> {
       verificacao: p.verificacao, equipeCelus: p.equipe, albumPublico: p.album_publico, privacidade: p.privacidade,
       foto: p.foto_url ?? undefined, bio: p.bio ?? undefined, criadoEm: ant?.criadoEm ?? new Date(p.criado_em).getTime(),
     };
+    if (!ant) { const c = conviteGuardado(); if (c && c !== p.id) u.convidadoPor = c; limparConvite(); }
     d.usuarios[p.id] = u;
     d.sessao = p.id;
     if (!ant) ganhar(d, p.id, 'boasvindas', 'Boas-vindas à Celus');
+    bonusConvite(d, p.id);
   });
   return { ok: true };
 }

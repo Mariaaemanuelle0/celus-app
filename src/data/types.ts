@@ -98,6 +98,9 @@ export type Usuario = {
   saudeMes?: string;
   /** Blocos do perfil que outras pessoas podem ver. */
   privacidade?: { comunidades: boolean; eventos: boolean; lugares: boolean };
+  /** Quem convidou (link compartilhado) e se o bônus de convite já foi pago. */
+  convidadoPor?: string;
+  conviteCreditado?: boolean;
   /** Buscar amizade: como a pessoa se identifica e o que procura. */
   sexo?: Sexo;
   amizade?: PrefsAmizade;

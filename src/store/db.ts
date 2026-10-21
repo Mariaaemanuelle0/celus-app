@@ -214,3 +214,15 @@ export function pagarReservado(d: DB, de: string, para: string, v: number, txt: 
   b.saldo += v; b.hist.unshift({ t: Date.now(), txt: `Recebido: ${txt}`, v });
   d.carteiras[para] = b;
 }
+
+/* ---------- Convites ---------- */
+/** Quem entrou pelo link de alguém e verificou a identidade rende o bônus de convite para quem convidou (uma vez). */
+export function bonusConvite(d: DB, uid: string) {
+  const u = d.usuarios[uid];
+  if (!u || u.verificacao !== 'verificado' || !u.convidadoPor || u.conviteCreditado || u.convidadoPor === uid) return;
+  const quem = d.usuarios[u.convidadoPor];
+  if (!quem) return;
+  u.conviteCreditado = true;
+  const v = ganhar(d, quem.id, 'convite', `Convite: ${u.nome.split(' ')[0]} entrou na Celus`);
+  if (v) notificar(d, quem.id, `${u.nome.split(' ')[0]} entrou na Celus pelo seu convite. Você ganhou ${v} celus!`, '/celus');
+}

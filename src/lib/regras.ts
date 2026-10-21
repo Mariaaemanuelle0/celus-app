@@ -152,6 +152,8 @@ export const GANHOS: Ganho[] = [
   { chave: 'aval4', txt: 'Ser avaliado com 4 estrelas', v: 10 },
   { chave: 'boanota', txt: 'Manter nota 4,5 ou mais (com 3 avaliações ou mais)', v: 30, mensal: true },
   { chave: 'story', txt: 'Postar story no local', v: 5, limite: 3 },
+  { chave: 'compartilhar', txt: 'Divulgar a Celus no Instagram ou onde quiser', v: 3, limite: 3 },
+  { chave: 'convite', txt: 'Amigo que entrou pelo seu link e verificou a identidade', v: 50 },
   { chave: 'curtida', txt: 'Receber curtida no story', v: 1, limite: 20 },
 ];
 /** Na Feira do Polvo nada sai de graça: o menor valor é 5 celus. */

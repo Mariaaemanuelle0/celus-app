@@ -10,7 +10,8 @@ import type { EstadoLoteria } from '../data/types';
 import { ranking } from '../lib/ranking';
 import { quantidadeServico } from '../lib/regras';
 import { atualizarPerfilServidor, cadastrarServidor, enviarDocumentoServidor, entrarServidor, excluirContaServidor, noServidor, sairServidor, salvarPreferencias } from './conta';
-import { carteiraDe, devolverCelus, ganhar, ler, mudar, notificar, novoId, pagarReservado, reservarCelus, type DB } from './db';
+import { conviteGuardado, limparConvite } from '../lib/convite';
+import { bonusConvite, carteiraDe, devolverCelus, ganhar, ler, mudar, notificar, novoId, pagarReservado, reservarCelus, type DB } from './db';
 
 const DIA = 86_400_000;
 const quandoTxt = (t: number) => new Date(t).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
@@ -45,7 +46,8 @@ export async function cadastrar(dados: { nome: string; email: string; senha: str
   const senhaHash = await hash(dados.senha);
   const id = novoId();
   mudar((d) => {
-    d.usuarios[id] = { id, nome: dados.nome.trim(), email, senhaHash, nascimento: dados.nascimento, verificacao: 'nao_enviado', equipeCelus: false, albumPublico: false, criadoEm: Date.now(), privacidade: { comunidades: true, eventos: true, lugares: false } };
+    d.usuarios[id] = { id, nome: dados.nome.trim(), email, senhaHash, nascimento: dados.nascimento, verificacao: 'nao_enviado', equipeCelus: false, albumPublico: false, criadoEm: Date.now(), privacidade: { comunidades: true, eventos: true, lugares: false }, convidadoPor: conviteGuardado() ?? undefined };
+    limparConvite();
     d.sessao = id;
     ganhar(d, id, 'boasvindas', 'Boas-vindas à Celus');
   });
@@ -66,7 +68,7 @@ export const sair = () => (noServidor ? sairServidor() : mudar((d) => { d.sessao
 export async function enviarDocumento(doc: string, selfie: string): Promise<Resultado> {
   const id = sessao(); if (!id) return falha('Entre na sua conta.');
   if (noServidor) return enviarDocumentoServidor(doc, selfie);
-  mudar((d) => { d.usuarios[id].verificacao = 'verificado'; d.usuarios[id].foto = selfie; bonusPerfil(d, id); });
+  mudar((d) => { d.usuarios[id].verificacao = 'verificado'; d.usuarios[id].foto = selfie; bonusPerfil(d, id); bonusConvite(d, id); });
   return { ok: true };
 }
 
@@ -1183,3 +1185,12 @@ export function bloquearPessoa(conexaoId: string, motivo?: string) {
   });
 }
 export const resolverDenunciaPessoa = (id: string) => mudar((d) => { d.denunciasPessoas = d.denunciasPessoas.filter((x) => x.id !== id); });
+
+/* ---------- Divulgar a Celus ---------- */
+/** Compartilhou no Instagram ou em outro app: +3 celus, até 3 vezes por dia. */
+export function bonusCompartilhar(titulo: string): number {
+  const uid = sessao(); if (!uid) return 0;
+  let v = 0;
+  mudar((d) => { v = ganhar(d, uid, 'compartilhar', `Divulgou: ${titulo.slice(0, 40)}`); });
+  return v;
+}
