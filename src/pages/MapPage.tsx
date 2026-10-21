@@ -10,7 +10,10 @@ import { buscarEndereco } from '../lib/endereco';
 import { centroPiloto, distanciaKm, formatarDistancia, type Ponto } from '../lib/geo';
 import { brl, dataEvento, nota, precoBase, rotuloPreco, virgula } from '../lib/format';
 import { SLOTS, slotDe } from '../lib/regras';
-import { COR_CSS, leitura } from '../lib/semaforo';
+import { COR_CSS, PERIODO_TXT, leitura } from '../lib/semaforo';
+import { agendaProxima } from '../lib/agenda';
+import { CartaoAgenda } from '../components/Agenda';
+import { celulaSemaforo } from '../lib/regras';
 import { marcarSemaforo } from '../store/acoes';
 import { useDB } from '../store/db';
 
@@ -40,13 +43,13 @@ function celulasSemaforo(centro: Ponto, marcas: Parameters<typeof leitura>[2]): 
   return out;
 }
 
-function Semaforo({ centro, colorir, setColorir }: { centro: Ponto; colorir: boolean; setColorir: (v: boolean) => void }) {
+function Semaforo({ centro, gps, colorir, setColorir }: { centro: Ponto; gps: Ponto | null; colorir: boolean; setColorir: (v: boolean) => void }) {
   const [aberto, setAberto] = useState(false);
   const marcas = useDB((d) => d.semaforo);
   const slot = slotDe();
   const l = leitura(centro, slot, marcas);
   const aceso = { vermelho: 1, amarelo: 2, verde: 3, sem: 0 }[l.cor];
-  const OPC: [1 | 2 | 3, string, string, string][] = [[3, 'Verde', 'Tranquilo', 'var(--ok)'], [2, 'Amarelo', 'Atenção', 'var(--warn)'], [1, 'Vermelho', 'Não me sinto seguro', 'var(--bad)']];
+  const OPC: [1 | 2 | 3, string, string, string][] = [[3, 'Verde', 'Tranquilo', 'var(--ok)'], [2, 'Amarelo', 'Atenção', 'var(--warn)'], [1, 'Vermelho', 'Inseguro', 'var(--bad)']];
   return (
     <>
       <button className="sema" aria-label={`Semáforo de segurança: ${l.rotulo}`} aria-expanded={aberto} onClick={() => setAberto(!aberto)}>
@@ -54,14 +57,16 @@ function Semaforo({ centro, colorir, setColorir }: { centro: Ponto; colorir: boo
       </button>
       {aberto && (
         <div className="semapop">
-          <div className="row" style={{ flexWrap: 'nowrap' }}><b className="sp" style={{ fontSize: 13 }}>Aqui, {SLOTS[slot].toLowerCase()}</b><button className="x" onClick={() => setAberto(false)} aria-label="Fechar">×</button></div>
-          <div style={{ fontSize: 13, margin: '2px 0 10px' }}><b style={{ color: l.cor === 'sem' ? 'var(--muted)' : COR_CSS[l.cor] }}>{l.rotulo}</b> <span className="hint">{l.n} marcações</span></div>
-          <div className="hint" style={{ marginBottom: 6 }}>Como está para você agora?</div>
-          <div className="row" style={{ gap: 6, flexWrap: 'nowrap' }}>
-            {OPC.map(([n, nome, desc, cor]) => (
-              <button key={n} className="semaopt" style={{ ['--c' as string]: cor }} aria-label={`${nome}: ${desc}`} onClick={() => { const g = marcarSemaforo(centro, n); toast(g ? `Semáforo marcado. Você ganhou ${g} celus` : 'Semáforo marcado'); }}><i />{nome}</button>
-            ))}
-          </div>
+          <div className="row" style={{ flexWrap: 'nowrap' }}><span className="sp hint" style={{ fontSize: 12.5 }}>A sensação de quem passou por aqui {PERIODO_TXT[slot] ?? SLOTS[slot].toLowerCase()}</span><button className="x" onClick={() => setAberto(false)} aria-label="Fechar">×</button></div>
+          <div style={{ margin: '4px 0 12px' }}><b style={{ fontSize: 18, color: l.cor === 'sem' ? 'var(--muted)' : COR_CSS[l.cor] }}>{l.rotulo}</b> <span className="hint">{l.n} {l.n === 1 ? 'pessoa marcou' : 'pessoas marcaram'} nos últimos 30 dias</span></div>
+          {gps ? <>
+            <div className="hint" style={{ marginBottom: 6 }}>E você, como se sente onde está agora?</div>
+            <div className="row" style={{ gap: 6, flexWrap: 'nowrap' }}>
+              {OPC.map(([n, nome, desc, cor]) => (
+                <button key={n} className="semaopt" style={{ ['--c' as string]: cor }} aria-label={`${nome}: ${desc}`} onClick={() => { const g = marcarSemaforo(gps, n); setAberto(false); toast(g ? `Obrigado! Você ganhou ${g} celus` : 'Obrigado por marcar'); }}><i />{desc}</button>
+              ))}
+            </div>
+          </> : <p className="hint" style={{ margin: 0 }}>Ative a localização para marcar a sensação de onde você está.</p>}
           <label className="check" style={{ marginTop: 10 }}><input type="checkbox" checked={colorir} onChange={(e) => setColorir(e.target.checked)} /><span>Colorir o mapa</span></label>
           <p className="hint" style={{ marginTop: 6 }}>Percepção de quem passou por aqui, não garantia.</p>
         </div>
@@ -91,6 +96,9 @@ export function MapPage() {
   const [indo, setIndo] = useState(false);
 
   useEffect(() => { if (gps && seguindoGps) setCentro(gps); }, [gps, seguindoGps]);
+  const encontros = useDB((d) => d.encontros);
+  const comunidades = useDB((d) => d.comunidades);
+  const agenda = useMemo(() => agendaProxima(anuncios, encontros, comunidades, centro).slice(0, 8), [anuncios, encontros, comunidades, centro]);
 
   const termo = semAcento(busca.trim());
   const todos = useMemo(() => anuncios
@@ -147,6 +155,7 @@ export function MapPage() {
         </div>
         {cat && (
           <div className="trilho sub">
+            {cat === 'eventos' && <Link to="/vai-rolar" className="chip ag-chip">Vai rolar</Link>}
             {Object.entries(CATEGORIAS[cat].subs).map(([k, n]) => <button key={k} className="chip" aria-pressed={sub === k} onClick={() => { setSub(sub === k ? null : k); setProf(null); }}>{n}</button>)}
           </div>
         )}
@@ -158,13 +167,22 @@ export function MapPage() {
       </div>
 
       <div className="mapa-lado">
-        <Semaforo centro={centro} colorir={colorir} setColorir={setColorir} />
+        <Semaforo centro={centro} gps={gps} colorir={colorir} setColorir={setColorir} />
         <button className={`mbtn ${mudarPonto ? 'on' : ''}`} onClick={() => setMudarPonto(!mudarPonto)} aria-label="Mudar ponto de busca" title="Mudar ponto de busca">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="7" /><path d="M12 2v4M12 18v4M2 12h4M18 12h4" /></svg>
         </button>
         {gps && !seguindoGps && <button className="mbtn" onClick={() => setSeguindoGps(true)} aria-label="Voltar para minha localização" title="Minha localização"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor"><path d="M12 2l7 19-7-4-7 4z" /></svg></button>}
       </div>
       {mudarPonto && <div className="picknote">Toque no mapa onde você vai estar</div>}
+      {gps && !mudarPonto && <PerguntaSensacao gps={gps} />}
+      {!cat && !sel && !lista && !termo && !mudarPonto && agenda.length > 0 && (
+        <div className="ag-vitrine" aria-label="Rolando agora e vai rolar">
+          <div className="ag-trilho">
+            {agenda.map((i) => <CartaoAgenda key={i.id} i={i} compacto />)}
+            <Link to="/vai-rolar" className="box ag-item compacto ag-mais"><b>Ver tudo que vai rolar</b><span className="hint">Próximos 14 dias</span></Link>
+          </div>
+        </div>
+      )}
 
       <section className={`folha ${lista ? 'aberta' : ''}`} aria-label="Lugares encontrados">
         {escolhido && !lista ? (
@@ -249,5 +267,40 @@ function Cartao({ a, d }: { a: Anuncio; d: number }) {
         </span>
       </div>
     </Link>
+  );
+}
+
+/**
+ * Quando a pessoa está num lugar, o app pergunta uma vez como ela se sente ali, só com as três cores.
+ * Não pergunta de novo no mesmo lugar e período por 3 horas, nem se ela já marcou.
+ */
+function PerguntaSensacao({ gps }: { gps: Ponto }) {
+  const uid = useDB((d) => d.sessao);
+  const marcas = useDB((d) => d.semaforo);
+  const slot = slotDe();
+  const cell = celulaSemaforo(gps);
+  const chave = `celus-sensacao:${cell}:${slot}`;
+  const [visivel, setVisivel] = useState(false);
+  const jaMarcou = marcas.some((m) => m.userId === uid && m.cell === cell && m.slot === slot && Date.now() - m.t < 3 * 3600_000);
+  useEffect(() => {
+    let dispensou = false;
+    try { const t = Number(localStorage.getItem(chave)); dispensou = !!t && Date.now() - t < 3 * 3600_000; } catch { /* sem armazenamento */ }
+    if (jaMarcou || dispensou) { setVisivel(false); return; }
+    const id = setTimeout(() => setVisivel(true), 4000);
+    return () => clearTimeout(id);
+  }, [chave, jaMarcou]);
+  if (!visivel) return null;
+  const fechar = () => { try { localStorage.setItem(chave, String(Date.now())); } catch { /* sem armazenamento */ } setVisivel(false); };
+  const marcar = (n: 1 | 2 | 3) => { const g = marcarSemaforo(gps, n); setVisivel(false); toast(g ? `Obrigado! Você ganhou ${g} celus` : 'Obrigado por marcar'); };
+  return (
+    <div className="sensacao" role="dialog" aria-label="Como você se sente aqui?">
+      <span className="sp"><b>Como você se sente aqui agora?</b><span className="hint" style={{ display: 'block' }}>Anônimo. Ajuda quem vai passar por aqui.</span></span>
+      <span className="sensacao-cores">
+        {([[3, 'var(--ok)', 'Tranquilo'], [2, 'var(--warn)', 'Atenção'], [1, 'var(--bad)', 'Inseguro']] as const).map(([n, cor, nome]) => (
+          <button key={n} style={{ ['--c' as string]: cor }} onClick={() => marcar(n)} aria-label={nome} title={nome}><i /></button>
+        ))}
+      </span>
+      <button className="x" onClick={fechar} aria-label="Agora não">×</button>
+    </div>
   );
 }

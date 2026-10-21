@@ -84,7 +84,7 @@ export function sementesComunidade(): { comunidades: Comunidade[]; encontros: En
     { id: 'c4', nome: 'Futevôlei na Areia', atividade: 'Futevôlei', descricao: 'Rachões no fim da tarde. Todos os níveis.', regras: 'Bola de cada um, rede do grupo.', ...em(-1, 0.7), bairro: 'Vila', criadorId: 'demo-bia', membros: [], membrosBase: 58, criadoEm: 0 },
   ];
   const encontros: Encontro[] = [
-    { id: 'e1', comunidadeId: 'c1', organizadorId: 'demo-rafa', titulo: 'Longão de sábado, 8 km', descricao: 'Ritmo confortável, volta no lago.', local: 'Portão principal do parque', inicio: dia(2, 7), fim: dia(2, 8, 30), vagas: 40, caucao: 0, prazoCancelH: 2, presencas: [] },
+    { id: 'e1', comunidadeId: 'c1', organizadorId: 'demo-rafa', titulo: 'Longão de 8 km', descricao: 'Ritmo confortável, volta no lago.', local: 'Portão principal do parque', inicio: dia(2, 7), fim: dia(2, 8, 30), vagas: 40, caucao: 0, prazoCancelH: 2, presencas: [] },
     { id: 'e2', comunidadeId: 'c2', organizadorId: 'demo-duda', titulo: 'Aula experimental de calistenia', descricao: 'Primeira aula com a Duda: aquecimento, base e primeira barra.', local: 'Barras da praça central', inicio: dia(1, 18), fim: dia(1, 19), vagas: 8, caucao: 50, prazoCancelH: 6, presencas: [] },
     { id: 'e3', comunidadeId: 'c3', organizadorId: 'demo-leo', titulo: 'Trilha da Pedra, nível fácil', descricao: 'Cerca de 2 h de caminhada com mirante no fim.', local: 'Estacionamento da entrada da trilha', inicio: dia(3, 7, 30), fim: dia(3, 11), vagas: 20, caucao: 30, prazoCancelH: 12, presencas: [] },
   ];

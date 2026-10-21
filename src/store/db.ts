@@ -102,6 +102,7 @@ function carregar(): DB {
         });
         db.premiacoes ??= [];
         db.conexoes = []; // conversas de amizade não ficam salvas
+        db.anuncios.forEach((a) => { if (a.categoria === 'eventos' && (a.subcategoria === 'inauguracao' || a.subcategoria === 'show')) a.subcategoria = 'festa'; });
         db.bloqueios ??= [];
         db.denunciasPessoas ??= [];
         db.trocas?.forEach((t) => { if (t.preco < 5 && t.status === 'disponivel') t.preco = t.id === 't2' ? 30 : 5; });

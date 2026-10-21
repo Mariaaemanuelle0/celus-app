@@ -23,11 +23,14 @@ export function leitura(p: Ponto, slot: string, marcas: MarcaSemaforo[]): Leitur
   const reais = marcas.filter((m) => m.cell === cell && m.slot === slot && m.t > limite);
   const n = base.n + reais.length;
   const soma = base.soma + reais.reduce((s, m) => s + m.nivel, 0);
-  if (n < MIN_MARCACOES) return { cor: 'sem', rotulo: 'Sem dados', n };
+  if (n < MIN_MARCACOES) return { cor: 'sem', rotulo: 'Ainda sem dados', n };
   const m = soma / n;
-  if (m >= 2.5) return { cor: 'verde', rotulo: 'Verde', n };
-  if (m >= 1.9) return { cor: 'amarelo', rotulo: 'Amarelo', n };
-  return { cor: 'vermelho', rotulo: 'Vermelho', n };
+  if (m >= 2.5) return { cor: 'verde', rotulo: 'Tranquilo', n };
+  if (m >= 1.9) return { cor: 'amarelo', rotulo: 'Atenção', n };
+  return { cor: 'vermelho', rotulo: 'Inseguro', n };
 }
 
 export const COR_CSS = { verde: 'var(--ok)', amarelo: 'var(--warn)', vermelho: 'var(--bad)', sem: 'var(--line-2)' };
+
+/** Período do dia por extenso, para "quem passou por aqui à noite". */
+export const PERIODO_TXT: Record<string, string> = { manha: 'de manhã', tarde: 'à tarde', noite: 'à noite', madrugada: 'de madrugada' };
