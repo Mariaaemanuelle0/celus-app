@@ -98,6 +98,9 @@ export type Usuario = {
   saudeMes?: string;
   /** Blocos do perfil que outras pessoas podem ver. */
   privacidade?: { comunidades: boolean; eventos: boolean; lugares: boolean };
+  /** Buscar amizade: como a pessoa se identifica e o que procura. */
+  sexo?: Sexo;
+  amizade?: PrefsAmizade;
   /** Onde quem anuncia recebe os repasses. */
   recebimento?: { tipo: 'cpf' | 'cnpj' | 'email' | 'celular' | 'aleatoria'; chave: string; titular: string };
 };
@@ -206,3 +209,13 @@ export type Troca = {
 export type TipoSaude = 'academia' | 'estudio' | 'box' | 'piscina' | 'quadra' | 'luta' | 'outro';
 export type LocalSaude = { id: string; nome: string; tipo: TipoSaude; bairro: string; lat: number; lng: number; donoId: string; segredo: string; status: 'pendente' | 'aprovado' | 'recusado' | 'pausado'; criadoEm: number };
 export type CheckinSaude = { id: string; userId: string; localId: string; t: number };
+
+/* ---------- Buscar amizade ---------- */
+export type Sexo = 'mulher' | 'homem' | 'outro';
+export type PrefsAmizade = { mostrar: 'todos' | 'mulheres' | 'homens'; idadeMin: number; idadeMax: number; raioKm: number };
+/** Pessoa buscando amizade agora (no modo demonstração, fictícia). Distância sempre aproximada, nunca o local exato. */
+export type Buscando = { id: string; nome: string; idade: number; sexo: Sexo; distanciaKm: number; foto?: string; nota?: number };
+export type MsgAmizade = { autorId: string; t: number; txt: string };
+/** Conversa de amizade: nasce do match e é apagada quando acaba (nada fica salvo). */
+export type Conexao = { id: string; userId: string; outro: Buscando; criadoEm: number; msgs: MsgAmizade[]; encerrada?: boolean };
+export type DenunciaPessoa = { id: string; de: string; para: string; nome: string; motivo: string; t: number };

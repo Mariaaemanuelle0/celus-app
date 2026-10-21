@@ -12,6 +12,7 @@ import { CELUS_EM_REAIS, GANHOS, NOME_LOTERIA } from '../lib/regras';
 import { NOME_TROCAS, useBlocosPerfil } from '../lib/perfil';
 import { CartaoSaude } from './Saude';
 import { noServidor } from '../store/conta';
+import { escolherTema, useEscolhaTema } from '../lib/tema';
 
 const STATUS: Record<string, string> = { confirmada: 'Confirmada', em_uso: 'Em uso', concluida: 'Concluída', cancelada: 'Cancelada', solicitado: 'Chamado enviado', aceito: 'Aceito', a_caminho: 'A caminho' };
 const data = (t: number) => new Date(t).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' });
@@ -32,6 +33,7 @@ export function PerfilPage() {
   const blocos = useBlocosPerfil(u.id);
   const priv = u.privacidade ?? { comunidades: true, eventos: true, lugares: false };
   const [confirmaApagar, setConfirmaApagar] = useState(false);
+  const tema = useEscolhaTema();
 
   const minhas = reservas.filter((r) => r.userId === u.id);
   const meusSonhos = sonhos.filter((s) => s.userId === u.id).map((s) => anuncios.find((a) => a.id === s.anuncioId)).filter(Boolean);
@@ -59,6 +61,12 @@ export function PerfilPage() {
       <Link to="/celus" className="walletmini">
         <span className="row" style={{ flexWrap: 'nowrap', gap: 10 }}><Moeda tamanho={26} /><span><span className="eyebrow" style={{ display: 'block' }}>Meus celus</span><b className="num" style={{ fontSize: 20, fontWeight: 500 }}>{saldo}</b></span></span>
         <span className="hint" style={{ textAlign: 'right' }}>{reservado ? <>{reservado} guardados<br /></> : null}Ver e usar ›</span>
+      </Link>
+
+      <Link to="/amizade" className="box am-entrada">
+        <span className="entrada-ic am-cor" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="8" cy="8" r="3" /><circle cx="16" cy="8" r="3" /><path d="M2.5 19c.5-3 2.8-5 5.5-5 1.6 0 3 .6 4 1.7 1-1.1 2.4-1.7 4-1.7 2.7 0 5 2 5.5 5" /></svg></span>
+        <span className="sp"><b>Buscar amizade</b><span className="hint" style={{ display: 'block' }}>Gente perto, buscando agora</span></span>
+        <span aria-hidden="true">›</span>
       </Link>
 
       <div className="entradas">
@@ -131,6 +139,12 @@ export function PerfilPage() {
           )) : <div className="empty">Ainda sem avaliações. Elas aparecem depois que um anfitrião avaliar você.</div>}
         </div>
       )}
+
+      <h2>Aparência</h2>
+      <div className="seg tema-seg" role="group" aria-label="Aparência do app">
+        {([['claro', 'Claro'], ['escuro', 'Escuro'], ['auto', 'Automático']] as const).map(([k, t]) => <button key={k} aria-pressed={tema === k} onClick={() => escolherTema(k)}>{t}</button>)}
+      </div>
+      <p className="hint" style={{ margin: '8px 0 0' }}>Automático segue o modo claro ou escuro do seu celular.</p>
 
       <h2>Conta</h2>
       <div className="box infos" style={{ marginTop: 0 }}>

@@ -8,6 +8,7 @@ import {
 import { ELEMENTOS_MAR, LOT_APORTE, LOT_BILHETE, LOT_ESCOLHE, LOT_INICIAL, LOT_PARA_PREMIO, LOT_POR_CONCURSO, LOT_PREMIO_2, LOT_SHOW_S, NOME_LOTERIA, PERIODOS, PREMIOS_RANKING, acertos, concursosEntre, elementoMar, periodoAnterior, proximoConcurso, quandoConcurso, resultadoConcurso, type Periodo } from '../lib/regras';
 import type { EstadoLoteria } from '../data/types';
 import { ranking } from '../lib/ranking';
+import { quantidadeServico } from '../lib/regras';
 import { atualizarPerfilServidor, cadastrarServidor, enviarDocumentoServidor, entrarServidor, excluirContaServidor, noServidor, sairServidor, salvarPreferencias } from './conta';
 import { carteiraDe, devolverCelus, ganhar, ler, mudar, notificar, novoId, pagarReservado, reservarCelus, type DB } from './db';
 
@@ -111,7 +112,7 @@ export const hhmm = (min: number) => `${String(Math.floor(min / 60)).padStart(2,
 
 export function fimPrevisto(r: Reserva, a: Anuncio): number {
   if (r.tipo === 'diaria') return r.inicio + (r.noites ?? 1) * 86_400_000;
-  if (r.tipo === 'servico') return r.inicio + (r.horasServico ?? 1) * 3600_000;
+  if (r.tipo === 'servico') return r.inicio + (r.horasServico ?? 1) * (quantidadeServico(a.unidadePreco)?.ms ?? 3600_000);
   return r.inicio + ((r.pacote?.horas ?? 0) + r.extensoes) * 3600_000 + (a.tipoPreco === 'pacote' ? 0 : 0);
 }
 
@@ -1142,3 +1143,43 @@ export function apurarLoteria(adiantar = false) {
     d.loteria = e;
   });
 }
+
+/* ---------- Buscar amizade ---------- */
+export function salvarAmizade(sexo: import('../data/types').Sexo, prefs: import('../data/types').PrefsAmizade): Resultado {
+  const uid = sessao(); if (!uid) return falha('Entre na sua conta.');
+  if (prefs.idadeMin < IDADE_MINIMA || prefs.idadeMax < prefs.idadeMin) return falha('Confira a faixa de idade.');
+  mudar((d) => { d.usuarios[uid].sexo = sexo; d.usuarios[uid].amizade = prefs; });
+  return { ok: true };
+}
+
+/** Só quem tem identidade verificada e foto do rosto entra na busca. */
+export const podeBuscarAmizade = () => precisaVerificado();
+
+/** Deu match: abre a conversa. Ela existe só enquanto está acontecendo. */
+export function criarConexao(outro: import('../data/types').Buscando): string {
+  const uid = sessao()!; const id = novoId();
+  mudar((d) => { d.conexoes.unshift({ id, userId: uid, outro, criadoEm: Date.now(), msgs: [] }); });
+  return id;
+}
+
+export function mandarMsgAmizade(conexaoId: string, txt: string, autorId?: string): Resultado {
+  const uid = sessao(); if (!uid) return falha('Entre na sua conta.');
+  const t = txt.trim(); if (!t) return falha('Escreva uma mensagem.');
+  const bloqueio = moderar(t); if (bloqueio && !autorId) return falha(bloqueio);
+  mudar((d) => { const c = d.conexoes.find((x) => x.id === conexaoId); if (c && !c.encerrada) c.msgs.push({ autorId: autorId ?? uid, t: Date.now(), txt: t.slice(0, 500) }); });
+  return { ok: true };
+}
+
+/** Conversa acabou: as mensagens somem de vez. */
+export const apagarConexao = (id: string) => mudar((d) => { d.conexoes = d.conexoes.filter((x) => x.id !== id); });
+
+/** Bloquear: a pessoa nunca mais aparece e a conversa fecha. Denunciar também bloqueia e vai para a curadoria. */
+export function bloquearPessoa(conexaoId: string, motivo?: string) {
+  mudar((d) => {
+    const c = d.conexoes.find((x) => x.id === conexaoId); if (!c) return;
+    c.encerrada = true;
+    if (!d.bloqueios.some((b) => b.de === c.userId && b.para === c.outro.id)) d.bloqueios.push({ de: c.userId, para: c.outro.id });
+    if (motivo) d.denunciasPessoas.unshift({ id: novoId(), de: c.userId, para: c.outro.id, nome: c.outro.nome, motivo, t: Date.now() });
+  });
+}
+export const resolverDenunciaPessoa = (id: string) => mudar((d) => { d.denunciasPessoas = d.denunciasPessoas.filter((x) => x.id !== id); });

@@ -269,3 +269,22 @@ export function resultadoConcurso(dia: string): string[] {
   return saiu;
 }
 export const acertos = (escolha: string[], saiu: string[]) => escolha.filter((x) => saiu.includes(x)).length;
+
+/* ---------- Buscar amizade ---------- */
+/** Sem resposta em 1 minuto, a sugestão (ou o match sem conversa) some e a busca segue. */
+export const AMIZADE_ESPERA_S = 60;
+/** Depois que a conversa começa, 2 minutos sem mensagem e ela cai. Nada fica salvo. */
+export const CONVERSA_PARADA_S = 120;
+export const RAIOS_AMIZADE = [1, 3, 5, 10];
+export const PREFS_AMIZADE_PADRAO: import('../data/types').PrefsAmizade = { mostrar: 'todos', idadeMin: 18, idadeMax: 60, raioKm: 3 };
+export const SEXOS: Record<import('../data/types').Sexo, string> = { mulher: 'Mulher', homem: 'Homem', outro: 'Prefiro não dizer / outro' };
+/** Distância mostrada sempre arredondada: nunca revela o ponto exato da pessoa. */
+export const distanciaAprox = (km: number) => (km < 0.5 ? 'a menos de 500 m' : km < 1 ? 'a menos de 1 km' : `a uns ${Math.round(km)} km`);
+
+/* ---------- Quantidade nos serviços ---------- */
+/** Serviços cobrados por hora ou por dia perguntam a quantidade; os outros contam 1 (visita, passeio, atendimento). */
+export function quantidadeServico(unidade?: string): { pergunta: string; opcoes: number[]; txt: (n: number) => string; ms: number } | null {
+  if (unidade === '/h') return { pergunta: 'Por quantas horas?', opcoes: [1, 2, 3, 4, 5, 6, 8], txt: (n) => `${n} h`, ms: 3600_000 };
+  if (unidade === '/dia') return { pergunta: 'Por quantos dias?', opcoes: [1, 2, 3, 4, 5, 6, 7, 10, 14], txt: (n) => `${n} ${n === 1 ? 'dia' : 'dias'}`, ms: 86_400_000 };
+  return null;
+}

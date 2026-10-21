@@ -6,7 +6,8 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import urlTrabalhador from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 
 maplibregl.setWorkerUrl(urlTrabalhador);
-import { ESTILO_CELUS } from '../lib/estiloMapa';
+import { aplicarTemaMapa, estiloCelus } from '../lib/estiloMapa';
+import { temaAtual, useTema } from '../lib/tema';
 import type { Ponto } from '../lib/geo';
 
 const ESTILO_EXTERNO = import.meta.env.VITE_MAP_STYLE_URL as string | undefined;
@@ -45,6 +46,8 @@ export function Mapa({ centro, raioKm, pinos, celulas, mudarPonto, onMover, onPi
   const [pronto, setPronto] = useState(false);
   const [falhou, setFalhou] = useState(false);
   const [tick, setTick] = useState(0);
+  const tema = useTema();
+  useEffect(() => { const m = mapa.current; if (m && !ESTILO_EXTERNO && m.isStyleLoaded()) aplicarTemaMapa(m, tema); }, [tema]);
   const cbs = useRef({ onMover, onPino, onFundo, mudarPonto });
   cbs.current = { onMover, onPino, onFundo, mudarPonto };
 
@@ -55,7 +58,7 @@ export function Mapa({ centro, raioKm, pinos, celulas, mudarPonto, onMover, onPi
     try {
       m = new maplibregl.Map({
         container: caixa.current,
-        style: ESTILO_EXTERNO || ESTILO_CELUS,
+        style: ESTILO_EXTERNO || estiloCelus(temaAtual()),
         center: [centro.lng, centro.lat],
         zoom: 13.7,
         pitch: 35,

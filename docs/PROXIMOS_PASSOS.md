@@ -14,6 +14,15 @@ App no ar: https://celus-app.vercel.app (cada push na main publica sozinho na Ve
 - Loteria do Mar: escolhe 3 entre 30 elementos do mar, prêmio acumulado, sorteio ao vivo terça, quinta e sábado às 20 h (dentro do Perfil).
 - Testes de ponta a ponta em `tests/fluxos/` (todos passando).
 
+## Ajustes pedidos pela fundadora (10/10/2026), fazer antes da etapa 2 do Supabase
+1. Mapa ao abrir: mostrar de cara o que está acontecendo ou vai acontecer de interessante (eventos, encontros etc.).
+2. Categoria Eventos: entrada "Vai rolar" com a lista dos próximos eventos.
+3. Modo claro e escuro, à escolha da pessoa.
+4. Comunidades: onde aparecem as que a pessoa entrou, onde ficam as novas, e poder tirar da lista as que não interessam (arrastar para o lado ou "Não tenho interesse").
+5. Versão para computador (próxima sessão, 11/10/2026): mesmo app, layout próprio em tela grande. Mapa em tela cheia com lista ao lado, menu no topo ou na lateral, telas em colunas mais largas. Começar por mapa, Rentabilizar e Curadoria. No celular nada muda.
+
+Feito em 10/10/2026 (ainda não publicado): modo claro (branco pastel) e escuro em Perfil > Aparência; Buscar amizade com a bolha do "A" passeando pela tela.
+
 ## Próximos passos
 1. Currículo de freelancer (histórico e estrelas visíveis só para quem contrata).
 2. Mostrar comunidades e parceiros de saúde no mapa e no Feed.

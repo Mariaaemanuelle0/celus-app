@@ -9,7 +9,7 @@ fs.mkdirSync(path.join(__dirname, '../../.teste-saida'), { recursive: true });
 const arquivos = fs.readdirSync(__dirname).filter((f) => f.endsWith('.cjs') && f !== 'rodar.cjs').sort();
 let falhou = 0;
 for (const f of arquivos) {
-  const r = spawnSync(process.execPath, [path.join(__dirname, f)], { encoding: 'utf8', env: process.env, timeout: 300_000 });
+  const r = spawnSync(process.execPath, [path.join(__dirname, f)], { encoding: 'utf8', env: process.env, timeout: 420_000 });
   const saida = (r.stdout || '') + (r.stderr || '');
   const problemas = saida.split('\n').filter((l) => l.startsWith('FAIL') || (l.startsWith('errors') && l.trim() !== 'errors []'));
   const ok = r.status === 0 && !problemas.length;

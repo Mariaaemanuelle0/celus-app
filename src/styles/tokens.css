@@ -38,6 +38,56 @@
   --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
   /* Raios: grande para superfícies, médio para controles, pílula para chips */
   --r: 18px; --r-sm: 12px;
+  /* Superfícies que antes eram cores fixas */
+  --vidro: rgba(3,5,10,.92);
+  --vidro-2: rgba(3,5,10,.72);
+  --capa-base: #0A1120;
+  --capa-fim: #070C18;
+  --mapa-fundo: #060B16;
+  --pin-bg: #0D1628;
+  --barra-chat: rgba(15,26,46,.97);
+  --flutua: rgba(10,17,32,.94);
+  --live-bg: rgba(10,22,24,.96);
+  --sombra: rgba(0,0,0,.5);
+  --sema-bg: #020306;
+  --sema-borda: #242C3D;
   --tabs-h: 64px;
   --top-h: 56px;
 }
+
+/* Modo claro: branco pastel, que não cansa a vista, com o azul da marca. */
+:root[data-theme="claro"] {
+  color-scheme: light;
+  --bg: #FAF7F1;
+  --bg-2: #F3EFE7;
+  --surface: #FFFDF9;
+  --surface-2: #F1ECE3;
+  --raised: #E9E3D8;
+  --navy: #DCE6FA;
+  --navy-2: #C3D5F7;
+  --line: rgba(40,55,90,.10);
+  --line-2: rgba(40,55,90,.18);
+  --text: #16213A;
+  --text-2: #36435F;
+  --muted: #6A7590;
+  --accent: #2F6BEA;
+  --accent-strong: #2259D1;
+  --accent-2: #2457C5;
+  --accent-soft: rgba(47,107,234,.11);
+  --cyan: #1590A8;
+  --ok: #1B9A5E; --warn: #B87308; --bad: #D44545; --heart: #E0456C;
+  --vidro: rgba(250,247,241,.92);
+  --vidro-2: rgba(255,253,249,.82);
+  --capa-base: #E8EEF8;
+  --capa-fim: #F6F2EA;
+  --mapa-fundo: #F4F1EA;
+  --pin-bg: #FFFDF9;
+  --barra-chat: rgba(255,253,249,.97);
+  --flutua: rgba(255,253,249,.94);
+  --live-bg: rgba(236,248,241,.97);
+  --sombra: rgba(60,50,30,.14);
+  --sema-bg: #2A3040;
+  --sema-borda: #3A4258;
+}
+:root[data-theme="claro"] .timer.over { background: radial-gradient(110% 90% at 50% 0%, rgba(255,107,107,.22), #FFF4F1 72%); }
+:root[data-theme="claro"] .timer:not(.over) { background: radial-gradient(110% 90% at 50% 0%, rgba(47,107,234,.16), var(--surface) 70%); }

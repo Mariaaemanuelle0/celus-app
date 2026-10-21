@@ -37,6 +37,7 @@ const PainelSaude = sob(() => import('./pages/Saude'), 'PainelSaude');
 const RankingPage = sob(() => import('./pages/Ranking'), 'RankingPage');
 const LoteriaPage = sob(() => import('./pages/Loteria'), 'LoteriaPage');
 const SorteioAoVivo = sob(() => import('./pages/Loteria'), 'SorteioAoVivo');
+const AmizadePage = sob(() => import('./pages/Amizade'), 'AmizadePage');
 import { useUsuario } from './store/db';
 
 function SoDeslogado({ children }: { children: React.ReactNode }) {
@@ -70,6 +71,7 @@ export default function App() {
           <Route path="ranking" element={<RankingPage />} />
           <Route path="loteria" element={<LoteriaPage />} />
           <Route path="loteria/ao-vivo" element={<SorteioAoVivo />} />
+          <Route path="amizade" element={<AmizadePage />} />
           <Route path="renda/saude" element={<PainelSaude />} />
           <Route path="perfil" element={<PerfilPage />} />
           <Route path="perfil/editar" element={<EditarPerfil />} />

@@ -28,7 +28,7 @@ const PROCURAR = [
   { to: '/perfil', nome: 'Perfil', d: <><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 4-6 8-6s8 2 8 6" /></> },
 ];
 /** Telas que se abrem a partir do Perfil: a aba Perfil continua acesa. */
-const DENTRO_DO_PERFIL = /^\/(comunidade|trocas|troca|pessoa|celus|saude|ranking|loteria)(\/|$)/;
+const DENTRO_DO_PERFIL = /^\/(comunidade|trocas|troca|pessoa|celus|saude|ranking|loteria|amizade)(\/|$)/;
 
 const RENDA = [
   { to: '/renda', nome: 'Painel', d: <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /> },
@@ -89,6 +89,9 @@ export function Layout() {
         </header>
         <main className={loc.pathname === '/' ? 'cheio' : ''}><Suspense fallback={<div className="carregando" aria-label="Carregando" />}><Outlet /></Suspense></main>
         {mostrarEmUso && <div className="live-wrap"><EmUso /></div>}
+        {!loc.pathname.startsWith('/amizade') && (
+          <Link to="/amizade" className="bolha-amizade" aria-label="Buscar amizade"><span aria-hidden="true">A</span></Link>
+        )}
         <nav className="tabs" style={{ gridTemplateColumns: `repeat(${abas.length}, 1fr)` }} aria-label="Navegação">
           {abas.map((a) => (
             <NavLink key={a.to} to={a.to} end={a.to === '/' || a.to === '/renda'} className={({ isActive }) => (isActive || (a.to === '/perfil' && DENTRO_DO_PERFIL.test(loc.pathname)) ? 'active' : '')}>{ic(a.d)}{a.nome}</NavLink>

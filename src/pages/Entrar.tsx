@@ -247,7 +247,7 @@ function Radar() {
           <g key={p.c} transform={`translate(${p.x - 17} ${p.y - 17})`}>
             <g className="sai" style={{ ['--dx' as string]: `${C.x - p.x}px`, ['--dy' as string]: `${C.y - p.y}px`, animationDelay: `${0.5 + p.i * 0.12}s` }}>
               <g className="boia" style={{ animationDelay: `${p.i * -0.7}s`, color: CATEGORIAS[p.c].cor }}>
-                <rect width="34" height="34" rx="11" fill="#0A1120" stroke="currentColor" strokeOpacity=".6" />
+                <rect width="34" height="34" rx="11" style={{ fill: 'var(--surface)' }} stroke="currentColor" strokeOpacity=".6" />
                 <g transform="translate(8 8)"><IconeCategoria c={p.c} tamanho={18} /></g>
               </g>
             </g>

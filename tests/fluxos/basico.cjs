@@ -46,7 +46,7 @@ await step('agenda',async()=>{await p.click('nav >> text=Painel');await p.click(
 await p.click('nav >> text=Painel');await p.screenshot({path:S+'/t-painel.png',fullPage:true});});
 await step('servico',async()=>{await p.click('text=Procurar');await p.fill('#busca','eletricista');await p.click('.cartao >> nth=0');await p.click('button:has-text("Chamar")');await p.click('text=Gerar Pix');await p.click('text=Simular Pix recebido');await p.waitForTimeout(9000);await p.click('text=Simular conferência do código');await p.waitForTimeout(300);log('servico:',await p.textContent('.eyebrow'));
 await p.click('text=O serviço terminou');await p.waitForTimeout(300);log('aval serv:',await p.textContent('h1'));});
-await step('diaria',async()=>{await p.goto(U+'/');await p.fill('#busca','quintal');await p.click('.cartao >> nth=0');
+await step('diaria',async()=>{await p.goto(U+'/');await p.fill('#busca','quintal');await p.click('.cartao:has-text("Casa com quintal")');
 const d=new Date(Date.now()+10*86400000).toISOString().slice(0,10);await p.fill('#r-checkin',d);await p.click('button:has-text("Confirmar e pagar")');await p.click('text=Gerar Pix');await p.click('text=Simular Pix recebido');await p.waitForURL('**/reserva/**');
 await p.click('button:has-text("Cancelar")');log('cancel:',await p.textContent('.alerta'));await p.click('text=Sim, cancelar');await p.waitForTimeout(200);log(await p.textContent('.toast'));});
 await step('celus',async()=>{await p.click('nav >> text=Perfil');await p.click('.walletmini');log('celus page:',await p.$$eval('h2',e=>e.map(x=>x.textContent)));});

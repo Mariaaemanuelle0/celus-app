@@ -17,7 +17,9 @@ Decisões tomadas com a fundadora, Emanuelle Macedo. Prevalecem sobre o pacote o
 ## Mapa e busca
 - Busca por **uma categoria de cada vez, ou tudo**. Nunca várias categorias juntas.
 - Categorias: Banheiro (banheiro, vestiário, ducha), Descanso (rede, cabine), Trabalho (sala, só Wi-Fi, computador com internet, sala de reunião), Ficar (casa inteira, motorhome), Eventos (festa, inauguração, show), Imóveis (venda, aluguel), Estacionamento (carro, moto, bicicleta), Serviços.
-- Serviços se dividem em nichos e profissões: Restaurante, Eventos, Pet, Reforma, Limpeza, Beleza.
+- Serviços se dividem em nichos e profissões: Restaurante, Eventos, Pet, Carro e moto, Reforma, Limpeza, Beleza.
+  - Pet: passeador (dog walker), pet sitter, hotelzinho e creche (cobrado por dia), banho e tosa, adestrador, táxi pet.
+  - Carro e moto (socorro na rua): guincho, socorro mecânico, SOS combustível, borracheiro, carga de bateria, chaveiro automotivo. O profissional vai até onde a pessoa está.
 - Raio de busca ajustável e ponto de busca que a pessoa pode mudar no mapa.
 - Comodidades são filtros e informação da ficha (ar, ventilador, Wi-Fi, tomada, banheiro no local, acessível, estacionamento, coberta, monitorada). "Banheiro no local" é comodidade; para alugar o banheiro separado, o dono cria outro anúncio na categoria Banheiro.
 - Anúncio tem metragem, capacidade e **extras** com preço definidos pelo anfitrião (toalha, café, som).
@@ -155,6 +157,8 @@ Lista que cresce conforme decidimos. Serve de base para os termos de uso, a pol�
 - Imóveis: sem comissão sobre venda; corretagem com o sócio que tem CRECI.
 - Ingressos: regras de meia-entrada e cota obrigatória (lei federal), direito de arrependimento em compra online, responsabilidade do organizador por alvarás, segurança, capacidade e proibição de menores; taxa de serviço destacada no preço.
 - Camping: anfitrião declara que o imóvel e o condomínio permitem a atividade.
+- Pet: hotelzinho e creche respondem pelo bem-estar do animal (vacinas, limite de animais, regras do condomínio); prever termo de responsabilidade do tutor.
+- Carro e moto: SOS combustível envolve transporte de combustível em recipiente (normas da ANP e de trânsito); guincho e mecânico respondem por danos ao veículo. Validar exigências (cadastro, seguro) antes de abrir essas profissões ao público.
 - Ranking: todas as pessoas aparecem, sem opção de sair (decisão da fundadora), com primeiro nome, inicial do sobrenome e foto. Validar com o advogado à luz da LGPD (base legal, transparência nos termos).
 - Loteria do Mar: validar o enquadramento antes de abrir ao público (Lei de Contravenções Penais, regras de sorteios e apostas, autorização de sorteios). Mesmo com celus como dinheiro fantasia, celus têm referência de valor e são ganhos com consumo pago.
 - LGPD: dados de documento, selfie, localização e fotos (finalidade, guarda e exclusão). Frequência em parceiros de saúde: tratar com cuidado (pode revelar rotina e, junto com o tipo de local, informação de saúde); nunca pública, nunca compartilhada com o parceiro além da contagem.

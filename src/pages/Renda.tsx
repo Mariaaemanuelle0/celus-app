@@ -9,7 +9,8 @@ import { Estrelas, IconeCategoria, Miniatura, Voltar, lerImagem, toast, useAgora
 import { emDestaque } from '../data/useAnuncios';
 import { ComoChegar } from '../components/Rota';
 import { brl, dataEvento, rotuloPreco, virgula } from '../lib/format';
-import { TIPOS_SAUDE } from '../lib/regras';
+import { TIPOS_SAUDE, quantidadeServico } from '../lib/regras';
+import { resolverDenunciaPessoa } from '../store/acoes';
 import { decidirVerificacao, noServidor, verificacoesPendentes, type PedidoVerificacao } from '../store/conta';
 import { centroPiloto } from '../lib/geo';
 import {
@@ -100,7 +101,7 @@ export function Painel() {
             return (
               <div key={r.id} className="box chamado">
                 <div className="row" style={{ flexWrap: 'nowrap', gap: 10 }}><span className="avatar mini">{cliente?.foto ? <img src={cliente.foto} alt={`Foto de ${cliente.nome}`} /> : cliente?.nome.slice(0, 1)}</span><b className="sp">{cliente?.nome.split(' ')[0] ?? 'Cliente'}</b><span className="preco">{brl(parteAnfitriao(r))}</span></div>
-                <div className="meta">{r.horasServico && anuncioDe(r.anuncioId)?.unidadePreco === '/h' ? `${r.horasServico} h de serviço. ` : ''}Pedido às {new Date(r.inicio).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}. Você recebe o valor já com a comissão descontada.</div>
+                <div className="meta">{r.horasServico && quantidadeServico(anuncioDe(r.anuncioId)?.unidadePreco) ? `${quantidadeServico(anuncioDe(r.anuncioId)?.unidadePreco)!.txt(r.horasServico)} de serviço. ` : ''}Pedido às {new Date(r.inicio).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}. Você recebe o valor já com a comissão descontada.</div>
                 <div className="row" style={{ marginTop: 10 }}>
                   {r.status === 'solicitado' && <><button className="btn sm" onClick={() => { avancarChamado(r.id, 'aceito'); toast('Chamado aceito'); }}>Aceitar</button><button className="btn sm ghost" onClick={() => { avancarChamado(r.id, 'recusado'); toast('Chamado recusado. O cliente não paga nada'); }}>Recusar</button></>}
                   {r.status === 'aceito' && <button className="btn sm" onClick={() => avancarChamado(r.id, 'a_caminho')}>Estou a caminho</button>}
@@ -508,7 +509,7 @@ function FormAnuncio({ inicial, titulo, lead, botao, onEnviar, travarCategoria }
         {tipo !== 'pacote' && tipo !== 'ingresso' && (
           <div className="grid2">
             <label className="campo">{tipo === 'diaria' ? (f.porPessoa ? 'Diária por pessoa (R$)' : 'Diária (R$)') : 'Preço (R$)'}<input id="a-preco" type="number" min={1} value={f.preco} onChange={(e) => set('preco', Number(e.target.value))} /></label>
-            {tipo !== 'diaria' && <label className="campo">Cobrado por<select value={f.unidade} onChange={(e) => set('unidade', e.target.value)}>{(servico ? ['/h', '/visita', '/dia', '/atendimento', '/passeio'] : ['/mês', '']).map((un) => <option key={un} value={un}>{un ? un.slice(1) : 'venda'}</option>)}</select></label>}
+            {tipo !== 'diaria' && <label className="campo">Cobrado por<select value={f.unidade} onChange={(e) => set('unidade', e.target.value)}>{(servico ? ['/h', '/visita', '/dia', '/atendimento', '/passeio', '/km'] : ['/mês', '']).map((un) => <option key={un} value={un}>{un ? un.slice(1) : 'venda'}</option>)}</select></label>}
           </div>
         )}
 
@@ -699,6 +700,23 @@ export function AgendaPage() {
 }
 
 /* ---------------- Curadoria ---------------- */
+/** Denúncias feitas na busca de amizade. A pessoa já foi bloqueada por quem denunciou; a curadoria avalia se suspende a conta. */
+function PessoasDenunciadas() {
+  const lista = useDB((d) => d.denunciasPessoas);
+  if (!lista.length) return null;
+  return (
+    <>
+      <h2>Pessoas denunciadas <span className="coin">{lista.length}</span></h2>
+      <div className="stack">{lista.map((x) => (
+        <div key={x.id} className="box" style={{ padding: 14 }}>
+          <b>{x.nome}</b><div className="hint">Na busca de amizade: {x.motivo}. {new Date(x.t).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</div>
+          <div className="row" style={{ marginTop: 8 }}><button className="btn sm ghost" onClick={() => { resolverDenunciaPessoa(x.id); toast('Denúncia arquivada'); }}>Arquivar</button></div>
+        </div>
+      ))}</div>
+    </>
+  );
+}
+
 /** Identidades enviadas para conferir: a selfie bate com o documento e a pessoa tem 18 anos ou mais? */
 function Identidades() {
   const [lista, setLista] = useState<PedidoVerificacao[] | null>(null);
@@ -754,6 +772,7 @@ export function Curadoria() {
       <h1>Curadoria</h1>
       <p className="lead">Nada entra no mapa sem passar por aqui, e só a curadoria remove story de cliente.</p>
       {noServidor && <Identidades />}
+      <PessoasDenunciadas />
       <h2>Stories denunciados {denuncias.length ? <span className="coin">{denuncias.length}</span> : null}</h2>
       {denuncias.length ? <div className="stack">{denuncias.map((d) => {
         const s = stories.find((x) => x.id === d.storyId); const a = anuncios.find((x) => x.id === s?.anuncioId);

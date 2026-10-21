@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import * as maplibregl from 'maplibre-gl';
 import type { Map as MapaGL, Marker } from 'maplibre-gl';
-import { ESTILO_CELUS } from '../lib/estiloMapa';
+import { aplicarTemaMapa, estiloCelus } from '../lib/estiloMapa';
+import { temaAtual, useTema } from '../lib/tema';
 import { buscarEndereco, type Lugar } from '../lib/endereco';
 import type { Ponto } from '../lib/geo';
 
@@ -17,11 +18,13 @@ export function EscolherLocal({ valor, onChange, gps }: { valor: Ponto; onChange
   const [buscando, setBuscando] = useState(false);
   const [erro, setErro] = useState('');
   const cb = useRef(onChange); cb.current = onChange;
+  const tema = useTema();
+  useEffect(() => { const m = mapa.current; if (m && !ESTILO_EXTERNO && m.isStyleLoaded()) aplicarTemaMapa(m, tema); }, [tema]);
 
   useEffect(() => {
     if (!caixa.current) return;
     let m: MapaGL;
-    try { m = new maplibregl.Map({ container: caixa.current, style: ESTILO_EXTERNO || ESTILO_CELUS, center: [valor.lng, valor.lat], zoom: 16, attributionControl: { compact: true } }); }
+    try { m = new maplibregl.Map({ container: caixa.current, style: ESTILO_EXTERNO || estiloCelus(temaAtual()), center: [valor.lng, valor.lat], zoom: 16, attributionControl: { compact: true } }); }
     catch { return; }
     mapa.current = m;
     const el = document.createElement('div'); el.className = 'pino-local';

@@ -6,7 +6,7 @@ import { IconeCategoria, Miniatura, Moeda, Voltar, toast, useLocalizacao } from 
 import { StoryRing } from '../components/Stories';
 import { brl, dataEvento, rotuloHoras, virgula } from '../lib/format';
 import { distanciaKm, formatarDistancia } from '../lib/geo';
-import { MAX_INGRESSOS_COMPRA, SLOTS, TAXA_INGRESSO, TAXA_SERVICO, bloqueadoPorConferencia, jornada, slotDe, taxaUsuarioDe } from '../lib/regras';
+import { MAX_INGRESSOS_COMPRA, SLOTS, TAXA_INGRESSO, TAXA_SERVICO, bloqueadoPorConferencia, jornada, quantidadeServico, slotDe, taxaUsuarioDe } from '../lib/regras';
 import { Pagamento as PagamentoModal } from '../components/Pagamento';
 import { emDestaque } from '../data/useAnuncios';
 import type { Pagamento } from '../store/acoes';
@@ -40,6 +40,7 @@ export function AnuncioPage() {
   const [checkinData, setCheckinData] = useState(hojeInput());
   const [noites, setNoites] = useState(1);
   const [horas, setHoras] = useState(2);
+  const qtdServ = quantidadeServico(a?.unidadePreco);
   const [erro, setErro] = useState('');
   const [pagando, setPagando] = useState(false);
   const verificado = useDB((d) => d.usuarios[d.sessao ?? '']?.verificacao === 'verificado');
@@ -107,7 +108,7 @@ export function AnuncioPage() {
     } else if (a!.tipoPreco === 'ingresso') {
       r = comprarIngressos(a!, Object.entries(qtd).map(([loteId, q]) => ({ loteId, ...q })), metodo, declaraMeia);
     } else if (a!.categoria === 'servicos') {
-      r = chamarProfissional(a!, a!.unidadePreco === '/h' ? horas : 1, metodo, onde);
+      r = chamarProfissional(a!, quantidadeServico(a!.unidadePreco) ? horas : 1, metodo, onde);
     }
     if (!r) return;
     if (!r.ok) return setErro(r.erro);
@@ -126,7 +127,7 @@ export function AnuncioPage() {
   const total = a.tipoPreco === 'ingresso' ? (nIngressos ? Math.round(ingressoSub * (1 + TAXA_INGRESSO) * 100) / 100 : null)
     : tp === 'pacote' && pacote ? pacote.preco * pes + taxa + somaExtras
     : tp === 'diaria' ? (a.preco ?? 0) * noites * hosp + somaExtras
-    : servico ? (a.preco ?? 0) * (a.unidadePreco === '/h' ? horas : 1) + TAXA_SERVICO : null;
+    : servico ? (a.preco ?? 0) * (quantidadeServico(a.unidadePreco) ? horas : 1) + TAXA_SERVICO : null;
   const temComod = Object.keys(COMODIDADES).filter((k) => a.comodidades.includes(k));
 
   return (
@@ -331,15 +332,15 @@ export function AnuncioPage() {
           {jornada(a).disponivel
             ? <div className="alerta ok" style={{ marginTop: 18 }}><b>Disponível agora</b>{dist != null ? ` a ${formatarDistancia(dist)} de você` : ''}. Freelancer: fica no máximo 12 h seguidas disponível e depois faz pausa de 6 h.</div>
             : <div className="alerta warn" style={{ marginTop: 18 }}><b>Indisponível agora.</b> Este profissional está fora do horário ou na pausa obrigatória.</div>}
-                    {a.unidadePreco === '/h' && (
-            <label className="campo" style={{ marginTop: 12 }}>Por quantas horas?
-              <select id="r-horas" value={horas} onChange={(e) => setHoras(Number(e.target.value))}>{[1, 2, 3, 4, 5, 6, 8].map((n) => <option key={n}>{n}</option>)}</select>
+          {qtdServ && (
+            <label className="campo" style={{ marginTop: 12 }}>{qtdServ.pergunta}
+              <select id="r-horas" value={horas} onChange={(e) => setHoras(Number(e.target.value))}>{qtdServ.opcoes.map((n) => <option key={n}>{n}</option>)}</select>
             </label>
           )}
           <div className="box resumo">
-            <div className="sumline"><span>{a.unidadePreco === '/h' ? `${horas} h × ${brl(a.preco ?? 0)}` : `1 ${(a.unidadePreco ?? '').replace('/', '')}`}</span><span>{brl((a.preco ?? 0) * (a.unidadePreco === '/h' ? horas : 1))}</span></div>
+            <div className="sumline"><span>{qtdServ ? `${qtdServ.txt(horas)} × ${brl(a.preco ?? 0)}` : `1 ${(a.unidadePreco ?? '').replace('/', '')}`}</span><span>{brl((a.preco ?? 0) * (qtdServ ? horas : 1))}</span></div>
             <div className="sumline"><span>Taxa de serviço</span><span>{brl(TAXA_SERVICO)}</span></div>
-            <div className="sumline"><span>Total</span><span>{brl((a.preco ?? 0) * (a.unidadePreco === '/h' ? horas : 1) + TAXA_SERVICO)}</span></div>
+            <div className="sumline"><span>Total</span><span>{brl((a.preco ?? 0) * (qtdServ ? horas : 1) + TAXA_SERVICO)}</span></div>
           </div>
         </>
       )}

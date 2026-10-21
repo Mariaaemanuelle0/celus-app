@@ -8,13 +8,14 @@ export const CATEGORIAS: Record<Categoria, { nome: string; curto?: string; cor: 
   eventos: { nome: 'Eventos', cor: '#F07AA8', subs: { ingressos: 'Ingressos à venda', festa: 'Espaço para festa', inauguracao: 'Espaço para inauguração', show: 'Espaço para show' } },
   imoveis: { nome: 'Imóveis', cor: '#D4B26A', subs: { venda: 'Venda', aluguel: 'Aluguel' } },
   estacionamento: { nome: 'Estacionamento', curto: 'Estacionar', cor: '#B9C6E0', subs: { carro: 'Carro', moto: 'Moto', bike: 'Bicicleta' } },
-  servicos: { nome: 'Serviços', cor: '#5CD6D6', subs: { restaurante: 'Restaurante', evento: 'Eventos', pet: 'Pet', reforma: 'Reforma', limpeza: 'Limpeza', beleza: 'Beleza' } },
+  servicos: { nome: 'Serviços', cor: '#5CD6D6', subs: { restaurante: 'Restaurante', evento: 'Eventos', pet: 'Pet', veiculo: 'Carro e moto', reforma: 'Reforma', limpeza: 'Limpeza', beleza: 'Beleza' } },
 };
 
 export const PROFISSOES: Record<string, Record<string, string>> = {
   restaurante: { garcom: 'Garçom', cozinheiro: 'Cozinheiro', chapeiro: 'Chapeiro', auxcozinha: 'Auxiliar de cozinha' },
   evento: { barman: 'Barman', fotografo: 'Fotógrafo', dj: 'DJ', recepcao: 'Recepcionista', seguranca: 'Segurança' },
-  pet: { tosador: 'Banho e tosa', passeador: 'Passeador', adestrador: 'Adestrador', petsitter: 'Pet sitter' },
+  pet: { passeador: 'Passeador (dog walker)', petsitter: 'Pet sitter (cuida na sua casa)', hotelzinho: 'Hotelzinho e creche', tosador: 'Banho e tosa', adestrador: 'Adestrador', taxipet: 'Táxi pet' },
+  veiculo: { guincho: 'Guincho', mecanico: 'Socorro mecânico', combustivel: 'SOS combustível', borracheiro: 'Borracheiro (troca de pneu)', bateria: 'Carga de bateria', chaveiro: 'Chaveiro automotivo' },
   reforma: { eletricista: 'Eletricista', encanador: 'Encanador', pintor: 'Pintor', pedreiro: 'Pedreiro', montador: 'Montador de móveis' },
   limpeza: { diarista: 'Diarista', posobra: 'Limpeza pós-obra', piscina: 'Limpeza de piscina' },
   beleza: { manicure: 'Manicure', cabeleireiro: 'Cabeleireiro', maquiador: 'Maquiador' },
