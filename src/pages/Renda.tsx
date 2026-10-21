@@ -509,7 +509,7 @@ function FormAnuncio({ inicial, titulo, lead, botao, onEnviar, travarCategoria }
         {tipo !== 'pacote' && tipo !== 'ingresso' && (
           <div className="grid2">
             <label className="campo">{tipo === 'diaria' ? (f.porPessoa ? 'Diária por pessoa (R$)' : 'Diária (R$)') : 'Preço (R$)'}<input id="a-preco" type="number" min={1} value={f.preco} onChange={(e) => set('preco', Number(e.target.value))} /></label>
-            {tipo !== 'diaria' && <label className="campo">Cobrado por<select value={f.unidade} onChange={(e) => set('unidade', e.target.value)}>{(servico ? ['/h', '/visita', '/dia', '/atendimento', '/passeio', '/km'] : ['/mês', '']).map((un) => <option key={un} value={un}>{un ? un.slice(1) : 'venda'}</option>)}</select></label>}
+            {tipo !== 'diaria' && <label className="campo">Cobrado por<select value={f.unidade} onChange={(e) => set('unidade', e.target.value)}>{(servico ? ['/h', '/visita', '/dia', '/atendimento', '/passeio', '/encomenda', '/km'] : ['/mês', '']).map((un) => <option key={un} value={un}>{un ? un.slice(1) : 'venda'}</option>)}</select></label>}
           </div>
         )}
 

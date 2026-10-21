@@ -21,7 +21,11 @@ App no ar: https://celus-app.vercel.app (cada push na main publica sozinho na Ve
 4. Comunidades: onde aparecem as que a pessoa entrou, onde ficam as novas, e poder tirar da lista as que não interessam (arrastar para o lado ou "Não tenho interesse").
 5. Versão para computador (próxima sessão, 11/10/2026): mesmo app, layout próprio em tela grande. Mapa em tela cheia com lista ao lado, menu no topo ou na lateral, telas em colunas mais largas. Começar por mapa, Rentabilizar e Curadoria. No celular nada muda.
 
-Feito em 10/10/2026 (ainda não publicado): modo claro (branco pastel) e escuro em Perfil > Aparência; Buscar amizade com a bolha do "A" passeando pela tela.
+Feito em 10/10/2026 e enviado ao GitHub em 21/10: modo claro (branco pastel) e escuro em Perfil > Aparência; Buscar amizade com a bolha do "A" passeando pela tela.
+
+## Ajustes nos serviços (anotado em 21/10/2026)
+- Hotelzinho e encomendas usam hoje o fluxo de "chamar profissional" (ele vai até o cliente). Criar o fluxo de "levar até o local / retirar": o cliente leva o pet ou retira a encomenda, conferido com o código.
+- Restaurante: decidir se entram mais profissões (barista, atendente de bar) ou bares, botecos e cafés como lugares no mapa.
 
 ## Próximos passos
 1. Currículo de freelancer (histórico e estrelas visíveis só para quem contrata).

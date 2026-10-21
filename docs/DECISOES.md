@@ -19,6 +19,7 @@ Decisões tomadas com a fundadora, Emanuelle Macedo. Prevalecem sobre o pacote o
 - Categorias: Banheiro (banheiro, vestiário, ducha), Descanso (rede, cabine), Trabalho (sala, só Wi-Fi, computador com internet, sala de reunião), Ficar (casa inteira, motorhome), Eventos (festa, inauguração, show), Imóveis (venda, aluguel), Estacionamento (carro, moto, bicicleta), Serviços.
 - Serviços se dividem em nichos e profissões: Restaurante, Eventos, Pet, Carro e moto, Reforma, Limpeza, Beleza.
   - Pet: passeador (dog walker), pet sitter, hotelzinho e creche (cobrado por dia), banho e tosa, adestrador, táxi pet.
+  - Encomendas: vizinho que recebe por você, ponto de retirada em comércio e quem leva até você. Cobrado por encomenda. Retirada conferida com o código do app.
   - Carro e moto (socorro na rua): guincho, socorro mecânico, SOS combustível, borracheiro, carga de bateria, chaveiro automotivo. O profissional vai até onde a pessoa está.
 - Raio de busca ajustável e ponto de busca que a pessoa pode mudar no mapa.
 - Comodidades são filtros e informação da ficha (ar, ventilador, Wi-Fi, tomada, banheiro no local, acessível, estacionamento, coberta, monitorada). "Banheiro no local" é comodidade; para alugar o banheiro separado, o dono cria outro anúncio na categoria Banheiro.
@@ -158,6 +159,7 @@ Lista que cresce conforme decidimos. Serve de base para os termos de uso, a pol�
 - Ingressos: regras de meia-entrada e cota obrigatória (lei federal), direito de arrependimento em compra online, responsabilidade do organizador por alvarás, segurança, capacidade e proibição de menores; taxa de serviço destacada no preço.
 - Camping: anfitrião declara que o imóvel e o condomínio permitem a atividade.
 - Pet: hotelzinho e creche respondem pelo bem-estar do animal (vacinas, limite de animais, regras do condomínio); prever termo de responsabilidade do tutor.
+- Encomendas: quem recebe responde pela guarda até a retirada; prever limite de valor e de peso, itens proibidos (comida perecível, remédio controlado, valores) e o que acontece em extravio ou dano.
 - Carro e moto: SOS combustível envolve transporte de combustível em recipiente (normas da ANP e de trânsito); guincho e mecânico respondem por danos ao veículo. Validar exigências (cadastro, seguro) antes de abrir essas profissões ao público.
 - Ranking: todas as pessoas aparecem, sem opção de sair (decisão da fundadora), com primeiro nome, inicial do sobrenome e foto. Validar com o advogado à luz da LGPD (base legal, transparência nos termos).
 - Loteria do Mar: validar o enquadramento antes de abrir ao público (Lei de Contravenções Penais, regras de sorteios e apostas, autorização de sorteios). Mesmo com celus como dinheiro fantasia, celus têm referência de valor e são ganhos com consumo pago.
