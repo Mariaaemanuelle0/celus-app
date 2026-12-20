@@ -1,48 +1,48 @@
-// Estilo do mapa da Celus: vetorial, com ruas legíveis e prédios em 3D. Noite (azul-marinho) e dia (branco pastel).
+// Estilo do mapa do Journal B: vetorial, com ruas legíveis e prédios em 3D. Dia (papel, o padrão) e noite (tinta).
 // Dados: OpenStreetMap servido pelo OpenFreeMap (gratuito, sem chave).
 // Para trocar de fornecedor (ex.: Mapbox), defina VITE_MAP_STYLE_URL com a URL do estilo.
 import type { Map as MapaGL, StyleSpecification } from 'maplibre-gl';
 import type { Tema } from './tema';
 
 const NOITE = {
-  fundo: '#060B16',
-  quadra: '#0A1222',
-  parque: '#0C1D24',
-  agua: '#071A33',
-  aguaLinha: '#0D2A4D',
-  predio: '#0E1830',
-  predio3d: '#13213D',
-  ruaMenor: '#17233A',
-  ruaMedia: '#22375C',
-  ruaGrande: '#2B4C86',
-  ruaRapida: '#3567C4',
-  contorno: '#04070F',
-  trilho: '#1B2840',
-  texto: '#8D9BB8',
-  textoForte: '#C9D4EA',
-  halo: '#060B16',
-  aguaTexto: '#4C78B8',
-  bairroTexto: '#5D6C8C',
+  fundo: '#0E0E0D',
+  quadra: '#131312',
+  parque: '#14201A',
+  agua: '#0F1A1C',
+  aguaLinha: '#1A2B2E',
+  predio: '#1A1A18',
+  predio3d: '#22211E',
+  ruaMenor: '#262522',
+  ruaMedia: '#36342F',
+  ruaGrande: '#4A4740',
+  ruaRapida: '#6B675F',
+  contorno: '#070707',
+  trilho: '#2A2926',
+  texto: '#9A958A',
+  textoForte: '#E9E5DB',
+  halo: '#0E0E0D',
+  aguaTexto: '#5E8C8C',
+  bairroTexto: '#7A756B',
 };
 const DIA: typeof NOITE = {
   fundo: '#F4F1EA',
-  quadra: '#EFEBE3',
-  parque: '#DCEAD6',
-  agua: '#CFE0F5',
-  aguaLinha: '#B3CDEE',
-  predio: '#E6E0D5',
-  predio3d: '#DDD6C9',
-  ruaMenor: '#FFFFFF',
-  ruaMedia: '#FFFFFF',
-  ruaGrande: '#C8D8F6',
-  ruaRapida: '#9DBBF2',
-  contorno: '#E2DCD0',
-  trilho: '#C9C3B7',
-  texto: '#5A6478',
-  textoForte: '#1E2A44',
+  quadra: '#EEEAE1',
+  parque: '#DDE6D3',
+  agua: '#D3E0E0',
+  aguaLinha: '#B9CFCF',
+  predio: '#E4DFD3',
+  predio3d: '#D8D2C4',
+  ruaMenor: '#FFFDF8',
+  ruaMedia: '#FFFDF8',
+  ruaGrande: '#E2DBCB',
+  ruaRapida: '#CFC6B2',
+  contorno: '#DCD6C8',
+  trilho: '#BDB7AA',
+  texto: '#55524B',
+  textoForte: '#0B0B0B',
   halo: '#F7F4EE',
-  aguaTexto: '#3F6DB0',
-  bairroTexto: '#7A8399',
+  aguaTexto: '#3E7474',
+  bairroTexto: '#6B675F',
 };
 
 const larg = (min: number, max: number) => ['interpolate', ['exponential', 1.4], ['zoom'], 10, min, 18, max];
@@ -56,7 +56,7 @@ const rua = (id: string, classes: string[], cor: string, min: number, max: numbe
 
 export const estiloCelus = (tema: Tema): StyleSpecification => { const C = tema === 'claro' ? DIA : NOITE; return {
   version: 8,
-  name: tema === 'claro' ? 'Celus Dia' : 'Celus Noite',
+  name: tema === 'claro' ? 'Journal B Dia' : 'Journal B Noite',
   glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
   sources: { omt: { type: 'vector', url: 'https://tiles.openfreemap.org/planet', attribution: '© OpenStreetMap · OpenFreeMap' } },
   layers: [

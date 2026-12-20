@@ -34,5 +34,5 @@ await step('expira',async()=>{await p.evaluate(()=>{window.__sorte=0.9;});await 
   const nome1=(await p.textContent('.am-card h2')).trim();await p.click('button:has-text("Quero conhecer")');await p.waitForTimeout(61500);
   await buscarAte();const nome2=(await p.textContent('.am-card h2')).trim();log('depois de 1 min:',nome1,'->',nome2);if(nome1===nome2)log('FAIL não trocou de pessoa');
   await p.click('button:has-text("Passar")');await buscarAte();log('passou para:',(await p.textContent('.am-card h2')).trim());
-  await p.goto(U+'/perfil');await p.waitForSelector('.bolha-amizade');await p.screenshot({path:O+'bolha.png'});await p.locator('.bolha-amizade').evaluate(el=>el.click());await p.waitForURL('**/amizade');log('bolha leva para a busca');});
+  await p.goto(U+'/perfil');await p.waitForTimeout(300);expect('sem bolha flutuante (tirada por enquanto)',await p.locator('.bolha-amizade').count(),0);});
 log('errors',errs);await b.close();})();

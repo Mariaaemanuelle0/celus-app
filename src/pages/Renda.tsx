@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { EscolherLocal } from '../components/EscolherLocal';
 import type { Ponto } from '../lib/geo';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ACESSO, CATEGORIAS, COMODIDADES, ORDEM_CATEGORIAS, PROFISSOES } from '../data/catalogo';
+import { ACESSO, CATEGORIAS, COMODIDADES, ORDEM_CATEGORIAS, PROFISSOES, lerPalavras } from '../data/catalogo';
 import type { Agenda, Anuncio, Categoria, Extra, Lote, Pacote } from '../data/types';
 import { agendaPadrao } from '../data/seed';
 import { Estrelas, IconeCategoria, Miniatura, Voltar, lerImagem, toast, useAgora, useLocalizacao } from '../components/ui';
@@ -21,6 +21,8 @@ import {
   decidirLocalSaude, denunciarStory, editarAnuncio, hhmm, pausarAnuncio, salvarAgenda, storiesAtivos,
 } from '../store/acoes';
 import { useDB, useUsuario } from '../store/db';
+import { LIGADO } from '../lib/recursos';
+import { MinhasVagas, VagasParaAprovar } from '../components/Vagas';
 
 const STATUS_AN: Record<string, string> = { pendente: 'Aguardando aprovação', aprovado: 'No mapa', recusado: 'Recusado', pausado: 'Pausado', convite: 'Esperando o anfitrião' };
 
@@ -65,12 +67,12 @@ export function Painel() {
       <p className="lead">Uma varanda, uma sala, uma vaga, um banheiro com chuveiro ou o seu serviço. Você define preço, horários e extras.</p>
       <ol className="etapas">
         <li><b>Cadastre</b><span>Fotos, preço por pacote e o manual de bons modos. Leva poucos minutos.</span></li>
-        <li><b>A equipe Celus revisa</b><span>Conferimos tudo antes de aparecer no mapa.</span></li>
-        <li><b>Receba 85% de cada reserva</b><span>A Celus fica com 15%. Você recebe pelo app, sem cobrar nada no local.</span></li>
+        <li><b>A equipe Journal B revisa</b><span>Conferimos tudo antes de aparecer no mapa.</span></li>
+        <li><b>Receba 85% de cada reserva</b><span>O Journal B fica com 15%. Você recebe pelo app, sem cobrar nada no local.</span></li>
       </ol>
       <Link className="btn" to="/renda/anunciar">Anunciar agora</Link>
       <TenhoCodigo />
-      <Link className="box linha" style={{ marginTop: 12, color: 'var(--text)', textDecoration: 'none' }} to="/renda/saude"><div className="sp"><b>Tem academia, estúdio ou box?</b><div className="hint">Vire parceiro de saúde: seus alunos ganham celus a cada treino.</div></div><span>›</span></Link>
+      <MinhasVagas />
     </>
   );
 
@@ -167,7 +169,7 @@ export function Painel() {
         </div>
       ))}</div>
       <Link className="btn ghost" style={{ marginTop: 12 }} to="/renda/anunciar">Anunciar outro</Link>
-      <Link className="box linha" style={{ marginTop: 12, color: 'var(--text)', textDecoration: 'none' }} to="/renda/saude"><div className="sp"><b>Tem academia, estúdio ou box?</b><div className="hint">Vire parceiro de saúde: seus alunos ganham celus a cada treino.</div></div><span>›</span></Link>
+      <MinhasVagas />
 
       <CadastrosAssistidos />
 
@@ -193,17 +195,17 @@ export function Painel() {
       })}</div> : <div className="empty">Ainda sem reservas. Elas aparecem aqui assim que alguém reservar.</div>}
 
       <h2>Benefícios que você oferece</h2>
-      <p className="hint" style={{ margin: '-6px 0 10px' }}>Brindes ou descontos que as pessoas trocam por celus no seu espaço. Você define e você custeia; em troca, seu espaço aparece para quem junta celus.</p>
+      <p className="hint" style={{ margin: '-6px 0 10px' }}>Brindes ou descontos que as pessoas trocam por bês no seu espaço. Você define e você custeia; em troca, seu espaço aparece para quem junta bês.</p>
       <div className="stack">
-        {beneficios.filter((b) => meus.some((a) => a.id === b.anuncioId)).map((b) => <div key={b.id} className="box linha"><div className="sp"><b>{b.nome}</b><div className="hint">{b.desc}</div></div><span className="coin">{b.custo} celus</span></div>)}
+        {beneficios.filter((b) => meus.some((a) => a.id === b.anuncioId)).map((b) => <div key={b.id} className="box linha"><div className="sp"><b>{b.nome}</b><div className="hint">{b.desc}</div></div><span className="coin">{b.custo} bês</span></div>)}
         <form className="box" style={{ padding: 14, display: 'grid', gridTemplateColumns: '1fr 96px', gap: 8 }} onSubmit={(e) => { e.preventDefault(); const lid = benef.anuncioId || meus[0].id; if (!benef.nome.trim()) return toast('Escreva o benefício'); criarBeneficio(lid, benef.nome.trim(), benef.custo); setBenef({ ...benef, nome: '' }); toast('Benefício publicado'); }}>
           <select style={{ gridColumn: '1 / -1' }} value={benef.anuncioId} onChange={(e) => setBenef({ ...benef, anuncioId: e.target.value })} aria-label="Espaço">{meus.map((a) => <option key={a.id} value={a.id}>{a.titulo}</option>)}</select>
           <input placeholder="Ex.: água de coco de brinde" value={benef.nome} onChange={(e) => setBenef({ ...benef, nome: e.target.value })} aria-label="Benefício" />
-          <input type="number" min={5} value={benef.custo} onChange={(e) => setBenef({ ...benef, custo: Number(e.target.value) })} aria-label="Custo em celus" />
+          <input type="number" min={5} value={benef.custo} onChange={(e) => setBenef({ ...benef, custo: Number(e.target.value) })} aria-label="Custo em bês" />
           <button className="btn sm" style={{ gridColumn: '1 / -1' }}>Adicionar benefício</button>
         </form>
       </div>
-      <Link to="/celus" className="hint" style={{ display: 'block', marginTop: 10 }}>Use seus celus para destacar seu anúncio ou baixar a comissão</Link>
+      <Link to="/celus" className="hint" style={{ display: 'block', marginTop: 10 }}>Use seus bês para destacar seu anúncio ou baixar a comissão</Link>
 
       <h2>Stories no seu espaço</h2>
       {storiesMeus.length ? <div className="stack">{storiesMeus.map((s) => {
@@ -212,16 +214,16 @@ export function Painel() {
           <div key={s.id} className="box" style={{ padding: 14 }}>
             <div className="row"><b className="sp">{s.autorNome}</b>{ja ? <span className="status pendente">Em análise</span> : <button className="btn sm ghost" onClick={() => setDenunciar(denunciar === s.id ? null : s.id)}>Denunciar</button>}</div>
             <div className="meta">{s.legenda || 'Sem legenda'}, em {anuncioDe(s.anuncioId)?.titulo}</div>
-            {denunciar === s.id && <div className="stack" style={{ gap: 6, marginTop: 8 }}>{['Mostra pessoa sem autorização', 'Aparece criança', 'Conteúdo impróprio', 'Não foi feito neste local'].map((m) => <button key={m} className="btn sm ghost" style={{ textAlign: 'left' }} onClick={() => { denunciarStory(s.id, 'Anfitrião', m); setDenunciar(null); toast('Denúncia enviada. A curadoria Celus decide.'); }}>{m}</button>)}</div>}
+            {denunciar === s.id && <div className="stack" style={{ gap: 6, marginTop: 8 }}>{['Mostra pessoa sem autorização', 'Aparece criança', 'Conteúdo impróprio', 'Não foi feito neste local'].map((m) => <button key={m} className="btn sm ghost" style={{ textAlign: 'left' }} onClick={() => { denunciarStory(s.id, 'Anfitrião', m); setDenunciar(null); toast('Denúncia enviada. A curadoria Journal B decide.'); }}>{m}</button>)}</div>}
           </div>
         );
       })}</div> : <div className="empty">Nenhum story no ar nos seus espaços agora.</div>}
-      <p className="hint" style={{ marginTop: 8 }}>Você não pode apagar o story de um cliente, nem quando ele critica. Se algo quebrar as regras, denuncie e a curadoria Celus decide.</p>
+      <p className="hint" style={{ marginTop: 8 }}>Você não pode apagar o story de um cliente, nem quando ele critica. Se algo quebrar as regras, denuncie e a curadoria Journal B decide.</p>
     </>
   );
 }
 
-/** Anúncios que a equipe Celus cadastrou para o e-mail desta conta. */
+/** Anúncios que a equipe Journal B cadastrou para o e-mail desta conta. */
 function ConvitesRecebidos() {
   const u = useUsuario()!;
   const anuncios = useDB((d) => d.anuncios);
@@ -232,7 +234,7 @@ function ConvitesRecebidos() {
     <div className="stack" style={{ marginBottom: 20 }}>
       {meus.map((a) => (
         <div key={a.id} className="convite">
-          <div className="eyebrow">A equipe Celus cadastrou para você</div>
+          <div className="eyebrow">A equipe Journal B cadastrou para você</div>
           <div className="listrow" style={{ padding: '8px 0 0' }}><Miniatura a={a} /><div><span className="t">{a.titulo}</span><span className="meta">{rotuloPreco(a)}</span></div></div>
           <p className="hint" style={{ margin: '10px 0' }}>Confira os dados. Depois de assumir, você edita preço, horários e fotos quando quiser.</p>
           <label className="check"><input type="checkbox" checked={aceite} onChange={(e) => setAceite(e.target.checked)} /><span>Sou o responsável por este espaço, o imóvel e o condomínio permitem a atividade, e concordo que todo pagamento é feito pelo app, com comissão de {Math.round(COMISSAO * 100)}%.</span></label>
@@ -247,7 +249,7 @@ function ConvitesRecebidos() {
 function TenhoCodigo() {
   const [cod, setCod] = useState('');
   const [aberto, setAberto] = useState(false);
-  if (!aberto) return <button className="back" style={{ marginTop: 16 }} onClick={() => setAberto(true)}>A equipe Celus cadastrou meu espaço e tenho um código</button>;
+  if (!aberto) return <button className="back" style={{ marginTop: 16 }} onClick={() => setAberto(true)}>A equipe Journal B cadastrou meu espaço e tenho um código</button>;
   return (
     <form className="box" style={{ padding: 14, marginTop: 16 }} onSubmit={(e) => { e.preventDefault(); const r = assumirAnuncio(cod); toast(r.ok ? 'Anúncio assumido. Já está no mapa' : r.erro); }}>
       <label className="campo">Código do cadastro<input className="num" placeholder="CEL-0000" value={cod} onChange={(e) => setCod(e.target.value.toUpperCase())} /></label>
@@ -269,7 +271,7 @@ function CadastrosAssistidos() {
       <h2>Cadastros que você fez</h2>
       <div className="stack">{feitos.map((a) => {
         const c = a.convite!;
-        const msg = `Oi, ${c.nome.split(' ')[0]}! Seu espaço "${a.titulo}" já está cadastrado na Celus. Crie sua conta com o e-mail ${c.email} em ${link} e assuma o anúncio no Rentabilizar. Se pedir, o código é ${c.codigo}.`;
+        const msg = `Oi, ${c.nome.split(' ')[0]}! Seu espaço "${a.titulo}" já está cadastrado no Journal B. Crie sua conta com o e-mail ${c.email} em ${link} e assuma o anúncio no Rentabilizar. Se pedir, o código é ${c.codigo}.`;
         return (
           <div key={a.id} className="box" style={{ padding: 14 }}>
             <div className="row" style={{ flexWrap: 'nowrap' }}><b className="sp">{a.titulo}</b><span className={`status ${c.aceitoEm ? 'aprovado' : 'pendente'}`}>{c.aceitoEm ? 'Assumido' : 'Esperando'}</span></div>
@@ -305,14 +307,14 @@ function ConferirCodigo({ reservaId, rotulo }: { reservaId: string; rotulo: stri
 
 /* ---------------- Anunciar e editar ---------------- */
 type Rascunho = {
-  cat: Categoria; sub: string; prof: string; titulo: string; bairro: string; descricao: string;
+  cat: Categoria; sub: string; prof: string; profLivre: string; palavras: string; titulo: string; bairro: string; descricao: string;
   pacotes: Pacote[]; horasFicar: boolean; preco: number; unidade: string; porPessoa: boolean; metragem: number; capacidade: number;
   comodidades: string[]; extras: Extra[]; acesso: NonNullable<Anuncio['tipoAcesso']>; responsavel: string; manual: string; limpeza: boolean; fotos: string[];
   inicioEvento: string; duracaoH: number; lotes: Lote[]; vendasAbrem: string;
   local: Ponto | null;
 };
 const RASCUNHO: Rascunho = {
-  cat: 'descanso', sub: 'rede', prof: '', titulo: '', bairro: '', descricao: '',
+  cat: 'descanso', sub: 'rede', prof: '', profLivre: '', palavras: '', titulo: '', bairro: '', descricao: '',
   pacotes: [{ horas: 1, preco: 10 }, { horas: 3, preco: 25 }, { horas: 6, preco: 45 }], horasFicar: true, preco: 100, unidade: '/h', porPessoa: false, metragem: 10, capacidade: 1,
   comodidades: [], extras: [], acesso: 'responsavel', responsavel: '', manual: '', limpeza: false, fotos: [],
   inicioEvento: '', duracaoH: 5, lotes: [{ id: 'l1', nome: '1º lote', preco: 30, qtd: 100, vendidos: 0, meia: true }], vendasAbrem: '', local: null,
@@ -322,7 +324,7 @@ const tipoPrecoDe = (c: Categoria, sub?: string): Anuncio['tipoPreco'] => (c ===
 
 function deAnuncio(a: Anuncio): Rascunho {
   return {
-    cat: a.categoria, sub: a.subcategoria, prof: a.profissao ?? '', titulo: a.titulo, bairro: a.bairro, descricao: a.descricao,
+    cat: a.categoria, sub: a.subcategoria, prof: a.profissao ?? '', profLivre: a.profissaoLivre ?? '', palavras: (a.palavras ?? []).join(', '), titulo: a.titulo, bairro: a.bairro, descricao: a.descricao,
     pacotes: a.pacotes?.length ? a.pacotes : a.categoria === 'ficar' ? PACOTES_FICAR : RASCUNHO.pacotes, horasFicar: !!a.pacotes?.length,
     preco: a.preco ?? 0, unidade: a.unidadePreco ?? '', porPessoa: !!a.porPessoa, metragem: a.metragemM2 ?? 0, capacidade: a.capacidade,
     comodidades: a.comodidades, extras: a.extras, acesso: a.tipoAcesso ?? 'responsavel', responsavel: a.responsavelLocal ?? '', manual: a.manualBonsModos, limpeza: a.limpezaInclusa, fotos: a.fotos,
@@ -347,7 +349,8 @@ function paraDados(f: Rascunho) {
   const servico = f.cat === 'servicos';
   const usaPacotes = tipo === 'pacote' || (f.cat === 'ficar' && f.horasFicar);
   return {
-    categoria: f.cat, subcategoria: f.sub, profissao: servico ? f.prof : undefined, titulo: f.titulo.trim(), descricao: f.descricao.trim(), bairro: f.bairro.trim(),
+    categoria: f.cat, subcategoria: f.sub, profissao: servico ? f.prof : undefined,
+    profissaoLivre: servico && f.prof === 'outro' ? f.profLivre.trim() : undefined, palavras: servico ? lerPalavras(f.palavras) : undefined, titulo: f.titulo.trim(), descricao: f.descricao.trim(), bairro: f.bairro.trim(),
     tipoPreco: tipo, pacotes: usaPacotes ? f.pacotes.filter((x) => x.preco > 0 && x.horas > 0).sort((a, b) => a.horas - b.horas) : undefined,
     preco: tipo === 'pacote' ? undefined : f.preco, unidadePreco: tipo === 'servico' || tipo === 'valor' ? f.unidade : undefined, porPessoa: tipo === 'pacote' || tipo === 'diaria' ? f.porPessoa : false,
     capacidade: servico ? 1 : f.capacidade, metragemM2: servico ? undefined : f.metragem, comodidades: servico ? [] : f.comodidades,
@@ -381,7 +384,7 @@ export function Anunciar() {
       <FormAnuncio inicial={RASCUNHO} titulo={assistido ? 'Cadastrar para um anfitrião' : 'Anunciar'} botao={assistido ? 'Gerar código para o anfitrião' : 'Enviar para aprovação'}
         lead={assistido
           ? 'Confira o pin no endereço exato. Como você esteve no local, o anúncio entra no mapa assim que o anfitrião assumir.'
-          : 'A equipe Celus revisa antes de publicar.'}
+          : 'A equipe Journal B revisa antes de publicar.'}
         onEnviar={(f) => {
           const p = f.local ?? onde ?? centroPiloto();
           const dados = { ...paraDados(f), lat: p.lat, lng: p.lng, agenda: agendaPadrao(tipoPrecoDe(f.cat, f.sub)) };
@@ -441,8 +444,9 @@ function FormAnuncio({ inicial, titulo, lead, botao, onEnviar, travarCategoria }
       if (mostraPacotes && !f.pacotes.some((p) => p.preco > 0)) return setErro('Defina o preço de pelo menos um pacote.');
       if (tipo !== 'pacote' && !(f.preco > 0)) return setErro('Defina o preço.');
     }
+    if (servico && f.prof === 'outro' && f.profLivre.trim().length < 3) return setErro('Escreva qual é a sua profissão.');
     if (!f.manual.trim()) return setErro(servico ? 'Conte como você trabalha.' : 'Escreva o manual de bons modos.');
-    if ([f.titulo, f.descricao, f.manual, ...f.extras.map((x) => x.nome)].some(pedePagamentoPorFora)) return setErro('Na Celus, todo pagamento é feito antes, pelo app. Tire do texto qualquer pedido de dinheiro, maquininha ou Pix direto.');
+    if ([f.titulo, f.descricao, f.manual, f.profLivre, f.palavras, ...f.extras.map((x) => x.nome)].some(pedePagamentoPorFora)) return setErro('No Journal B, todo pagamento é feito antes, pelo app. Tire do texto qualquer pedido de dinheiro, maquininha ou Pix direto.');
     onEnviar(f);
   }
 
@@ -454,6 +458,15 @@ function FormAnuncio({ inicial, titulo, lead, botao, onEnviar, travarCategoria }
         {!travarCategoria && <div><div className="flabel">Categoria</div><div className="cats-grade">{ORDEM_CATEGORIAS.map((k) => <button type="button" key={k} className="cat" style={{ ['--c' as string]: CATEGORIAS[k].cor }} aria-pressed={f.cat === k} onClick={() => escolherCat(k)}><IconeCategoria c={k} tamanho={15} />{CATEGORIAS[k].curto ?? CATEGORIAS[k].nome}</button>)}</div></div>}
         <div><div className="flabel">{servico ? 'Nicho' : 'Tipo'}</div><div className="chips">{Object.entries(CATEGORIAS[f.cat].subs).map(([k, n]) => <button type="button" key={k} className="chip" aria-pressed={f.sub === k} onClick={() => setF((x) => ({ ...x, sub: k, prof: servico ? Object.keys(PROFISSOES[k])[0] : '', ...(k === 'camping' ? { horasFicar: false, porPessoa: true, preco: 45, capacidade: 10 } : {}) }))}>{n}</button>)}</div></div>
         {servico && <div><div className="flabel">Profissão</div><div className="chips">{Object.entries(PROFISSOES[f.sub]).map(([k, n]) => <button type="button" key={k} className="chip" aria-pressed={f.prof === k} onClick={() => set('prof', k)}>{n}</button>)}</div></div>}
+        {servico && f.prof === 'outro' && <label className="campo">Qual é a sua profissão?<input id="a-prof-livre" maxLength={40} value={f.profLivre} onChange={(e) => set('profLivre', e.target.value)} placeholder="Ex.: Costureira, afinador de piano, tatuador" /></label>}
+        {servico && (
+          <div>
+            <label className="campo">O que você faz <span className="hint">palavras que as pessoas digitam na busca, separadas por vírgula</span>
+              <input id="a-palavras" value={f.palavras} onChange={(e) => set('palavras', e.target.value)} placeholder="Ex.: faxina, passar roupa, organizar armário" /></label>
+            {lerPalavras(f.palavras).length > 0 && <div className="chips" style={{ marginTop: 8 }}>{lerPalavras(f.palavras).map((p) => <span key={p} className="chip">{p}</span>)}</div>}
+            <p className="hint" style={{ marginTop: 6 }}>Até 10. Quem buscar por qualquer uma delas no mapa encontra você.</p>
+          </div>
+        )}
         <label className="campo">{servico ? 'Seu nome e profissão' : 'Título'}<input id="a-titulo" value={f.titulo} onChange={(e) => set('titulo', e.target.value)} placeholder={servico ? 'Ex.: Ana, eletricista' : 'Ex.: Varanda com rede e ducha'} /></label>
         <label className="campo">Bairro<input id="a-bairro" value={f.bairro} onChange={(e) => set('bairro', e.target.value)} /></label>
         <div><div className="flabel">Onde fica <span className="hint">o pin mostra a entrada para quem vai chegar</span></div>
@@ -534,8 +547,8 @@ function FormAnuncio({ inicial, titulo, lead, botao, onEnviar, travarCategoria }
           </>
         )}
         <label className="campo">{servico ? 'Como você trabalha' : tipo === 'ingresso' ? 'Regras do evento (entrada, documentos, o que não pode)' : 'Manual de bons modos'}<textarea rows={3} value={f.manual} onChange={(e) => set('manual', e.target.value)} /></label>
-        {servico ? <div className="dica"><p style={{ margin: 0 }}>Você trabalha como freelancer. Depois de 12 h seguidas disponível, seu perfil pausa por 6 h. O cliente paga antes, pelo app; cobrar por fora, em dinheiro ou maquininha, leva à suspensão. A comissão da Celus é de 15% por chamado e você emite nota sobre o que ganhar.</p></div>
-          : <div className="dica"><p style={{ margin: 0 }}>Regras da casa: nenhum espaço pode deixar duas pessoas desconhecidas sozinhas num ambiente íntimo fechado; prefira acesso independente. Todo pagamento é feito antes, pelo app, incluindo extras e tempo a mais. Cobrar por fora, em dinheiro ou maquininha, leva à suspensão. Comissão Celus: 15% por reserva.</p></div>}
+        {servico ? <div className="dica"><p style={{ margin: 0 }}>Você trabalha como freelancer. Depois de 12 h seguidas disponível, seu perfil pausa por 6 h. O cliente paga antes, pelo app; cobrar por fora, em dinheiro ou maquininha, leva à suspensão. A comissão do Journal B é de 15% por chamado e você emite nota sobre o que ganhar.</p></div>
+          : <div className="dica"><p style={{ margin: 0 }}>Regras da casa: nenhum espaço pode deixar duas pessoas desconhecidas sozinhas num ambiente íntimo fechado; prefira acesso independente. Todo pagamento é feito antes, pelo app, incluindo extras e tempo a mais. Cobrar por fora, em dinheiro ou maquininha, leva à suspensão. Comissão Journal B: 15% por reserva.</p></div>}
         {erro && <p className="erro" role="alert">{erro}</p>}
         <button className="btn">{botao}</button>
       </div>
@@ -756,7 +769,7 @@ export function Curadoria() {
   if (!u.equipeCelus) return (
     <>
       <h1>Curadoria</h1>
-      <p className="lead">Área da equipe Celus: aprova anúncios e decide denúncias. {noServidor ? 'A equipe é liberada pela Celus.' : 'Para testar, ative "Sou da equipe Celus" no seu Perfil.'}</p>
+      <p className="lead">Área da equipe Journal B: aprova anúncios e decide denúncias. {noServidor ? 'A equipe é liberada pelo Journal B.' : 'Para testar, ative "Sou da equipe Journal B" no seu Perfil.'}</p>
       <Link className="btn ghost" to="/perfil">Ir para o Perfil</Link>
     </>
   );
@@ -787,14 +800,17 @@ export function Curadoria() {
           </div>
         );
       })}</div> : <div className="empty">Nenhuma denúncia pendente.</div>}
+      {LIGADO.saude && <>
       <h2>Parceiros de saúde {saudePend.length ? <span className="coin">{saudePend.length}</span> : null}</h2>
       {saudePend.length ? <div className="stack">{saudePend.map((l) => (
         <div key={l.id} className="box" style={{ padding: 14 }}>
           <b>{l.nome}</b><div className="meta">{TIPOS_SAUDE[l.tipo]}, {l.bairro}. Cadastrado por {usuarios[l.donoId]?.nome ?? 'anfitrião'}</div>
-          <p className="hint">Confira se o local existe e funciona no endereço do mapa antes de aprovar. Local falso vira fábrica de celus.</p>
+          <p className="hint">Confira se o local existe e funciona no endereço do mapa antes de aprovar. Local falso vira fábrica de bês.</p>
           <div className="row"><button className="btn sm" onClick={() => { decidirLocalSaude(l.id, 'aprovado'); toast('Parceiro aprovado'); }}>Aprovar</button><button className="btn sm ghost" onClick={() => { decidirLocalSaude(l.id, 'recusado'); toast('Parceiro recusado'); }}>Recusar</button></div>
         </div>
       ))}</div> : <div className="empty">Nenhum parceiro de saúde para aprovar.</div>}
+      </>}
+      <VagasParaAprovar />
       <h2>Anúncios para aprovar {pend.length ? <span className="coin">{pend.length}</span> : null}</h2>
       {pend.length ? <div className="stack">{pend.map((a) => (
         <div key={a.id} className="box" style={{ overflow: 'hidden' }}>

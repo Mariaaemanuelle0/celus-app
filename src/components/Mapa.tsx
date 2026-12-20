@@ -37,7 +37,7 @@ function circulo(c: Ponto, km: number): [number, number][] {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const fc = (features: unknown[]) => ({ type: 'FeatureCollection', features }) as any;
 
-/** Mapa vetorial da Celus (MapLibre). Gira e inclina com dois dedos, como nos apps de navegação. */
+/** Mapa vetorial do Journal B (MapLibre). Gira e inclina com dois dedos, como nos apps de navegação. */
 export function Mapa({ centro, raioKm, pinos, celulas, mudarPonto, onMover, onPino, onFundo }: Props) {
   const caixa = useRef<HTMLDivElement>(null);
   const mapa = useRef<MapaGL | null>(null);
@@ -74,8 +74,8 @@ export function Mapa({ centro, raioKm, pinos, celulas, mudarPonto, onMover, onPi
     m.setPadding({ top: 110, bottom: 100, left: 0, right: 0 });
     m.once('style.load', () => {
       m.addSource('raio', { type: 'geojson', data: fc([]) });
-      m.addLayer({ id: 'raio-fill', type: 'fill', source: 'raio', paint: { 'fill-color': '#4C8DFF', 'fill-opacity': 0.07 } });
-      m.addLayer({ id: 'raio-linha', type: 'line', source: 'raio', paint: { 'line-color': '#4C8DFF', 'line-opacity': 0.75, 'line-width': 1.4, 'line-dasharray': [1, 3] } });
+      m.addLayer({ id: 'raio-fill', type: 'fill', source: 'raio', paint: { 'fill-color': '#E63B2E', 'fill-opacity': 0.03 } });
+      m.addLayer({ id: 'raio-linha', type: 'line', source: 'raio', paint: { 'line-color': '#E63B2E', 'line-opacity': 0.75, 'line-width': 1.4, 'line-dasharray': [1, 3] } });
       m.addSource('sema', { type: 'geojson', data: fc([]) });
       m.addLayer({ id: 'sema-fill', type: 'fill', source: 'sema', paint: { 'fill-color': ['get', 'cor'], 'fill-opacity': ['get', 'op'] } }, 'raio-fill');
       setPronto(true);
@@ -136,7 +136,7 @@ export function Mapa({ centro, raioKm, pinos, celulas, mudarPonto, onMover, onPi
       itens.push({
         id: 'g:' + todos.map((x) => x.id).sort().join(','), ids: todos.map((x) => x.id),
         lat: todos.reduce((s2, x) => s2 + x.lat, 0) / todos.length, lng: todos.reduce((s2, x) => s2 + x.lng, 0) / todos.length,
-        html: `<b>${todos.length}</b>`, classe: 'grupo', cor: '#4C8DFF', z: 2,
+        html: `<b>${todos.length}</b>`, classe: 'grupo', cor: '#0B0B0B', z: 2,
       });
     }
     const atuais = marcadores.current;

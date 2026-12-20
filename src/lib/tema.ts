@@ -1,14 +1,14 @@
-// Aparência do app: escuro, claro (branco pastel com o azul da marca) ou automático (segue o celular).
+// Aparência do app: claro (papel do JOURNAL B., o padrão), escuro (edição noturna) ou automático (segue o celular).
 // A escolha fica guardada neste aparelho.
 import { useSyncExternalStore } from 'react';
 
 export type Escolha = 'escuro' | 'claro' | 'auto';
 export type Tema = 'escuro' | 'claro';
 const CHAVE = 'celus-tema';
-const COR_BARRA: Record<Tema, string> = { escuro: '#03050A', claro: '#FAF7F1' };
+const COR_BARRA: Record<Tema, string> = { escuro: '#0B0B0B', claro: '#F4F1EA' };
 
 const midia = typeof matchMedia === 'function' ? matchMedia('(prefers-color-scheme: light)') : null;
-let escolha: Escolha = (() => { try { const v = localStorage.getItem(CHAVE); return v === 'claro' || v === 'escuro' || v === 'auto' ? v : 'escuro'; } catch { return 'escuro'; } })();
+let escolha: Escolha = (() => { try { const v = localStorage.getItem(CHAVE); return v === 'claro' || v === 'escuro' || v === 'auto' ? v : 'claro'; } catch { return 'claro'; } })();
 const ouvintes = new Set<() => void>();
 
 export const temaAtual = (): Tema => (escolha === 'auto' ? (midia?.matches ? 'claro' : 'escuro') : escolha);

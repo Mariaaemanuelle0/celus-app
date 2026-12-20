@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { Layout } from './components/Layout';
 import { lazy, type ComponentType } from 'react';
 import { Entrar, NovaSenha, Verificar } from './pages/Entrar';
+import { LIGADO } from "./lib/recursos";
 
 // Cada tela é baixada só quando a pessoa abre: a entrada no app fica leve e o mapa vem depois.
 const sob = <M extends Record<string, ComponentType>>(f: () => Promise<M>, nome: keyof M) => lazy(() => f().then((m) => ({ default: m[nome] })));
@@ -13,6 +14,7 @@ const MapPage = sob(() => import('./pages/MapPage'), 'MapPage');
 const PerfilPage = sob(() => import('./pages/PerfilPage'), 'PerfilPage');
 const CelusPage = sob(() => import('./pages/PerfilPage'), 'CelusPage');
 const EditarPerfil = sob(() => import('./pages/PerfilPage'), 'EditarPerfil');
+const EditarCurriculo = sob(() => import('./pages/Curriculo'), 'EditarCurriculo');
 const ExcluirConta = sob(() => import('./pages/PerfilPage'), 'ExcluirConta');
 const Painel = sob(() => import('./pages/Renda'), 'Painel');
 const Anunciar = sob(() => import('./pages/Renda'), 'Anunciar');
@@ -36,6 +38,8 @@ const CheckinTreino = sob(() => import('./pages/Saude'), 'CheckinTreino');
 const PainelSaude = sob(() => import('./pages/Saude'), 'PainelSaude');
 const RankingPage = sob(() => import('./pages/Ranking'), 'RankingPage');
 const LoteriaPage = sob(() => import('./pages/Loteria'), 'LoteriaPage');
+const VagaPage = sob(() => import('./pages/Vagas'), 'VagaPage');
+const PublicarVaga = sob(() => import('./pages/Vagas'), 'PublicarVaga');
 const SorteioAoVivo = sob(() => import('./pages/Loteria'), 'SorteioAoVivo');
 const AmizadePage = sob(() => import('./pages/Amizade'), 'AmizadePage');
 const VaiRolarPage = sob(() => import('./pages/VaiRolar'), 'VaiRolarPage');
@@ -67,16 +71,17 @@ export default function App() {
           <Route path="trocas/nova" element={<NovaTroca />} />
           <Route path="troca/:id" element={<TrocaPage />} />
           <Route path="pessoa/:id" element={<Pessoa />} />
-          <Route path="saude" element={<SaudePage />} />
-          <Route path="saude/checkin" element={<CheckinTreino />} />
+          <Route path="saude" element={LIGADO.saude ? <SaudePage /> : <Navigate to="/perfil" replace />} />
+          <Route path="saude/checkin" element={LIGADO.saude ? <CheckinTreino /> : <Navigate to="/perfil" replace />} />
           <Route path="ranking" element={<RankingPage />} />
-          <Route path="loteria" element={<LoteriaPage />} />
-          <Route path="loteria/ao-vivo" element={<SorteioAoVivo />} />
+          <Route path="loteria" element={LIGADO.loteria ? <LoteriaPage /> : <Navigate to="/perfil" replace />} />
+          <Route path="loteria/ao-vivo" element={LIGADO.loteria ? <SorteioAoVivo /> : <Navigate to="/perfil" replace />} />
           <Route path="amizade" element={<AmizadePage />} />
           <Route path="vai-rolar" element={<VaiRolarPage />} />
-          <Route path="renda/saude" element={<PainelSaude />} />
+          <Route path="renda/saude" element={LIGADO.saude ? <PainelSaude /> : <Navigate to="/perfil" replace />} />
           <Route path="perfil" element={<PerfilPage />} />
           <Route path="perfil/editar" element={<EditarPerfil />} />
+          <Route path="perfil/curriculo" element={<EditarCurriculo />} />
           <Route path="perfil/excluir" element={<ExcluirConta />} />
           <Route path="renda/recebimento" element={<Recebimento />} />
           <Route path="celus" element={<CelusPage />} />
@@ -87,6 +92,8 @@ export default function App() {
           <Route path="renda/editar/:id" element={<EditarAnuncio />} />
           <Route path="renda/portaria/:id" element={<Portaria />} />
           <Route path="renda/curadoria" element={<Curadoria />} />
+          <Route path="vaga/:id" element={<VagaPage />} />
+          <Route path="renda/vaga" element={<PublicarVaga />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>

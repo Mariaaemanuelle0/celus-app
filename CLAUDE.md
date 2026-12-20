@@ -1,6 +1,8 @@
-# Celus — instruções do projeto
+# JOURNAL B. (antes Celus) — instruções do projeto
 
-Celus é uma plataforma com mapa que conecta pessoas a espaços e serviços por perto: espaço por hora (banheiro, descanso, trabalho, estacionamento), estadias, eventos, imóveis e profissionais freelancers. Duas camadas no mesmo app: **Procurar** (quem usa) e **Rentabilizar** (quem anuncia).
+JOURNAL B. é o jornal vivo da cidade: uma plataforma com mapa que conecta pessoas a espaços e serviços por perto: espaço por hora (banheiro, descanso, trabalho, estacionamento), estadias, eventos, imóveis e profissionais freelancers. Duas camadas no mesmo app: **Procurar** (quem usa) e **Rentabilizar** (quem anuncia).
+
+Em 2026-12-20 o app Celus passou a se chamar JOURNAL B., com a estética do veículo JOURNAL B. (site em Projetos/journal-b). O funcionamento é o mesmo. A moeda do app se chama **bês** (antes "celus"). Nos documentos de `docs/`, leia "Celus" como JOURNAL B. e "celus" (moeda) como bês. Nomes internos do código (ex.: `equipeCelus`, chaves `celus-*` no aparelho, rota `/celus` da carteira, pasta `celus-app`) ficaram iguais de propósito, para não perder dados nem quebrar links.
 
 Leia antes de qualquer tarefa:
 - `docs/DECISOES.md` — decisões de produto já tomadas com a fundadora. **Prevalece sobre o pacote original quando houver conflito.**
@@ -29,4 +31,4 @@ Leia antes de qualquer tarefa:
 - Supabase: rodar os arquivos de `supabase/migrations/` em ordem no SQL Editor do painel. Com `.env` preenchido, o app usa o servidor para contas; sem ele, fica no modo demonstração.
 
 ## Identidade visual
-Preto e azul-marinho com acento azul elétrico. Tokens em `src/styles/tokens.css`. Fontes: Unbounded (títulos), Instrument Sans (texto), JetBrains Mono (números, preços, timer).
+A do JOURNAL B.: papel (#F4F1EA) e tinta (#0B0B0B), com o ponto vermelho (#E63B2E) do "B.". O padrão é a edição do dia (papel); o modo escuro é a edição noturna. Logo só tipográfica: "JOURNAL B." em Fraunces 900 com o ponto vermelho. Cada categoria usa a cor de uma editoria (News vermelho, Business verde, Culture laranja, Tech azul, Society rosa, Ideas amarelo, World petróleo). Tokens em `src/styles/tokens.css`. Fontes: Fraunces (títulos), Inter Tight (texto), IBM Plex Mono (números, preços, rótulos). Slogan: "O mundo por outra perspectiva."

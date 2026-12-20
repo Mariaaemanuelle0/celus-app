@@ -1,4 +1,4 @@
-// Regras de negócio do Celus (ver docs/DECISOES.md)
+// Regras de negócio do Journal B (ver docs/DECISOES.md)
 import type { Anuncio, Reserva } from '../data/types';
 import type { Ponto } from './geo';
 
@@ -7,7 +7,7 @@ export const COMISSAO_REDUZIDA = 0.13;
 /** Ingressos (proposta): quem compra paga 10% de taxa de serviço; o organizador recebe o valor do ingresso inteiro. */
 export const TAXA_INGRESSO = 0.1;
 export const MAX_INGRESSOS_COMPRA = 6;
-/** Referência combinada: 1 celus vale R$ 1 como parâmetro de valor (não é troca por dinheiro). */
+/** Referência combinada: 1 bês vale R$ 1 como parâmetro de valor (não é troca por dinheiro). */
 export const CELUS_EM_REAIS = 1;
 export const JORNADA_H = 12;
 export const PAUSA_H = 6;
@@ -112,7 +112,7 @@ export function moderar(txt: string): string | null {
   if (BLOQ.some((w) => t.includes(w))) return 'Mensagem bloqueada: linguagem ofensiva.';
   if (/(\d[\s.-]?){8,}/.test(t)) return 'Por segurança, não compartilhe telefone no chat aberto.';
   if (/(https?:\/\/|www\.|\.com\b|\.br\b|@\w+\.\w+)/.test(t)) return 'Por segurança, links e e-mails não são permitidos no chat aberto.';
-  if (/(por fora|chave pix|meu pix|pix direto|maquininha)/.test(t)) return 'Na Celus, pagamento só pelo app. Combinar pagamento por fora não é permitido.';
+  if (/(por fora|chave pix|meu pix|pix direto|maquininha)/.test(t)) return 'No Journal B, pagamento só pelo app. Combinar pagamento por fora não é permitido.';
   return null;
 }
 
@@ -132,13 +132,13 @@ export function slotDe(t = new Date()): string {
   return h < 6 ? 'madrugada' : h < 12 ? 'manha' : h < 18 ? 'tarde' : 'noite';
 }
 
-/** Ganhos de celus. limite = por dia; unico = uma vez por conta; mensal = uma vez por mês. */
+/** Ganhos de bês. limite = por dia; unico = uma vez por conta; mensal = uma vez por mês. */
 export type Ganho = { chave: string; txt: string; v: number; limite?: number; unico?: boolean; mensal?: boolean; semanal?: boolean };
 export const GANHOS: Ganho[] = [
   { chave: 'boasvindas', txt: 'Criar a conta', v: 100, unico: true },
   { chave: 'perfil', txt: 'Completar o perfil (selfie, identidade verificada e bio)', v: 50, unico: true },
-  { chave: 'adesao', txt: 'Ter seu comércio, espaço ou academia aprovado na Celus', v: 100, unico: true },
-  { chave: 'feira', txt: 'Anunciar um item na Feira do Polvo', v: 5, limite: 3 },
+  { chave: 'adesao', txt: 'Ter seu comércio, espaço ou academia aprovado no Journal B', v: 100, unico: true },
+  { chave: 'feira', txt: 'Anunciar um item na Feira do Rolo', v: 5, limite: 3 },
   { chave: 'semaforo', txt: 'Marcar a sensação de segurança no mapa', v: 2, limite: 5 },
   { chave: 'reserva', txt: 'Usar espaços e serviços, a cada R$ 10', v: 1 },
   { chave: 'treino', txt: 'Treinar num parceiro de saúde (QR da recepção)', v: 5, limite: 1 },
@@ -152,11 +152,11 @@ export const GANHOS: Ganho[] = [
   { chave: 'aval4', txt: 'Ser avaliado com 4 estrelas', v: 10 },
   { chave: 'boanota', txt: 'Manter nota 4,5 ou mais (com 3 avaliações ou mais)', v: 30, mensal: true },
   { chave: 'story', txt: 'Postar story no local', v: 5, limite: 3 },
-  { chave: 'compartilhar', txt: 'Divulgar a Celus no Instagram ou onde quiser', v: 3, limite: 3 },
+  { chave: 'compartilhar', txt: 'Divulgar o Journal B no Instagram ou onde quiser', v: 3, limite: 3 },
   { chave: 'convite', txt: 'Amigo que entrou pelo seu link e verificou a identidade', v: 50 },
   { chave: 'curtida', txt: 'Receber curtida no story', v: 1, limite: 20 },
 ];
-/** Na Feira do Polvo nada sai de graça: o menor valor é 5 celus. */
+/** Na Feira do Rolo nada sai de graça: o menor valor é 5 bês. */
 export const FEIRA_MIN = 5;
 export const FEIRA_MAX = 5000;
 
@@ -187,7 +187,7 @@ export const diaLocal = (t: number) => new Date(t).toLocaleDateString('sv-SE');
 /* ---------- Ranking ---------- */
 export type Periodo = 'semana' | 'mes' | 'ano';
 export const PERIODOS: Record<Periodo, string> = { semana: 'Semana', mes: 'Mês', ano: 'Ano' };
-/** Prêmio em celus para o 1º, 2º e 3º lugar de cada ranking (pessoas e comércios), pago pela Celus quando o período fecha. Proposta. */
+/** Prêmio em bês para o 1º, 2º e 3º lugar de cada ranking (pessoas e comércios), pago pelo Journal B quando o período fecha. Proposta. */
 export const PREMIOS_RANKING: Record<Periodo, [number, number, number]> = { semana: [50, 30, 20], mes: [200, 100, 50], ano: [1000, 500, 250] };
 
 /** Início do período que contém t, e início do seguinte. */
@@ -232,12 +232,12 @@ export const LOT_SHOW_S = 60;
 export const LOT_REVELA_S = [12, 28, 44];
 export const LOT_BILHETE = 10;
 export const LOT_POR_CONCURSO = 5;
-/** Parte de cada bilhete que vai para o prêmio principal; o resto fica com a Celus. */
+/** Parte de cada bilhete que vai para o prêmio principal; o resto fica com o Journal B. */
 export const LOT_PARA_PREMIO = 0.7;
-/** Prêmio inicial de um ciclo e quanto a Celus coloca em todo concurso. */
+/** Prêmio inicial de um ciclo e quanto o Journal B coloca em todo concurso. */
 export const LOT_INICIAL = 1000;
 export const LOT_APORTE = 200;
-/** Quem acerta 2 recebe um valor fixo, pago pela Celus. */
+/** Quem acerta 2 recebe um valor fixo, pago pelo Journal B. */
 export const LOT_PREMIO_2 = 20;
 
 const diaDe = (t: number) => diaLocal(t);

@@ -15,7 +15,7 @@ await p.fill('#c-nome','Emanuelle Macedo');await p.fill('#c-email','emanuelle@x.
 await p.waitForURL('**/verificar');await p.setInputFiles('#v-doc',S+'/foto.jpg');await p.setInputFiles('#v-selfie',S+'/foto.jpg');await p.click('text=Enviar para verificação');
 await p.waitForURL(U+'/');log('map:',await p.textContent('h1'));});
 await step('reserva',async()=>{await p.fill('#busca','rede');log('busca rede:',await p.$$eval('.cartao .t',e=>e.map(x=>x.textContent)));
-await p.click('.cartao >> nth=0');await p.click('button:has-text("Confirmar e pagar")');await p.click('text=Gerar Pix');await p.click('text=Simular Pix recebido');
+await p.click('.cartao:not(.vaga-cartao) >> nth=0');await p.click('button:has-text("Confirmar e pagar")');await p.click('text=Gerar Pix');await p.click('text=Simular Pix recebido');
 await p.waitForURL('**/reserva/**');log('reserva:',await p.textContent('.eyebrow'));});
 await step('timer',async()=>{await p.click('text=Simular conferência do código');await p.waitForURL('**/uso/**');
 for(let i=0;i<5;i++) await p.click('text=Avançar 10 min');
@@ -27,7 +27,7 @@ await step('avaliar',async()=>{await p.click('text=Encerrar e sair');await p.wai
 await p.click('.stars >> nth=0 >> button >> nth=4');await p.click('.stars >> nth=1 >> button >> nth=3');await p.click('.seg button:has-text("Sim")');await p.click('text=Enviar avaliação');
 await p.waitForURL('**/perfil');log('saldo:',await p.textContent('.walletmini b'));});
 await step('story',async()=>{await ctx.setGeolocation({latitude:-23.5505-0.9/110.574,longitude:-46.6333+0.3/(111.32*Math.cos(-23.5505*Math.PI/180))});
-await p.goto(U+'/');await p.fill('#busca','vestiário');await p.click('.cartao >> nth=0');await p.waitForTimeout(1500);
+await p.goto(U+'/');await p.fill('#busca','vestiário');await p.click('.cartao:not(.vaga-cartao) >> nth=0');await p.waitForTimeout(1500);
 await p.click('text=Estou aqui');await p.waitForTimeout(300);log('toast:',await p.textContent('.toast'));
 await p.click('text=Postar story daqui');await p.setInputFiles('#s-foto',S+'/foto.jpg');await p.fill('#s-legenda','Teste');await p.click('text=Publicar story');await p.waitForTimeout(300);log('story toast:',await p.textContent('.toast'));});
 await step('sema',async()=>{await p.goto(U+'/');await p.click('.sema');await p.click('.semaopt >> nth=0');log('sema:',await p.textContent('.toast'));await p.screenshot({path:S+'/t-mapa.png'});});
@@ -44,7 +44,7 @@ await p.click('text=Procurar');await p.click('nav >> text=Perfil');await p.check
 await p.click('text=Rentabilizar');await p.click('nav >> text=Curadoria');await p.click('button:has-text("Aprovar")');log('aprov:',await p.textContent('.toast'));});
 await step('agenda',async()=>{await p.click('nav >> text=Painel');await p.click('text=Agenda');await p.fill('input[type=date]','2026-12-25');await p.click('text=Bloquear');await p.click('text=Salvar agenda');log('agenda:',await p.textContent('.toast'));
 await p.click('nav >> text=Painel');await p.screenshot({path:S+'/t-painel.png',fullPage:true});});
-await step('servico',async()=>{await p.click('text=Procurar');await p.fill('#busca','eletricista');await p.click('.cartao >> nth=0');await p.click('button:has-text("Chamar")');await p.click('text=Gerar Pix');await p.click('text=Simular Pix recebido');await p.waitForTimeout(9000);await p.click('text=Simular conferência do código');await p.waitForTimeout(300);log('servico:',await p.textContent('.eyebrow'));
+await step('servico',async()=>{await p.click('text=Procurar');await p.fill('#busca','eletricista');await p.click('.cartao:not(.vaga-cartao) >> nth=0');await p.click('button:has-text("Chamar")');await p.click('text=Gerar Pix');await p.click('text=Simular Pix recebido');await p.waitForTimeout(9000);await p.click('text=Simular conferência do código');await p.waitForTimeout(300);log('servico:',await p.textContent('.eyebrow'));
 await p.click('text=O serviço terminou');await p.waitForTimeout(300);log('aval serv:',await p.textContent('h1'));});
 await step('diaria',async()=>{await p.goto(U+'/');await p.fill('#busca','quintal');await p.click('.cartao:has-text("Casa com quintal")');
 const d=new Date(Date.now()+10*86400000).toISOString().slice(0,10);await p.fill('#r-checkin',d);await p.click('button:has-text("Confirmar e pagar")');await p.click('text=Gerar Pix');await p.click('text=Simular Pix recebido');await p.waitForURL('**/reserva/**');

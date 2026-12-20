@@ -10,14 +10,22 @@ Decisões tomadas com a fundadora, Emanuelle Macedo. Prevalecem sobre o pacote o
 ## Navegação
 - Topo: alternância entre **Procurar** e **Rentabilizar**.
 - Rodapé de Procurar: **Mapa, Feed, Chat, Perfil**. O app abre no Mapa. Não existe aba Início.
-- Comunidades e Feira do Polvo (trocas) ficam dentro do Perfil, cada uma com entrada própria.
+- Comunidades e Feira do Rolo (trocas) ficam dentro do Perfil, cada uma com entrada própria.
 - Rodapé de Rentabilizar: **Painel, Anunciar, Curadoria**.
 - Livro dos sonhos e reservas ficam dentro do Perfil.
 
 ## Mapa e busca
 - Busca por **uma categoria de cada vez, ou tudo**. Nunca várias categorias juntas.
 - Categorias: Banheiro (banheiro, vestiário, ducha), Descanso (rede, cabine), Trabalho (sala, só Wi-Fi, computador com internet, sala de reunião), Ficar (casa inteira, motorhome), Eventos (festa, inauguração, show), Imóveis (venda, aluguel), Estacionamento (carro, moto, bicicleta), Serviços.
-- Serviços se dividem em nichos e profissões: Restaurante, Eventos, Pet, Carro e moto, Reforma, Limpeza, Beleza.
+- **Nome e marca (2026-12-20):** o app Celus passa a ser o JOURNAL B., "o jornal vivo da sua cidade", com a estética do veículo JOURNAL B. (papel, tinta, Fraunces, ponto vermelho, cores das editorias). Mesmo funcionamento e mesmo endereço. A moeda "celus" passa a se chamar **bês**. Neste documento, "Celus" = JOURNAL B. e "celus" (moeda) = bês.
+- **Jornal vivo, classificados vivos (2026-12-20):** no mapa, logo ao lado de "Tudo", ficam **Freelancers** (o antigo "Serviços": profissionais e vagas freela) e **Empregos** (vagas fixas: CLT, PJ, estágio, temporário). Pessoas e empresas publicam vagas pelo Rentabilizar > Vagas, usando a mesma lista de profissões (com "Outra" livre). Toda vaga passa pela curadoria. Quem procura se candidata com o currículo do perfil e uma mensagem; quem publicou vê os candidatos, escolhe ou recusa, e conversa com a pessoa escolhida dentro da vaga (sem telefone, e-mail ou link). Ninguém cobra para se candidatar. Por enquanto as vagas ficam no banco do aparelho, como os anúncios; falta levar ao Supabase.
+- Eventos ganhou Florista, Auxiliar de florista e Limpeza de evento.
+- **Pausados por enquanto (2026-12-20):** Loteria do Mar e Saúde (check-in de treino) saem das telas; o código fica, e religa em `src/lib/recursos.ts`. A bolha flutuante de amizade também saiu (Amizade segue no Perfil).
+- A Feira do Polvo passa a se chamar **Feira do Rolo**.
+- Serviços se dividem em nichos e profissões: Restaurante, Eventos, Pet, Carro e moto, Encomendas, Casa e reforma, Limpeza, Beleza, Saúde e bem-estar, Cuidar de gente, Aulas, Tecnologia, Fretes e mudança e Outros.
+  - Toda lista de profissões termina em "Outra": a pessoa escreve a profissão dela (até 40 letras). Passa pela curadoria como o resto do anúncio.
+  - Currículo no perfil (Perfil > Meu currículo): uma linha do que faz, sobre você, o que sabe fazer (até 20), experiências com início e fim (mês e ano, ou "até hoje"), formação e cursos, e se busca freelas, vaga de emprego ou os dois. Visível ou oculto, a pessoa escolhe; oculto fica só com ela (no servidor, tabela própria que só a dona lê). Aparece no perfil público e como link no anúncio de serviço, e a busca do mapa encontra o profissional pelo currículo. Telefone, e-mail e link são recusados: contato e pagamento sempre pela Celus. Objetivo: freelas e, numa próxima etapa, vagas de emprego anunciadas por empresas.
+  - "O que você faz": até 10 palavras-chave no anúncio de serviço. A busca do mapa procura nelas, no título, na descrição, em "como você trabalha" e em jeitos comuns de pedir (ex.: "unha" acha manicure, "faxina" acha diarista). Acha quando todas as palavras digitadas aparecem, sem ligar para acento.
   - Pet: passeador (dog walker), pet sitter, hotelzinho e creche (cobrado por dia), banho e tosa, adestrador, táxi pet.
   - Encomendas: vizinho que recebe por você, ponto de retirada em comércio e quem leva até você. Cobrado por encomenda. Retirada conferida com o código do app.
   - Carro e moto (socorro na rua): guincho, socorro mecânico, SOS combustível, borracheiro, carga de bateria, chaveiro automotivo. O profissional vai até onde a pessoa está.
@@ -100,8 +108,8 @@ Decisões tomadas com a fundadora, Emanuelle Macedo. Prevalecem sobre o pacote o
 
 ## Celus (moeda)
 - Pontos: não se compra com dinheiro e não se saca. Referência de valor: **1 celus = R$ 1** (parâmetro mostrado na carteira, não é conversão).
-- Passam de uma pessoa para outra só em três casos: caução de encontro (vai para quem organiza se a pessoa faltar) e troca no Feira do Polvo (vai para quem entrega, depois do código conferido), sempre guardados antes; e o prêmio da Loteria do Mar, formado pelos bilhetes.
-- Ganha (lançamento): criar a conta +100 (uma vez); perfil completo com selfie, identidade verificada e bio +50 (uma vez); comércio, espaço ou academia aprovado pela curadoria +100 (uma vez por conta, chamado de bônus de adesão); anunciar item na Feira do Polvo +5 (até 3/dia); marcar a sensação de segurança no mapa +2 (até 5/dia); usar espaços e serviços +1 a cada R$ 10; treinar num parceiro de saúde +5 (1/dia), 3 treinos na semana +15, 12 no mês +40; ir a um evento com ingresso conferido +10 (até 3/dia); ir a encontro de comunidade +5 (até 3/dia); organizar evento ou encontro +2 por pessoa presente (até 50/dia); avaliar um lugar +10 (até 5/dia); ser avaliado com 5 estrelas +20, com 4 +10; manter nota 4,5 ou mais com 3 avaliações ou mais +30 por mês; story +5 (até 3/dia); divulgar a Celus (compartilhar story no Instagram ou outro app) +3 (até 3/dia); amigo que entrou pelo seu link e verificou a identidade +50; curtida recebida +1 (até 20/dia, uma por pessoa e post no dia).
+- Passam de uma pessoa para outra só em três casos: caução de encontro (vai para quem organiza se a pessoa faltar) e troca no Feira do Rolo (vai para quem entrega, depois do código conferido), sempre guardados antes; e o prêmio da Loteria do Mar, formado pelos bilhetes.
+- Ganha (lançamento): criar a conta +100 (uma vez); perfil completo com selfie, identidade verificada e bio +50 (uma vez); comércio, espaço ou academia aprovado pela curadoria +100 (uma vez por conta, chamado de bônus de adesão); anunciar item na Feira do Rolo +5 (até 3/dia); marcar a sensação de segurança no mapa +2 (até 5/dia); usar espaços e serviços +1 a cada R$ 10; treinar num parceiro de saúde +5 (1/dia), 3 treinos na semana +15, 12 no mês +40; ir a um evento com ingresso conferido +10 (até 3/dia); ir a encontro de comunidade +5 (até 3/dia); organizar evento ou encontro +2 por pessoa presente (até 50/dia); avaliar um lugar +10 (até 5/dia); ser avaliado com 5 estrelas +20, com 4 +10; manter nota 4,5 ou mais com 3 avaliações ou mais +30 por mês; story +5 (até 3/dia); divulgar a Celus (compartilhar story no Instagram ou outro app) +3 (até 3/dia); amigo que entrou pelo seu link e verificou a identidade +50; curtida recebida +1 (até 20/dia, uma por pessoa e post no dia).
 - Organizador só ganha por gente que realmente foi (código conferido), nunca por criar o evento: evita evento falso para gerar celus.
 - Usa: Loteria do Mar (ver abaixo), brindes e descontos oferecidos pelos próprios locais, eventos Celus (ex.: ingresso 100 celus, bola na praia 20 celus/hora), campanhas, e para anfitriões: destaque pago, campanha do mês, comissão 2 pontos menor por 30 dias (máx. 1x/mês).
 - Parceiros externos (games etc.) só depois de validação jurídica, e oferecendo benefícios, não aceitando celus como pagamento.
@@ -152,7 +160,7 @@ Lista que cresce conforme decidimos. Serve de base para os termos de uso, a pol�
 - Semáforo é percepção de usuários, não garantia de segurança.
 - Celus são pontos: não se compram nem se sacam; referência 1 celus = R$ 1; passam entre pessoas só em caução de encontro e troca de itens (validar enquadramento: meio de pagamento, tributação, Código de Defesa do Consumidor).
 - Caução de encontros: "responsabilidade com o fornecedor". Quem confirma e falta sem cancelar no prazo perde a caução para quem organiza. Prazo definido pelo organizador e mostrado antes de confirmar.
-- Feira do Polvo: itens proibidos (armas, remédios, bebidas, cigarros, animais, documentos); quem anuncia responde pelo item (origem e estado); a Celus não entrega nem garante o produto; 3 denúncias tiram o item do ar.
+- Feira do Rolo: itens proibidos (armas, remédios, bebidas, cigarros, animais, documentos); quem anuncia responde pelo item (origem e estado); a Celus não entrega nem garante o produto; 3 denúncias tiram o item do ar.
 - Perfil público: comunidades e eventos visíveis por padrão, lugares ocultos por padrão; nada em tempo real.
 - Nota fiscal: anfitrião e profissional sobre os próprios ganhos; Celus sobre a comissão.
 - Imóveis: sem comissão sobre venda; corretagem com o sócio que tem CRECI.
@@ -172,11 +180,11 @@ Lista que cresce conforme decidimos. Serve de base para os termos de uso, a pol�
 - Membros marcam encontros e divulgam eventos. Encontro pode ter caução em celus (0 a 500), com prazo de cancelamento e código de chegada conferido por quem organiza.
 - Encontro passado encerra sozinho: quem confirmou e não teve o código conferido conta como falta.
 
-## Feira do Polvo (trocas, decidido em outubro de 2026)
+## Feira do Rolo (trocas, decidido em outubro de 2026)
 - Seção para o que não tem mais uso (mudas, geladeira antiga, cama, brinquedo). Só troca por celus: **sem doação**, porque o que é de graça perde valor e foge do ecossistema. Valor mínimo 5 celus.
 - Foto obrigatória, identidade verificada, de 5 a 5.000 celus. Endereço exato só depois da reserva.
 - Quem quer reserva os celus; na retirada, quem entrega digita o código de quem recebe e só então os celus passam.
-- Nome escolhido pela fundadora. "Fenda do Biquíni" descartado por ser marca registrada de terceiros. Antes de lançar, consultar o INPI para "Feira do Polvo".
+- Nome escolhido pela fundadora. "Fenda do Biquíni" descartado por ser marca registrada de terceiros. Antes de lançar, consultar o INPI para "Feira do Rolo".
 
 ## Perfil sem seguidores
 - Mostra comunidades, eventos (ingressos e encontros com presença) e lugares usados. Cada bloco visível ou oculto pela própria pessoa.
@@ -207,7 +215,7 @@ Lista que cresce conforme decidimos. Serve de base para os termos de uso, a pol�
 - Sorteio **ao vivo pela plataforma** na terça, quinta e sábado, às 20 h: os 3 elementos saem um a um na tela, e cada pessoa vê os acertos dos seus bilhetes na hora. Apostas fecham às 19h55.
 - Bilhete de 10 celus, até 5 por concurso, sem repetir combinação. Só maiores de 18 com identidade verificada.
 - Prêmio principal: 70% dos bilhetes + 200 celus que a Celus coloca em todo concurso; começa em 1.000 celus. **Ninguém acertou, acumula.** Mais de um ganhador, divide. 2 acertos: 20 celus fixos, pagos pela Celus. (Valores são proposta.)
-- Os celus dos bilhetes formam o prêmio de quem ganha: é um terceiro caso de celus passando entre pessoas (além de caução e Feira do Polvo). Ganhos na loteria não contam no ranking.
+- Os celus dos bilhetes formam o prêmio de quem ganha: é um terceiro caso de celus passando entre pessoas (além de caução e Feira do Rolo). Ganhos na loteria não contam no ranking.
 - Só celus, como dinheiro fantasia. Nunca dinheiro de verdade.
 - No modo demonstração o resultado sai de uma conta fixa no aparelho. Com o servidor, o sorteio é feito e transmitido pelo servidor, igual para todos.
 - Nome provisório; validar com o advogado antes de abrir ao público (ver pontos para os termos).

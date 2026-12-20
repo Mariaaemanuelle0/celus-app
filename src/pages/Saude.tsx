@@ -35,7 +35,7 @@ export function CartaoSaude() {
   return (
     <Link to="/saude" className="box saude-card">
       <span className="row" style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
-        <span><b>Saúde</b><span className="hint" style={{ display: 'block' }}>{p.hoje ? 'Treino de hoje registrado' : `Treinou? Escaneie o QR da recepção e ganhe ${v('treino')} celus`}</span></span>
+        <span><b>Saúde</b><span className="hint" style={{ display: 'block' }}>{p.hoje ? 'Treino de hoje registrado' : `Treinou? Escaneie o QR da recepção e ganhe ${v('treino')} bês`}</span></span>
         <span className="entrada-ic saude-cor" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 12h4l2-5 4 10 2-5h6" /></svg></span>
       </span>
       <Progresso feitos={p.semana} meta={3} rotulo="Esta semana" />
@@ -48,7 +48,7 @@ function Resultado({ r }: { r: ResultadoTreino }) {
   return (
     <div className="box treino-ok" style={{ marginTop: 14 }}>
       <b>Treino registrado: {r.local}</b>
-      {r.ganho > 0 && <div className="row" style={{ marginTop: 6 }}><Moeda tamanho={18} /><span className="num" style={{ fontSize: 22 }}>+{r.ganho}</span><span className="hint">celus</span></div>}
+      {r.ganho > 0 && <div className="row" style={{ marginTop: 6 }}><Moeda tamanho={18} /><span className="num" style={{ fontSize: 22 }}>+{r.ganho}</span><span className="hint">bês</span></div>}
       {r.bonus.map((b) => <div key={b} className="hint" style={{ color: 'var(--ok)' }}>Bônus de constância: {b}</div>)}
     </div>
   );
@@ -72,11 +72,11 @@ export function SaudePage() {
     <>
       <Voltar para="/perfil" />
       <h1>Saúde</h1>
-      <p className="lead">Treinou, ganhou. Nos parceiros Celus, escaneie o QR da recepção com a câmera do celular.</p>
+      <p className="lead">Treinou, ganhou. Nos parceiros Journal B, escaneie o QR da recepção com a câmera do celular.</p>
       <div className="box" style={{ padding: 16 }}>
-        <Progresso feitos={p.semana} meta={3} rotulo={`Esta semana. Com 3 treinos, +${v('semana3')} celus`} />
-        <Progresso feitos={p.mes} meta={12} rotulo={`Este mês. Com 12 treinos, +${v('mes12')} celus`} />
-        <p className="hint" style={{ margin: '10px 0 0' }}>Cada treino vale {v('treino')} celus, um por dia. Sua frequência não aparece no seu perfil público.</p>
+        <Progresso feitos={p.semana} meta={3} rotulo={`Esta semana. Com 3 treinos, +${v('semana3')} bês`} />
+        <Progresso feitos={p.mes} meta={12} rotulo={`Este mês. Com 12 treinos, +${v('mes12')} bês`} />
+        <p className="hint" style={{ margin: '10px 0 0' }}>Cada treino vale {v('treino')} bês, um por dia. Sua frequência não aparece no seu perfil público.</p>
       </div>
       {res && <Resultado r={res} />}
 
@@ -99,7 +99,7 @@ export function SaudePage() {
       ))}</div> : <div className="empty">Ainda não há parceiros de saúde por aqui.</div>}
 
       {meus.length > 0 && <><h2>Seus treinos</h2><div className="box" style={{ padding: '4px 14px' }}>{meus.map((c) => <div key={c.id} className="sumline"><span>{nome(c.localId)}</span><span className="hint">{new Date(c.t).toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' })}</span></div>)}</div></>}
-      <p className="hint" style={{ marginTop: 16 }}>Tem academia, estúdio ou box? Cadastre em Rentabilizar e ofereça celus para seus alunos voltarem mais.</p>
+      <p className="hint" style={{ marginTop: 16 }}>Tem academia, estúdio ou box? Cadastre em Rentabilizar e ofereça bês para seus alunos voltarem mais.</p>
     </>
   );
 }
@@ -139,7 +139,7 @@ export function PainelSaude() {
       <h1>{local.nome}</h1>
       <p className="meta">{TIPOS_SAUDE[local.tipo]}, {local.bairro}</p>
       {local.status === 'pendente' && <div className="alerta warn" style={{ marginTop: 12 }}>Em análise pela curadoria. Quando aprovar, o QR aparece aqui.</div>}
-      {local.status === 'pausado' && <div className="alerta warn" style={{ marginTop: 12 }}>Check-in pausado. Ninguém ganha celus aqui até você reativar.</div>}
+      {local.status === 'pausado' && <div className="alerta warn" style={{ marginTop: 12 }}>Check-in pausado. Ninguém ganha bês aqui até você reativar.</div>}
       {local.status === 'aprovado' && <TelaQR segredo={local.segredo} localId={local.id} />}
       <div className="kpis" style={{ marginTop: 16 }}>
         <div className="box kpi"><b className="num">{nHoje}</b><span>Treinos hoje</span></div>
@@ -150,7 +150,7 @@ export function PainelSaude() {
       <ol className="etapas">
         <li><b>Deixe esta tela aberta na recepção</b><span>Num tablet ou celular, virado para quem chega.</span></li>
         <li><b>O aluno aponta a câmera para o QR</b><span>O código muda a cada {JANELA_QR_S} segundos, então foto do QR não funciona.</span></li>
-        <li><b>Ele ganha celus por treinar</b><span>Só vale com a pessoa dentro do local e uma vez por dia.</span></li>
+        <li><b>Ele ganha bês por treinar</b><span>Só vale com a pessoa dentro do local e uma vez por dia.</span></li>
       </ol>
       {local.status !== 'pendente' && <button className="btn ghost" style={{ marginTop: 14 }} onClick={() => pausarLocalSaude(local.id)}>{local.status === 'pausado' ? 'Reativar check-in' : 'Pausar check-in'}</button>}
     </>
@@ -171,7 +171,7 @@ function TelaQR({ segredo, localId }: { segredo: string; localId: string }) {
     <div className="qr-tela">
       <div className="qr" aria-label="QR de check-in" dangerouslySetInnerHTML={{ __html: svg }} />
       <div className="num qr-cod" aria-label="Código">{codigo.slice(0, 3)} {codigo.slice(3)}</div>
-      <div className="hint">Muda em {resta} s. Treinou? Escaneie e ganhe celus.</div>
+      <div className="hint">Muda em {resta} s. Treinou? Escaneie e ganhe bês.</div>
     </div>
   );
 }
@@ -184,7 +184,7 @@ function CadastroSaude() {
     <>
       <Voltar para="/renda" />
       <h1>Parceiro de saúde</h1>
-      <p className="lead">Academias, estúdios e boxes oferecem celus para quem treina. Seus alunos voltam mais, e quem está perto encontra você no app.</p>
+      <p className="lead">Academias, estúdios e boxes oferecem bês para quem treina. Seus alunos voltam mais, e quem está perto encontra você no app.</p>
       <div className="stack">
         <label className="campo">Nome do local<input id="ls-nome" value={f.nome} onChange={(e) => setF({ ...f, nome: e.target.value })} placeholder="Academia Fôlego" /></label>
         <div className="grid2">

@@ -37,7 +37,7 @@ export function Trocas() {
     <>
       <Voltar para="/perfil" />
       <h1>{NOME_TROCAS}</h1>
-      <p className="lead">O que você não usa mais vale celus para alguém aqui perto. E o que você procura pode estar na casa ao lado.</p>
+      <p className="lead">O que você não usa mais vale bês para alguém aqui perto. E o que você procura pode estar na casa ao lado.</p>
       <div className="busca" style={{ boxShadow: 'none' }}>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
         <input id="tr-busca" type="search" placeholder="Muda, geladeira, cama, brinquedo" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Buscar item" />
@@ -57,7 +57,7 @@ export function Trocas() {
       </div>
       {!lista.length && <div className="empty">{filtro === 'minhas' ? 'Você ainda não anunciou nem pegou nada.' : 'Nada por aqui ainda. Comece anunciando algo que você não usa mais.'}</div>}
       <Link className="btn" style={{ marginTop: 16 }} to="/trocas/nova">Anunciar um item</Link>
-      <p className="hint" style={{ marginTop: 10 }}>Os celus ficam guardados até a retirada. Só passam para quem entregou quando o código de quem recebeu é conferido.</p>
+      <p className="hint" style={{ marginTop: 10 }}>Os bês ficam guardados até a retirada. Só passam para quem entregou quando o código de quem recebeu é conferido.</p>
     </>
   );
 }
@@ -85,12 +85,12 @@ export function NovaTroca() {
           <label className="campo">Estado<select value={f.estado} onChange={(e) => setF({ ...f, estado: e.target.value as 'novo' | 'usado' })}><option value="usado">Usado</option><option value="novo">Novo</option></select></label>
           <label className="campo">Bairro<input id="nt-bairro" value={f.bairro} onChange={(e) => setF({ ...f, bairro: e.target.value })} placeholder="Enseada" /></label>
         </div>
-        <label className="campo">Valor em celus (a partir de {FEIRA_MIN})<input id="nt-preco" inputMode="numeric" placeholder={`Ex.: 30`} value={f.preco} onChange={(e) => setF({ ...f, preco: e.target.value.replace(/\D/g, '') })} /></label>
-        <p className="hint">Referência: 1 celus = R$ 1. Anunciar rende 5 celus (até 3 itens por dia). O item fica no ponto onde você está agora; o endereço exato só se combina depois que alguém reservar.</p>
+        <label className="campo">Valor em bês (a partir de {FEIRA_MIN})<input id="nt-preco" inputMode="numeric" placeholder={`Ex.: 30`} value={f.preco} onChange={(e) => setF({ ...f, preco: e.target.value.replace(/\D/g, '') })} /></label>
+        <p className="hint">Referência: 1 bês = R$ 1. Anunciar rende 5 bês (até 3 itens por dia). O item fica no ponto onde você está agora; o endereço exato só se combina depois que alguém reservar.</p>
         {erro && <p className="erro">{erro}</p>}
         <button className="btn" onClick={() => {
           const r = anunciarTroca({ ...f, preco: Number(f.preco || 0), lat: onde.lat, lng: onde.lng });
-          if (r.ok) { toast(r.ganho ? `Item publicado. +${r.ganho} celus` : 'Item publicado'); nav('/trocas'); } else setErro(r.erro);
+          if (r.ok) { toast(r.ganho ? `Item publicado. +${r.ganho} bês` : 'Item publicado'); nav('/trocas'); } else setErro(r.erro);
         }}>Publicar</button>
       </div>
     </>
@@ -121,9 +121,9 @@ export function TrocaPage() {
       {t.status === 'disponivel' && !meu && (
         <>
           <button className="btn" style={{ marginTop: 14 }} disabled={saldo < t.preco} onClick={() => { const r = quererTroca(t.id); toast(r.ok ? 'Reservado para você' : r.erro); }}>
-            Quero por {t.preco} celus
+            Quero por {t.preco} bês
           </button>
-          {saldo < t.preco && <p className="hint">Você tem {saldo} celus disponíveis.</p>}
+          {saldo < t.preco && <p className="hint">Você tem {saldo} bês disponíveis.</p>}
           <button className="back" style={{ marginTop: 10 }} onClick={() => { denunciarTroca(t.id); toast('Obrigado. Vamos olhar este item'); }}>Denunciar item</button>
         </>
       )}
@@ -131,7 +131,7 @@ export function TrocaPage() {
       {t.status === 'reservado' && peguei && (
         <div className="box" style={{ marginTop: 16 }}>
           <b>Reservado para você</b>
-          <p className="hint" style={{ margin: '6px 0 10px' }}>Na retirada, mostre este código para quem entrega. Seus {t.preco} celus ficam guardados até lá.</p>
+          <p className="hint" style={{ margin: '6px 0 10px' }}>Na retirada, mostre este código para quem entrega. Seus {t.preco} bês ficam guardados até lá.</p>
           <div className="code num" style={{ fontSize: 28, textAlign: 'center' }}>{t.codigo}</div>
           {demo && <button className="btn sm ghost" style={{ marginTop: 12 }} onClick={() => { const r = confirmarRetirada(t.id, t.codigo!, true); toast(r.ok ? 'Retirada confirmada' : r.erro); }}>Simular retirada (teste)</button>}
           <button className="back" style={{ marginTop: 10 }} onClick={() => { desistirTroca(t.id); toast('Reserva desfeita'); }}>Desistir</button>
@@ -141,7 +141,7 @@ export function TrocaPage() {
       {t.status === 'reservado' && meu && (
         <div className="box" style={{ marginTop: 16 }}>
           <b>Alguém quer este item</b>
-          <p className="hint" style={{ margin: '6px 0 10px' }}>Na entrega, peça o código de 4 dígitos e digite aqui. Só então os celus passam para você.</p>
+          <p className="hint" style={{ margin: '6px 0 10px' }}>Na entrega, peça o código de 4 dígitos e digite aqui. Só então os bês passam para você.</p>
           <div className="row" style={{ flexWrap: 'nowrap' }}>
             <input id="tr-cod" className="sp" inputMode="numeric" maxLength={4} value={cod} onChange={(e) => setCod(e.target.value.replace(/\D/g, ''))} placeholder="0000" aria-label="Código de retirada" />
             <button className="btn sm" onClick={() => { const r = confirmarRetirada(t.id, cod); toast(r.ok ? 'Entrega confirmada' : r.erro); }}>Confirmar</button>

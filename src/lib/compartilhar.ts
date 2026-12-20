@@ -1,4 +1,4 @@
-// Compartilhar no Instagram (e onde a pessoa quiser): imagem no formato de story com a marca da Celus,
+// Compartilhar no Instagram (e onde a pessoa quiser): imagem no formato de story com a marca do Journal B,
 // o que está sendo divulgado e um QR com o link de convite de quem compartilhou.
 import QRCode from 'qrcode';
 import { linkConvite } from './convite';
@@ -23,37 +23,50 @@ export async function imagemStory(d: Divulgacao, link: string): Promise<Blob> {
   const W = 1080, H = 1920;
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   const ctx = cv.getContext('2d')!;
-  const cor = d.cor ?? '#4C8DFF';
-  const fundo = ctx.createLinearGradient(0, 0, W, H);
-  fundo.addColorStop(0, '#0E2250'); fundo.addColorStop(0.55, '#060B16'); fundo.addColorStop(1, '#03050A');
-  ctx.fillStyle = fundo; ctx.fillRect(0, 0, W, H);
-  const brilho = ctx.createRadialGradient(W / 2, 560, 40, W / 2, 560, 620);
-  brilho.addColorStop(0, 'rgba(76,141,255,.35)'); brilho.addColorStop(1, 'rgba(76,141,255,0)');
-  ctx.fillStyle = brilho; ctx.fillRect(0, 0, W, H);
+  // Capa de jornal: papel, tinta, fio duplo, a cor da editoria e o ponto vermelho do B.
+  const PAPEL = '#F4F1EA', TINTA = '#0B0B0B', PONTO = '#E63B2E', CINZA = '#6B675F';
+  const cor = d.cor ?? PONTO;
+  const SERIF = 'Fraunces, Georgia, serif', SANS = '"Inter Tight", Arial, sans-serif', MONO = '"IBM Plex Mono", monospace';
+  ctx.fillStyle = PAPEL; ctx.fillRect(0, 0, W, H);
   await document.fonts?.ready;
-  try { const polvo = await carregar('/polvo.png'); ctx.drawImage(polvo, W / 2 - 230, 290, 460, 460); } catch { /* sem logo, segue */ }
-  ctx.textAlign = 'center';
-  ctx.fillStyle = '#EEF2FA'; ctx.font = '600 64px Unbounded, "Arial Black", sans-serif';
-  ctx.fillText('CELUS', W / 2, 200);
-  // Rótulo em pílula
-  ctx.font = '700 40px "Instrument Sans", Arial, sans-serif';
-  const r = d.rotulo.toUpperCase(); const lr = ctx.measureText(r).width + 70;
-  ctx.fillStyle = cor + '33'; ctx.strokeStyle = cor; ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.roundRect(W / 2 - lr / 2, 830, lr, 76, 38); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = cor; ctx.fillText(r, W / 2, 882);
-  // Título e linha de apoio
-  ctx.fillStyle = '#FFFFFF'; ctx.font = '600 84px Unbounded, "Arial Black", sans-serif';
-  let y = 1030;
-  for (const l of quebrar(ctx, d.titulo, W - 160, 3)) { ctx.fillText(l, W / 2, y); y += 104; }
-  if (d.sub) { ctx.fillStyle = '#C4CEE2'; ctx.font = '500 46px "Instrument Sans", Arial, sans-serif'; for (const l of quebrar(ctx, d.sub, W - 200, 2)) { y += 16; ctx.fillText(l, W / 2, y); y += 50; } }
+  // Faixa superior com a data
+  ctx.fillStyle = TINTA; ctx.fillRect(0, 0, W, 70);
+  ctx.fillStyle = PAPEL; ctx.font = `500 26px ${MONO}`; ctx.textAlign = 'left';
+  ctx.fillText(new Date().toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' }).toUpperCase(), 60, 45);
+  ctx.textAlign = 'right'; ctx.fillText('JORNAL VIVO', W - 60, 45);
+  // Logo
+  ctx.textAlign = 'center'; ctx.fillStyle = TINTA; ctx.font = `900 150px ${SERIF}`;
+  const logo = 'JOURNAL B'; const lw = ctx.measureText(logo + '.').width;
+  ctx.textAlign = 'left'; ctx.fillText(logo, W / 2 - lw / 2, 260);
+  ctx.fillStyle = PONTO; ctx.fillText('.', W / 2 - lw / 2 + ctx.measureText(logo).width, 260);
+  ctx.textAlign = 'center'; ctx.fillStyle = CINZA; ctx.font = `italic 400 40px ${SERIF}`;
+  ctx.fillText('O mundo por outra perspectiva.', W / 2, 330);
+  // Fio duplo
+  ctx.fillStyle = TINTA; ctx.fillRect(60, 380, W - 120, 3); ctx.fillRect(60, 390, W - 120, 3);
+  // Arte da editoria
+  ctx.fillStyle = TINTA; ctx.fillRect(60, 440, W - 120, 440);
+  ctx.save(); ctx.beginPath(); ctx.rect(60, 440, W - 120, 440); ctx.clip();
+  ctx.fillStyle = cor; ctx.beginPath(); ctx.arc(W - 200, 470, 300, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = PAPEL; ctx.font = `900 520px ${SERIF}`; ctx.textAlign = 'left'; ctx.fillText('B.', 40, 960);
+  ctx.fillRect(120, 500, 280, 8);
+  ctx.restore();
+  // Rótulo da editoria
+  ctx.textAlign = 'left'; ctx.font = `500 34px ${MONO}`;
+  ctx.fillStyle = cor; ctx.fillRect(60, 942, 24, 24);
+  ctx.fillStyle = TINTA; ctx.fillText(d.rotulo.toUpperCase(), 104, 966);
+  // Manchete e linha fina
+  ctx.fillStyle = TINTA; ctx.font = `900 92px ${SERIF}`;
+  let y = 1080;
+  for (const l of quebrar(ctx, d.titulo, W - 120, 3)) { ctx.fillText(l, 60, y); y += 98; }
+  if (d.sub) { ctx.fillStyle = '#2B2925'; ctx.font = `400 42px ${SANS}`; for (const l of quebrar(ctx, d.sub, W - 120, 2)) { y += 10; ctx.fillText(l, 60, y); y += 50; } }
   // QR com o link de convite
-  const qr = await carregar(await QRCode.toDataURL(link, { margin: 1, width: 300, color: { dark: '#03050A', light: '#FFFFFF' } }));
-  ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.roundRect(W / 2 - 170, 1450, 340, 340, 28); ctx.fill();
-  ctx.drawImage(qr, W / 2 - 150, 1470, 300, 300);
-  ctx.fillStyle = '#9CC0FF'; ctx.font = '600 40px "Instrument Sans", Arial, sans-serif';
-  ctx.fillText('Baixe a Celus e venha junto', W / 2, 1400);
-  ctx.fillStyle = '#8692AD'; ctx.font = '500 32px "Instrument Sans", Arial, sans-serif';
-  ctx.fillText(location.host, W / 2, 1850);
+  ctx.fillStyle = TINTA; ctx.fillRect(60, 1500, W - 120, 2);
+  const qr = await carregar(await QRCode.toDataURL(link, { margin: 1, width: 280, color: { dark: TINTA, light: PAPEL } }));
+  ctx.drawImage(qr, W - 60 - 280, 1550, 280, 280);
+  ctx.fillStyle = TINTA; ctx.font = `900 54px ${SERIF}`;
+  ctx.fillText('Leia, use e', 60, 1620); ctx.fillText('venha junto.', 60, 1685);
+  ctx.fillStyle = CINZA; ctx.font = `500 28px ${MONO}`;
+  ctx.fillText(location.host.toUpperCase(), 60, 1800);
   return new Promise((ok, erro) => cv.toBlob((b) => (b ? ok(b) : erro(new Error('imagem'))), 'image/png'));
 }
 
@@ -64,15 +77,15 @@ export async function imagemStory(d: Divulgacao, link: string): Promise<Blob> {
  */
 export async function compartilhar(d: Divulgacao, uid?: string | null): Promise<'ok' | 'cancelou' | 'baixou'> {
   const link = linkConvite(d.caminho, uid);
-  const texto = `${d.titulo}${d.sub ? `, ${d.sub}` : ''}. Vem pra Celus:`;
+  const texto = `${d.titulo}${d.sub ? `, ${d.sub}` : ''}. Vem pro Journal B:`;
   const img = await imagemStory(d, link);
-  const arquivo = new File([img], 'celus.png', { type: 'image/png' });
+  const arquivo = new File([img], 'journal-b.png', { type: 'image/png' });
   try {
-    if (navigator.canShare?.({ files: [arquivo] })) { await navigator.share({ files: [arquivo], title: 'Celus', text: `${texto} ${link}` }); return 'ok'; }
-    if (navigator.share) { await navigator.share({ title: 'Celus', text: texto, url: link }); return 'ok'; }
+    if (navigator.canShare?.({ files: [arquivo] })) { await navigator.share({ files: [arquivo], title: 'JOURNAL B.', text: `${texto} ${link}` }); return 'ok'; }
+    if (navigator.share) { await navigator.share({ title: 'JOURNAL B.', text: texto, url: link }); return 'ok'; }
   } catch (e) { if ((e as Error).name === 'AbortError') return 'cancelou'; }
   const url = URL.createObjectURL(img);
-  const a = document.createElement('a'); a.href = url; a.download = 'celus-story.png'; a.click();
+  const a = document.createElement('a'); a.href = url; a.download = 'journal-b-story.png'; a.click();
   setTimeout(() => URL.revokeObjectURL(url), 5000);
   try { await navigator.clipboard.writeText(`${texto} ${link}`); } catch { /* sem área de transferência */ }
   return 'baixou';

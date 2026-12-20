@@ -2,9 +2,9 @@
 // Quando o Supabase for ligado, estas ações passam a chamar o servidor; as telas não mudam.
 import { useSyncExternalStore } from 'react';
 import type {
-  Anuncio, Avaliacao, Beneficio, Bilhete, Carteira, Conexao, DenunciaPessoa, EstadoLoteria, CheckinSaude, Comunidade, Denuncia, LocalSaude, Encontro, Troca, MarcaSemaforo, MensagemChat, Notificacao, Reserva, Story, Suporte, Usuario,
+  Anuncio, Avaliacao, Beneficio, Bilhete, Carteira, Conexao, Candidatura, Vaga, DenunciaPessoa, EstadoLoteria, CheckinSaude, Comunidade, Denuncia, LocalSaude, Encontro, Troca, MarcaSemaforo, MensagemChat, Notificacao, Reserva, Story, Suporte, Usuario,
 } from '../data/types';
-import { anunciosFicticios, sementesComunidade, sementesSaude } from '../data/seed';
+import { anunciosFicticios, sementesComunidade, sementesSaude, sementesVagas } from '../data/seed';
 import { centroPiloto } from '../lib/geo';
 import { GANHOS } from '../lib/regras';
 
@@ -41,6 +41,9 @@ export type DB = {
   denunciasPessoas: DenunciaPessoa[];
   /** Rankings já premiados (ex.: 'semana:2026-10-05'). */
   premiacoes: string[];
+  /** Vagas de freela e de emprego fixo, e quem se candidatou. */
+  vagas: Vaga[];
+  candidaturas: Candidatura[];
 };
 
 const CHAVE = 'celus-db-v1';
@@ -61,17 +64,17 @@ function inicial(): DB {
       st('s6', 'Nina P.', 15, 'Pão de queijo e Wi-Fi bom. Rendeu a tarde.'),
       st('s3', 'Carol M.', 140, 'Cochilo depois do almoço.'),
     ],
-    checkins: [], curtidas: [], chat: [], semaforo: [], carteiras: {}, locaisSaude: sementesSaude(), checkinsSaude: [], bilhetes: [], premiacoes: [], conexoes: [], bloqueios: [], denunciasPessoas: [],
+    checkins: [], curtidas: [], chat: [], semaforo: [], carteiras: {}, locaisSaude: sementesSaude(), checkinsSaude: [], bilhetes: [], vagas: sementesVagas(), candidaturas: [], premiacoes: [], conexoes: [], bloqueios: [], denunciasPessoas: [],
     beneficios: [
       { id: 'b-ext30', grupo: 'celus', nome: '30 minutos extras grátis', desc: 'Em qualquer reserva por hora.', custo: 150 },
-      { id: 'b-camp', grupo: 'celus', nome: 'Campanha Celus do mês', desc: 'Cupons e sorteios da campanha em andamento.', custo: 80 },
-      { id: 'b-luau', grupo: 'evento', nome: 'Ingresso para evento Celus', desc: 'Evento promovido pela Celus na cidade piloto.', custo: 100 },
+      { id: 'b-camp', grupo: 'celus', nome: 'Campanha Journal B do mês', desc: 'Cupons e sorteios da campanha em andamento.', custo: 80 },
+      { id: 'b-luau', grupo: 'evento', nome: 'Ingresso para evento Journal B', desc: 'Evento promovido pelo Journal B na cidade piloto.', custo: 100 },
       { id: 'b-bola', grupo: 'evento', nome: 'Aluguel de bola na praia', desc: '1 hora, retirada em ponto parceiro.', custo: 20 },
       { id: 'b-v1', grupo: 'local', anuncioId: 's1', nome: 'Toalha grátis', desc: 'No vestiário com chuveiro quente.', custo: 20 },
       { id: 'b-v2', grupo: 'local', anuncioId: 's6', nome: 'Café de brinde', desc: 'No Wi-Fi na varanda do café.', custo: 30 },
       { id: 'b-dest', grupo: 'anfitriao', nome: 'Anúncio em destaque por 24 h', desc: 'Seu espaço aparece primeiro no mapa e no feed.', custo: 400 },
       { id: 'b-com', grupo: 'anfitriao', nome: 'Comissão 2 pontos menor por 30 dias', desc: 'De 15% para 13%. Uma vez por mês, no máximo.', custo: 600 },
-      { id: 'b-campa', grupo: 'anfitriao', nome: 'Entrar na campanha Celus do mês', desc: 'Seu espaço aparece nos posts e eventos da campanha.', custo: 250 },
+      { id: 'b-campa', grupo: 'anfitriao', nome: 'Entrar na campanha Journal B do mês', desc: 'Seu espaço aparece nos posts e eventos da campanha.', custo: 250 },
     ],
     denuncias: [],
     notificacoes: [],
@@ -101,6 +104,8 @@ function carregar(): DB {
           return false;
         });
         db.premiacoes ??= [];
+        db.vagas ??= sementesVagas();
+        db.candidaturas ??= [];
         db.conexoes = []; // conversas de amizade não ficam salvas
         db.anuncios.forEach((a) => { if (a.categoria === 'eventos' && (a.subcategoria === 'inauguracao' || a.subcategoria === 'show')) a.subcategoria = 'festa'; });
         db.bloqueios ??= [];
@@ -146,14 +151,14 @@ export function apagarTudo() {
   ouvintes.forEach((o) => o());
 }
 
-/* ---------- Carteira de celus ---------- */
+/* ---------- Carteira de bês ---------- */
 const hojeStr = () => new Date().toISOString().slice(0, 10);
 
 export function carteiraDe(d: DB, userId: string): Carteira {
   return d.carteiras[userId] ?? { saldo: 0, hist: [], hoje: { dia: hojeStr(), contagem: {} }, vales: [] };
 }
 
-/** Credita celus respeitando o limite diário da regra. Retorna o valor creditado (0 se bateu o limite). */
+/** Credita bês respeitando o limite diário da regra. Retorna o valor creditado (0 se bateu o limite). */
 export function ganhar(d: DB, userId: string, chave: string, txt: string, vezes = 1): number {
   const regra = GANHOS.find((g) => g.chave === chave);
   if (!regra) return 0;
@@ -184,8 +189,8 @@ export function notificar(d: DB, userId: string | undefined, txt: string, link?:
   if (d.notificacoes.length > 300) d.notificacoes.length = 300;
 }
 
-/* ---------- Celus reservados (caução e trocas) ---------- */
-/** Separa celus do saldo disponível. Falha se não houver saldo. */
+/* ---------- Journal B reservados (caução e trocas) ---------- */
+/** Separa bês do saldo disponível. Falha se não houver saldo. */
 export function reservarCelus(d: DB, userId: string, v: number, txt: string): boolean {
   if (v <= 0) return true;
   const c = carteiraDe(d, userId);
@@ -194,7 +199,7 @@ export function reservarCelus(d: DB, userId: string, v: number, txt: string): bo
   c.hist.unshift({ t: Date.now(), txt: `Reservado: ${txt}`, v: -v });
   d.carteiras[userId] = c; return true;
 }
-/** Devolve celus reservados para o saldo da mesma pessoa. */
+/** Devolve bês reservados para o saldo da mesma pessoa. */
 export function devolverCelus(d: DB, userId: string, v: number, txt: string) {
   if (v <= 0) return;
   const c = carteiraDe(d, userId);
@@ -202,7 +207,7 @@ export function devolverCelus(d: DB, userId: string, v: number, txt: string) {
   c.hist.unshift({ t: Date.now(), txt: `Devolvido: ${txt}`, v });
   d.carteiras[userId] = c;
 }
-/** Passa celus reservados de uma pessoa para outra (falta no encontro, troca entregue). */
+/** Passa bês reservados de uma pessoa para outra (falta no encontro, troca entregue). */
 export function pagarReservado(d: DB, de: string, para: string, v: number, txt: string) {
   if (v <= 0) return;
   const a = carteiraDe(d, de);
@@ -223,6 +228,6 @@ export function bonusConvite(d: DB, uid: string) {
   const quem = d.usuarios[u.convidadoPor];
   if (!quem) return;
   u.conviteCreditado = true;
-  const v = ganhar(d, quem.id, 'convite', `Convite: ${u.nome.split(' ')[0]} entrou na Celus`);
-  if (v) notificar(d, quem.id, `${u.nome.split(' ')[0]} entrou na Celus pelo seu convite. Você ganhou ${v} celus!`, '/celus');
+  const v = ganhar(d, quem.id, 'convite', `Convite: ${u.nome.split(' ')[0]} entrou no Journal B`);
+  if (v) notificar(d, quem.id, `${u.nome.split(' ')[0]} entrou no Journal B pelo seu convite. Você ganhou ${v} bês!`, '/celus');
 }

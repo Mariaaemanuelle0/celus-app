@@ -1,7 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CATEGORIAS, COMODIDADES, ORDEM_CATEGORIAS, PROFISSOES } from '../data/catalogo';
+import { CATEGORIAS, COMODIDADES, EMPREGOS, ORDEM_CATEGORIAS, PROFISSOES, REGIMES, combina, combinaVaga, nomeTipo, pagamentoVaga, textoCurriculo } from '../data/catalogo';
+import { CartaoVaga, IconeVaga, corVaga } from '../components/Vagas';
 import type { Anuncio, Categoria } from '../data/types';
+
+/** Filtro do mapa: uma categoria, ou Empregos (vagas fixas). */
+type Filtro = Categoria | 'empregos';
 import { emDestaque, useAnuncios } from '../data/useAnuncios';
 import { numerosEvento } from '../store/acoes';
 import { IconeCategoria, Miniatura, toast, useLocalizacao } from '../components/ui';
@@ -18,10 +22,7 @@ import { marcarSemaforo } from '../store/acoes';
 import { useDB } from '../store/db';
 
 
-const nomeSub = (a: Anuncio) =>
-  a.categoria === 'servicos' && a.profissao ? PROFISSOES[a.subcategoria]?.[a.profissao] ?? '' : CATEGORIAS[a.categoria].subs[a.subcategoria] ?? '';
-
-const semAcento = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const nomeSub = nomeTipo;
 
 function pinPreco(a: Anuncio) {
   const v = precoBase(a);
@@ -63,7 +64,7 @@ function Semaforo({ centro, gps, colorir, setColorir }: { centro: Ponto; gps: Po
             <div className="hint" style={{ marginBottom: 6 }}>E você, como se sente onde está agora?</div>
             <div className="row" style={{ gap: 6, flexWrap: 'nowrap' }}>
               {OPC.map(([n, nome, desc, cor]) => (
-                <button key={n} className="semaopt" style={{ ['--c' as string]: cor }} aria-label={`${nome}: ${desc}`} onClick={() => { const g = marcarSemaforo(gps, n); setAberto(false); toast(g ? `Obrigado! Você ganhou ${g} celus` : 'Obrigado por marcar'); }}><i />{desc}</button>
+                <button key={n} className="semaopt" style={{ ['--c' as string]: cor }} aria-label={`${nome}: ${desc}`} onClick={() => { const g = marcarSemaforo(gps, n); setAberto(false); toast(g ? `Obrigado! Você ganhou ${g} bês` : 'Obrigado por marcar'); }}><i />{desc}</button>
               ))}
             </div>
           </> : <p className="hint" style={{ margin: 0 }}>Ative a localização para marcar a sensação de onde você está.</p>}
@@ -81,7 +82,7 @@ export function MapPage() {
   const [centro, setCentro] = useState<Ponto>(centroPiloto());
   const [seguindoGps, setSeguindoGps] = useState(true);
   const [raio, setRaio] = useState(1.5);
-  const [cat, setCat] = useState<Categoria | null>(null);
+  const [cat, setCat] = useState<Filtro | null>(null);
   const [sub, setSub] = useState<string | null>(null);
   const [prof, setProf] = useState<string | null>(null);
   const [busca, setBusca] = useState('');
@@ -100,17 +101,30 @@ export function MapPage() {
   const comunidades = useDB((d) => d.comunidades);
   const agenda = useMemo(() => agendaProxima(anuncios, encontros, comunidades, centro).slice(0, 8), [anuncios, encontros, comunidades, centro]);
 
-  const termo = semAcento(busca.trim());
+  const termo = busca.trim();
+  const usuarios = useDB((d) => d.usuarios);
+  const vagasDB = useDB((d) => d.vagas);
+  const vagas = useMemo(() => vagasDB
+    .filter((v) => v.status === 'aprovado')
+    .filter((v) => !cat || (cat === 'servicos' && v.tipo === 'freela') || (cat === 'empregos' && v.tipo === 'fixa'))
+    .filter((v) => !sub || (cat === 'empregos' ? v.regime === sub : v.nicho === sub))
+    .filter((v) => !prof || v.profissao === prof)
+    .filter(() => !comod.length && !notaMin)
+    .filter((v) => !termo || combinaVaga(v, termo))
+    .map((v) => ({ v, d: distanciaKm(centro, v) }))
+    .sort((x, y) => x.d - y.d), [vagasDB, cat, sub, prof, comod, notaMin, termo, centro]);
+  const vagasNoRaio = vagas.filter((x) => x.d <= raio);
   const todos = useMemo(() => anuncios
+    .filter(() => cat !== 'empregos')
     .filter((a) => !cat || a.categoria === cat)
     .filter((a) => !sub || a.subcategoria === sub)
     .filter((a) => !prof || a.profissao === prof)
     .filter((a) => comod.every((c) => a.comodidades.includes(c)))
     .filter((a) => !precoMax || a.categoria === 'imoveis' || precoBase(a) <= precoMax)
     .filter((a) => nota(a) >= notaMin)
-    .filter((a) => !termo || semAcento(`${a.titulo} ${a.descricao} ${a.bairro} ${nomeSub(a)} ${CATEGORIAS[a.categoria].nome}`).includes(termo))
+    .filter((a) => !termo || combina(a, termo, a.categoria === 'servicos' ? textoCurriculo(usuarios[a.donoId]?.curriculo) : ''))
     .map((a) => ({ a, d: distanciaKm(centro, a) }))
-    .sort((x, y) => x.d - y.d), [anuncios, cat, sub, prof, comod, precoMax, notaMin, termo, centro]);
+    .sort((x, y) => x.d - y.d), [anuncios, cat, sub, prof, comod, precoMax, notaMin, termo, centro, usuarios]);
   const noRaio = todos.filter((x) => x.d <= raio).sort((x, y) => Number(emDestaque(y.a)) - Number(emDestaque(x.a)));
   const nFiltros = comod.length + (precoMax ? 1 : 0) + (notaMin ? 1 : 0) + (raio !== 1.5 ? 1 : 0);
   const marcas = useDB((d) => d.semaforo);
@@ -118,10 +132,15 @@ export function MapPage() {
   const pinos = useMemo<Pino[]>(() => todos.map(({ a, d }) => ({
     id: a.id, lat: a.lat, lng: a.lng, cor: CATEGORIAS[a.categoria].cor, html: `<i></i>${pinPreco(a)}`,
     classe: [d > raio ? 'far' : '', a.id === sel ? 'on' : '', emDestaque(a) ? 'dest' : ''].join(' '), z: a.id === sel ? 10 : emDestaque(a) ? 5 : 1,
-  })), [todos, raio, sel]);
+  })).concat(vagas.map(({ v, d }) => ({
+    id: 'v:' + v.id, lat: v.lat, lng: v.lng, cor: corVaga(v), html: `<i></i>${pagamentoVaga(v, true)}`,
+    classe: [d > raio ? 'far' : '', 'v:' + v.id === sel ? 'on' : '', 'vaga'].join(' '), z: 'v:' + v.id === sel ? 10 : 2,
+  }))), [todos, vagas, raio, sel]);
+  const vagaSel = sel?.startsWith('v:') ? vagas.find((x) => 'v:' + x.v.id === sel) : undefined;
+  const total = noRaio.length + vagasNoRaio.length;
   const escolhido = noRaio.find((x) => x.a.id === sel) ?? todos.find((x) => x.a.id === sel);
 
-  const escolher = (k: Categoria | null) => { setCat(cat === k ? null : k); setSub(null); setProf(null); setSel(null); };
+  const escolher = (k: Filtro | null) => { setCat(cat === k ? null : k); setSub(null); setProf(null); setSel(null); };
   const limpar = () => { setComod([]); setPrecoMax(0); setNotaMin(0); setRaio(1.5); };
 
   return (
@@ -138,7 +157,7 @@ export function MapPage() {
         <div className="row" style={{ flexWrap: 'nowrap', gap: 8 }}>
           <div className="busca sp">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
-            <input id="busca" type="search" placeholder="O que você procura, ou um endereço" value={busca} onChange={(e) => { setBusca(e.target.value); setLista(true); }} aria-label="Buscar" />
+            <input id="busca" type="search" placeholder="Ex.: unha, faxina, inglês, ou um endereço" value={busca} onChange={(e) => { setBusca(e.target.value); setLista(true); }} aria-label="Buscar" />
           </div>
           <button className={`fbtn ${nFiltros ? 'on' : ''}`} onClick={() => setFiltros(true)} aria-label={`Filtros${nFiltros ? `, ${nFiltros} ativos` : ''}`}>
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" /></svg>
@@ -147,16 +166,21 @@ export function MapPage() {
         </div>
         <div className="trilho" role="group" aria-label="Categoria">
           <button className="cat" aria-pressed={!cat} onClick={() => escolher(null)}>Tudo</button>
-          {ORDEM_CATEGORIAS.map((k) => (
+          {ORDEM_CATEGORIAS.map((k) => [
             <button key={k} className="cat" style={{ ['--c' as string]: CATEGORIAS[k].cor }} aria-pressed={cat === k} onClick={() => escolher(k)}>
               <IconeCategoria c={k} tamanho={15} />{CATEGORIAS[k].curto ?? CATEGORIAS[k].nome}
-            </button>
-          ))}
+            </button>,
+            k === 'servicos' && (
+              <button key="empregos" className="cat" style={{ ['--c' as string]: EMPREGOS.cor }} aria-pressed={cat === 'empregos'} onClick={() => escolher('empregos')}>
+                <IconeVaga tamanho={15} />{EMPREGOS.nome}
+              </button>
+            ),
+          ])}
         </div>
         {cat && (
           <div className="trilho sub">
             {cat === 'eventos' && <Link to="/vai-rolar" className="chip ag-chip">Vai rolar</Link>}
-            {Object.entries(CATEGORIAS[cat].subs).map(([k, n]) => <button key={k} className="chip" aria-pressed={sub === k} onClick={() => { setSub(sub === k ? null : k); setProf(null); }}>{n}</button>)}
+            {Object.entries(cat === 'empregos' ? REGIMES : CATEGORIAS[cat].subs).map(([k, n]) => <button key={k} className="chip" aria-pressed={sub === k} onClick={() => { setSub(sub === k ? null : k); setProf(null); }}>{n}</button>)}
           </div>
         )}
         {cat === 'servicos' && sub && (
@@ -185,17 +209,17 @@ export function MapPage() {
       )}
 
       <section className={`folha ${lista ? 'aberta' : ''}`} aria-label="Lugares encontrados">
-        {escolhido && !lista ? (
+        {(escolhido || vagaSel) && !lista ? (
           <div className="folha-sel">
-            <Cartao a={escolhido.a} d={escolhido.d} />
-            <button className="folha-mais" onClick={() => setLista(true)}>Ver os {noRaio.length} lugares no raio</button>
+            {vagaSel ? <CartaoVaga v={vagaSel.v} d={vagaSel.d} /> : escolhido && <Cartao a={escolhido.a} d={escolhido.d} />}
+            <button className="folha-mais" onClick={() => setLista(true)}>Ver os {total} resultados no raio</button>
           </div>
         ) : (
           <>
             <button className="folha-alca" onClick={() => setLista(!lista)} aria-expanded={lista}>
               <i />
               <span className="row" style={{ flexWrap: 'nowrap', width: '100%' }}>
-                <b className="sp">{noRaio.length} {noRaio.length === 1 ? 'lugar' : 'lugares'} até {formatarDistancia(raio)}</b>
+                <b className="sp">{cat === 'empregos' || (cat === 'servicos' && vagasNoRaio.length) ? `${vagasNoRaio.length} ${vagasNoRaio.length === 1 ? 'vaga' : 'vagas'}${cat === 'servicos' ? ` e ${noRaio.length} ${noRaio.length === 1 ? 'freelancer' : 'freelancers'}` : ''}` : `${total} ${total === 1 ? 'resultado' : 'resultados'}`} até {formatarDistancia(raio)}</b>
                 <span className="hint">{lista ? 'Ver mapa' : 'Ver lista'}</span>
               </span>
               {!lista && <span className="hint folha-sub">{gps ? (seguindoGps ? 'Perto de você' : 'Perto do ponto que você escolheu') : 'Sem sua localização: centro da cidade piloto'}</span>}
@@ -214,8 +238,9 @@ export function MapPage() {
                   {indo ? 'Procurando endereço' : <>Procurar perto do endereço “{busca.trim()}”</>}
                 </button>
               )}
+              {vagasNoRaio.map(({ v, d }) => <CartaoVaga key={v.id} v={v} d={d} />)}
               {noRaio.map(({ a, d }) => <Cartao key={a.id} a={a} d={d} />)}
-              {!noRaio.length && <div className="empty">Nada nesse raio{termo ? ` para "${busca}"` : ''}. Aumente o raio nos filtros ou escolha outra categoria.</div>}
+              {!total && <div className="empty">Nada nesse raio{termo ? ` para "${busca}"` : ''}. Aumente o raio nos filtros ou escolha outra categoria.</div>}
             </div>
           </>
         )}
@@ -240,7 +265,7 @@ export function MapPage() {
             </div>
             <div className="row" style={{ marginTop: 22, flexWrap: 'nowrap' }}>
               <button className="btn ghost" onClick={limpar} disabled={!nFiltros}>Limpar</button>
-              <button className="btn" onClick={() => { setFiltros(false); setLista(true); }}>Ver {noRaio.length} {noRaio.length === 1 ? 'lugar' : 'lugares'}</button>
+              <button className="btn" onClick={() => { setFiltros(false); setLista(true); }}>Ver {total} {total === 1 ? 'resultado' : 'resultados'}</button>
             </div>
           </div>
         </div>
@@ -291,7 +316,7 @@ function PerguntaSensacao({ gps }: { gps: Ponto }) {
   }, [chave, jaMarcou]);
   if (!visivel) return null;
   const fechar = () => { try { localStorage.setItem(chave, String(Date.now())); } catch { /* sem armazenamento */ } setVisivel(false); };
-  const marcar = (n: 1 | 2 | 3) => { const g = marcarSemaforo(gps, n); setVisivel(false); toast(g ? `Obrigado! Você ganhou ${g} celus` : 'Obrigado por marcar'); };
+  const marcar = (n: 1 | 2 | 3) => { const g = marcarSemaforo(gps, n); setVisivel(false); toast(g ? `Obrigado! Você ganhou ${g} bês` : 'Obrigado por marcar'); };
   return (
     <div className="sensacao" role="dialog" aria-label="Como você se sente aqui?">
       <span className="sp"><b>Como você se sente aqui agora?</b><span className="hint" style={{ display: 'block' }}>Anônimo. Ajuda quem vai passar por aqui.</span></span>

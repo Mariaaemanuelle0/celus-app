@@ -76,11 +76,11 @@ export function LoteriaPage() {
 
       <div className="lot-premio">
         <span className="eyebrow">Concurso {numeroConcurso(prox.dia)}, {dataCurta(prox.dia)} às {LOT_HORA} h</span>
-        <span className="lot-premio-valor"><Moeda tamanho={30} /><b className="num">{fmt(premio)}</b><span className="hint">celus</span></span>
+        <span className="lot-premio-valor"><Moeda tamanho={30} /><b className="num">{fmt(premio)}</b><span className="hint">bês</span></span>
         {est.concursos[0]?.acumulou && <span className="lot-acumulou">Acumulou!</span>}
         <span className="hint">Apostas fecham em <Relogio ate={prox.fecha} /></span>
       </div>
-      <Compartilhar d={{ rotulo: NOME_LOTERIA, titulo: `Prêmio de ${fmt(premio)} celus`, sub: `Concurso ${numeroConcurso(prox.dia)}, ${dataCurta(prox.dia)} às ${LOT_HORA} h. Acerte 3 elementos do mar!`, caminho: '/loteria', cor: '#5ED3E8' }} rotulo="Chamar amigos para jogar" />
+      <Compartilhar d={{ rotulo: NOME_LOTERIA, titulo: `Prêmio de ${fmt(premio)} bês`, sub: `Concurso ${numeroConcurso(prox.dia)}, ${dataCurta(prox.dia)} às ${LOT_HORA} h. Acerte 3 elementos do mar!`, caminho: '/loteria', cor: '#5ED3E8' }} rotulo="Chamar amigos para jogar" />
 
       <div className="row" style={{ justifyContent: 'space-between', margin: '22px 0 10px' }}>
         <h2 style={{ margin: 0 }}>Seu jogo <span className="hint num">{escolha.length}/{LOT_ESCOLHE}</span></h2>
@@ -95,8 +95,8 @@ export function LoteriaPage() {
       </div>
       {erro && <p className="erro" style={{ marginTop: 10 }}>{erro}</p>}
       <div className="lot-jogar">
-        <span className="hint lot-jogar-info"><span className="row" style={{ gap: 6 }}><Moeda tamanho={14} /><b className="num">{fmt(saldo)}</b> celus</span><span>{nesteConcurso.length}/{LOT_POR_CONCURSO} bilhetes neste concurso</span></span>
-        <button className="btn" disabled={escolha.length !== LOT_ESCOLHE || saldo < LOT_BILHETE || nesteConcurso.length >= LOT_POR_CONCURSO} onClick={jogar}>Jogar por {LOT_BILHETE} celus</button>
+        <span className="hint lot-jogar-info"><span className="row" style={{ gap: 6 }}><Moeda tamanho={14} /><b className="num">{fmt(saldo)}</b> bês</span><span>{nesteConcurso.length}/{LOT_POR_CONCURSO} bilhetes neste concurso</span></span>
+        <button className="btn" disabled={escolha.length !== LOT_ESCOLHE || saldo < LOT_BILHETE || nesteConcurso.length >= LOT_POR_CONCURSO} onClick={jogar}>Jogar por {LOT_BILHETE} bês</button>
       </div>
       {nesteConcurso.length > 0 && <button className="back" style={{ marginTop: 10 }} onClick={adiantar}>Adiantar o sorteio (teste)</button>}
 
@@ -105,7 +105,7 @@ export function LoteriaPage() {
       <h2>Últimos concursos</h2>
       {est.concursos.length ? <div className="stack">{est.concursos.slice(0, 8).map((c) => (
         <Link key={c.dia} to={`/loteria/ao-vivo?dia=${c.dia}`} className="box lot-concurso">
-          <span><b>Concurso {numeroConcurso(c.dia)}</b><span className="hint" style={{ display: 'block' }}>{dataCurta(c.dia)}. {c.acumulou ? 'Ninguém acertou os 3: acumulou' : `${c.ganhadores3} ${c.ganhadores3 === 1 ? 'ganhador' : 'ganhadores'}, ${fmt(c.premio3)} celus cada`}</span></span>
+          <span><b>Concurso {numeroConcurso(c.dia)}</b><span className="hint" style={{ display: 'block' }}>{dataCurta(c.dia)}. {c.acumulou ? 'Ninguém acertou os 3: acumulou' : `${c.ganhadores3} ${c.ganhadores3 === 1 ? 'ganhador' : 'ganhadores'}, ${fmt(c.premio3)} bês cada`}</span></span>
           <Elementos ids={c.saiu} />
         </Link>
       ))}</div> : <div className="empty">O primeiro sorteio ao vivo é {dataCurta(prox.dia)}, às {LOT_HORA} h.</div>}
@@ -113,11 +113,11 @@ export function LoteriaPage() {
       <h2>Como funciona</h2>
       <div className="box" style={{ padding: '4px 14px' }}>
         <div className="sumline"><span>3 acertos</span><span>Prêmio principal</span></div>
-        <div className="sumline"><span>2 acertos</span><span>{LOT_PREMIO_2} celus</span></div>
-        <div className="sumline"><span>Bilhete</span><span>{LOT_BILHETE} celus</span></div>
+        <div className="sumline"><span>2 acertos</span><span>{LOT_PREMIO_2} bês</span></div>
+        <div className="sumline"><span>Bilhete</span><span>{LOT_BILHETE} bês</span></div>
         <div className="sumline"><span>Por concurso</span><span>até {LOT_POR_CONCURSO} bilhetes</span></div>
       </div>
-      <p className="hint" style={{ marginTop: 10 }}>70% de cada bilhete vai para o prêmio, e a Celus coloca mais celus em todo concurso. Se mais de uma pessoa acertar os 3, o prêmio é dividido. Só celus, que são pontos: não se compram com dinheiro e não se sacam. Só para maiores de 18 anos com identidade verificada.</p>
+      <p className="hint" style={{ marginTop: 10 }}>70% de cada bilhete vai para o prêmio, e o Journal B coloca mais bês em todo concurso. Se mais de uma pessoa acertar os 3, o prêmio é dividido. Só bês, que são pontos: não se compram com dinheiro e não se sacam. Só para maiores de 18 anos com identidade verificada.</p>
     </>
   );
 }
@@ -186,9 +186,9 @@ export function SorteioAoVivo() {
       {terminou && concurso && (
         <div className={`box lot-final ${concurso.acumulou ? '' : 'saiu'}`}>
           {concurso.acumulou
-            ? <><b>Ninguém acertou os 3. Acumulou!</b><span className="hint">O próximo concurso começa com {fmt(estadoLoteria({ loteria }).acumulado)} celus, mais os bilhetes.</span></>
-            : <><b>{concurso.ganhadores3} {concurso.ganhadores3 === 1 ? 'ganhador' : 'ganhadores'} do prêmio principal</b><span className="hint">{fmt(concurso.premio3)} celus para cada.</span></>}
-          {concurso.ganhadores2 > 0 && <span className="hint">{concurso.ganhadores2} {concurso.ganhadores2 === 1 ? 'bilhete' : 'bilhetes'} com 2 acertos: {LOT_PREMIO_2} celus cada.</span>}
+            ? <><b>Ninguém acertou os 3. Acumulou!</b><span className="hint">O próximo concurso começa com {fmt(estadoLoteria({ loteria }).acumulado)} bês, mais os bilhetes.</span></>
+            : <><b>{concurso.ganhadores3} {concurso.ganhadores3 === 1 ? 'ganhador' : 'ganhadores'} do prêmio principal</b><span className="hint">{fmt(concurso.premio3)} bês para cada.</span></>}
+          {concurso.ganhadores2 > 0 && <span className="hint">{concurso.ganhadores2} {concurso.ganhadores2 === 1 ? 'bilhete' : 'bilhetes'} com 2 acertos: {LOT_PREMIO_2} bês cada.</span>}
         </div>
       )}
       {terminou && <Link to="/loteria" className="btn ghost" style={{ marginTop: 16 }}>Jogar no próximo concurso</Link>}

@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { useDB } from '../store/db';
 
 /** Nome da seção de trocas. Mudar aqui muda no app inteiro. */
-export const NOME_TROCAS = 'Feira do Polvo';
+export const NOME_TROCAS = 'Feira do Rolo';
 
 export const PRIVACIDADE_PADRAO = { comunidades: true, eventos: true, lugares: false };
 

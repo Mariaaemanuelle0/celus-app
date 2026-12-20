@@ -73,9 +73,9 @@ export function Secao({ titulo, children }: { titulo: string; children: ReactNod
 export function Moeda({ tamanho = 16 }: { tamanho?: number }) {
   return (
     <svg width={tamanho} height={tamanho} viewBox="0 0 24 24" aria-hidden="true">
-      <defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#A9C8FF" /><stop offset="1" stopColor="#2F6BEA" /></linearGradient></defs>
-      <circle cx="12" cy="12" r="10" fill="url(#cg)" />
-      <path d="M12 7l1.5 3.2 3.5.5-2.5 2.4.6 3.4L12 15l-3.1 1.5.6-3.4L7 10.7l3.5-.5z" fill="#05070C" fillOpacity=".55" />
+      <circle cx="12" cy="12" r="10.5" fill="#F2C230" stroke="#0B0B0B" strokeWidth="1.2" />
+      <text x="11" y="17" textAnchor="middle" fill="#0B0B0B" style={{ fontFamily: 'var(--display)', fontWeight: 900, fontSize: 14 }}>B</text>
+      <circle cx="16.3" cy="15.6" r="1.6" fill="#E63B2E" />
     </svg>
   );
 }

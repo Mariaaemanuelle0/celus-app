@@ -1,93 +1,102 @@
-/* Fontes servidas pelo próprio app: carregam offline e não dependem do Google. */
-@import '@fontsource/unbounded/latin-500.css';
-@import '@fontsource/unbounded/latin-600.css';
-@import '@fontsource/instrument-sans/latin-400.css';
-@import '@fontsource/instrument-sans/latin-500.css';
-@import '@fontsource/instrument-sans/latin-600.css';
-@import '@fontsource/instrument-sans/latin-700.css';
-@import '@fontsource/jetbrains-mono/latin-500.css';
+/* Fontes do JOURNAL B., servidas pelo próprio app: carregam offline e não dependem do Google. */
+@import '@fontsource/fraunces/latin-400.css';
+@import '@fontsource/fraunces/latin-400-italic.css';
+@import '@fontsource/fraunces/latin-600.css';
+@import '@fontsource/fraunces/latin-900.css';
+@import '@fontsource/inter-tight/latin-400.css';
+@import '@fontsource/inter-tight/latin-500.css';
+@import '@fontsource/inter-tight/latin-600.css';
+@import '@fontsource/inter-tight/latin-700.css';
+@import '@fontsource/ibm-plex-mono/latin-400.css';
+@import '@fontsource/ibm-plex-mono/latin-500.css';
 
+/*
+ * JOURNAL B.: papel e tinta. O padrão é a edição do dia (papel); a edição noturna inverte.
+ * Cores das editorias: News vermelho, Business verde, Culture laranja, Tech azul, Society rosa, Ideas amarelo, World petróleo.
+ */
 :root {
   color-scheme: dark;
-  /* Base: preto com um fio de azul-marinho */
-  --bg: #03050A;
-  --bg-2: #060B16;
-  --surface: #0A1120;
-  --surface-2: #0F1A2E;
-  --raised: #14213A;
-  --navy: #0E2250;
-  --navy-2: #163374;
-  /* Linhas */
-  --line: rgba(150,175,225,.11);
-  --line-2: rgba(150,175,225,.22);
-  /* Texto */
-  --text: #EEF2FA;
-  --text-2: #C4CEE2;
-  --muted: #8692AD;
-  /* Acento azul elétrico */
-  --accent: #4C8DFF;
-  --accent-strong: #2F6BEA;
-  --accent-2: #9CC0FF;
-  --accent-soft: rgba(76,141,255,.14);
-  --cyan: #5ED3E8;
-  /* Estados */
-  --ok: #3DD68C; --warn: #F5B44A; --bad: #FF6B6B; --heart: #FF6B8B;
+  /* Edição noturna: tinta com papel por cima */
+  --bg: #0B0B0B;
+  --bg-2: #111110;
+  --surface: #151514;
+  --surface-2: #1C1B19;
+  --raised: #252420;
+  --navy: #22211D;
+  --navy-2: #2E2C27;
+  --line: rgba(244,241,234,.12);
+  --line-2: rgba(244,241,234,.24);
+  --text: #F4F1EA;
+  --text-2: #D8D3C7;
+  --muted: #9A958A;
+  /* Acento: o próprio papel. O vermelho do ponto do B. marca o que é ação ou destaque. */
+  --accent: #F4F1EA;
+  --accent-strong: #E9E5DB;
+  --on-accent: #0B0B0B;
+  --accent-2: #FF6A5C;
+  --accent-soft: rgba(244,241,234,.09);
+  --ponto: #E63B2E;
+  --cyan: #2CC4C4;
+  --ok: #3FBF7F; --warn: #F2C230; --bad: #FF6A5C; --heart: #F06BA3;
+  /* Editorias */
+  --ed-news: #E63B2E; --ed-business: #1F8A5B; --ed-culture: #F08A24; --ed-tech: #2F5BFF;
+  --ed-society: #D94F8C; --ed-ideas: #F2C230; --ed-world: #139A9A;
   /* Tipografia */
-  --display: "Unbounded", "Arial Black", system-ui, sans-serif;
-  --body: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
-  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
-  /* Raios: grande para superfícies, médio para controles, pílula para chips */
-  --r: 18px; --r-sm: 12px;
-  /* Superfícies que antes eram cores fixas */
-  --vidro: rgba(3,5,10,.92);
-  --vidro-2: rgba(3,5,10,.72);
-  --capa-base: #0A1120;
-  --capa-fim: #070C18;
-  --mapa-fundo: #060B16;
-  --pin-bg: #0D1628;
-  --barra-chat: rgba(15,26,46,.97);
-  --flutua: rgba(10,17,32,.94);
-  --live-bg: rgba(10,22,24,.96);
+  --display: "Fraunces", Georgia, "Times New Roman", serif;
+  --body: "Inter Tight", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  /* Cantos secos, de página impressa */
+  --r: 6px; --r-sm: 4px;
+  --vidro: rgba(11,11,11,.94);
+  --vidro-2: rgba(11,11,11,.78);
+  --capa-base: #151514;
+  --capa-fim: #0E0E0D;
+  --mapa-fundo: #111110;
+  --pin-bg: #151514;
+  --barra-chat: rgba(28,27,25,.97);
+  --flutua: rgba(21,21,20,.94);
+  --live-bg: rgba(18,26,22,.96);
   --sombra: rgba(0,0,0,.5);
-  --sema-bg: #020306;
-  --sema-borda: #242C3D;
+  --sema-bg: #050505;
+  --sema-borda: #2A2A28;
   --tabs-h: 64px;
   --top-h: 56px;
 }
 
-/* Modo claro: branco pastel, que não cansa a vista, com o azul da marca. */
+/* Edição do dia: papel, tinta preta e o ponto vermelho. É o padrão do app. */
 :root[data-theme="claro"] {
   color-scheme: light;
-  --bg: #FAF7F1;
-  --bg-2: #F3EFE7;
-  --surface: #FFFDF9;
-  --surface-2: #F1ECE3;
-  --raised: #E9E3D8;
-  --navy: #DCE6FA;
-  --navy-2: #C3D5F7;
-  --line: rgba(40,55,90,.10);
-  --line-2: rgba(40,55,90,.18);
-  --text: #16213A;
-  --text-2: #36435F;
-  --muted: #6A7590;
-  --accent: #2F6BEA;
-  --accent-strong: #2259D1;
-  --accent-2: #2457C5;
-  --accent-soft: rgba(47,107,234,.11);
-  --cyan: #1590A8;
-  --ok: #1B9A5E; --warn: #B87308; --bad: #D44545; --heart: #E0456C;
-  --vidro: rgba(250,247,241,.92);
-  --vidro-2: rgba(255,253,249,.82);
-  --capa-base: #E8EEF8;
-  --capa-fim: #F6F2EA;
+  --bg: #F4F1EA;
+  --bg-2: #EEEAE1;
+  --surface: #FAF8F3;
+  --surface-2: #E9E5DB;
+  --raised: #DFDACE;
+  --navy: #E4DFD3;
+  --navy-2: #D3CDBF;
+  --line: rgba(11,11,11,.14);
+  --line-2: rgba(11,11,11,.28);
+  --text: #0B0B0B;
+  --text-2: #2B2925;
+  --muted: #6B675F;
+  --accent: #0B0B0B;
+  --accent-strong: #2B2925;
+  --on-accent: #F4F1EA;
+  --accent-2: #C8321F;
+  --accent-soft: rgba(11,11,11,.06);
+  --cyan: #0F7F7F;
+  --ok: #1F8A5B; --warn: #B8860B; --bad: #D0352A; --heart: #D94F8C;
+  --vidro: rgba(244,241,234,.94);
+  --vidro-2: rgba(250,248,243,.84);
+  --capa-base: #E9E5DB;
+  --capa-fim: #F4F1EA;
   --mapa-fundo: #F4F1EA;
-  --pin-bg: #FFFDF9;
-  --barra-chat: rgba(255,253,249,.97);
-  --flutua: rgba(255,253,249,.94);
-  --live-bg: rgba(236,248,241,.97);
-  --sombra: rgba(60,50,30,.14);
-  --sema-bg: #2A3040;
-  --sema-borda: #3A4258;
+  --pin-bg: #FAF8F3;
+  --barra-chat: rgba(250,248,243,.97);
+  --flutua: rgba(250,248,243,.95);
+  --live-bg: rgba(230,242,234,.97);
+  --sombra: rgba(11,11,11,.14);
+  --sema-bg: #0B0B0B;
+  --sema-borda: #2B2925;
 }
-:root[data-theme="claro"] .timer.over { background: radial-gradient(110% 90% at 50% 0%, rgba(255,107,107,.22), #FFF4F1 72%); }
-:root[data-theme="claro"] .timer:not(.over) { background: radial-gradient(110% 90% at 50% 0%, rgba(47,107,234,.16), var(--surface) 70%); }
+:root[data-theme="claro"] .timer.over { background: radial-gradient(110% 90% at 50% 0%, rgba(230,59,46,.18), #FBF1EC 72%); }
+:root[data-theme="claro"] .timer:not(.over) { background: radial-gradient(110% 90% at 50% 0%, rgba(11,11,11,.07), var(--surface) 70%); }

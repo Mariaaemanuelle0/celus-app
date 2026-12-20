@@ -1,4 +1,4 @@
-/** Abre a rota no app de navegação da pessoa. O Celus mostra onde fica; quem guia é o Waze ou o Google Maps. */
+/** Abre a rota no app de navegação da pessoa. O Journal B mostra onde fica; quem guia é o Waze ou o Google Maps. */
 export function ComoChegar({ lat, lng, rotulo = 'Como chegar' }: { lat: number; lng: number; rotulo?: string }) {
   return (
     <div className="rota">

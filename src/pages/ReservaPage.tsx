@@ -82,7 +82,7 @@ export function ReservaPage() {
               : a.tipoAcesso === 'portaria' ? 'Mostre na portaria. O tempo começa quando o código for conferido.'
               : 'Mostre para o anfitrião ao chegar. O tempo começa quando o código for conferido.'}
           </p>
-          {r.codigoTravado && <div className="alerta bad" style={{ marginTop: 10 }}>A conferência travou depois de muitas tentativas erradas. A equipe Celus foi avisada.</div>}
+          {r.codigoTravado && <div className="alerta bad" style={{ marginTop: 10 }}>A conferência travou depois de muitas tentativas erradas. A equipe Journal B foi avisada.</div>}
           {demo && !r.chegadaConfirmada && ((r.tipo === 'hora' && a.tipoAcesso !== 'fechadura') || r.tipo === 'diaria' || r.status === 'a_caminho') && (
             <button className="btn sm ghost" style={{ marginTop: 10 }} onClick={() => { const x = confirmarChegada(r.id, r.codigo, true); if (!x.ok) toast(x.erro); else if (r.tipo === 'hora') nav(`/uso/${r.id}`); }}>Simular conferência do código</button>
           )}
@@ -119,8 +119,8 @@ export function ReservaPage() {
         <div className="regra-pag">
           <b>Tudo já está pago pelo app.</b> Ninguém pode cobrar você em dinheiro, maquininha ou Pix direto, nem por extras ou tempo a mais: isso também é cobrado pelo app.
           {r.pagamentoPorFora
-            ? <span className="hint" style={{ display: 'block', marginTop: 6, color: 'var(--ok)' }}>Recebemos seu aviso. A equipe Celus vai verificar.</span>
-            : <button className="mden" style={{ display: 'block', marginTop: 8, fontSize: 13 }} onClick={() => { relatarPorFora(r.id); toast('Aviso enviado à equipe Celus'); }}>Pediram pagamento por fora? Avise a Celus</button>}
+            ? <span className="hint" style={{ display: 'block', marginTop: 6, color: 'var(--ok)' }}>Recebemos seu aviso. A equipe Journal B vai verificar.</span>
+            : <button className="mden" style={{ display: 'block', marginTop: 8, fontSize: 13 }} onClick={() => { relatarPorFora(r.id); toast('Aviso enviado à equipe Journal B'); }}>Pediram pagamento por fora? Avise o Journal B</button>}
         </div>
       )}
       {(r.status === 'confirmada') && <><h2>{a.tipoPreco === 'ingresso' ? 'Regras do evento' : 'Manual de bons modos'}</h2><div className="manual">{a.manualBonsModos}</div></>}
@@ -195,7 +195,7 @@ function Avaliar({ reservaId }: { reservaId: string }) {
             <div className="seg"><button aria-pressed={dev === true} onClick={() => setDev(true)}>Sim</button><button aria-pressed={dev === false} onClick={() => setDev(false)}>Não</button></div>
           </div>
         )}
-        <button className="btn" disabled={!q || !cb || (precisaDevolveu && dev === undefined)} onClick={() => { avaliarAnuncio(r.id, q, cb, dev); toast('Avaliação enviada. Você ganhou 10 celus'); nav('/perfil'); }}>Enviar avaliação</button>
+        <button className="btn" disabled={!q || !cb || (precisaDevolveu && dev === undefined)} onClick={() => { avaliarAnuncio(r.id, q, cb, dev); toast('Avaliação enviada. Você ganhou 10 bês'); nav('/perfil'); }}>Enviar avaliação</button>
         <p className="hint">Só estrelas, sem comentário. O anfitrião também avalia você.</p>
       </div>
     </>
@@ -208,7 +208,7 @@ const MOTIVOS: Record<string, string[]> = {
   ingresso: ['O evento foi diferente do anunciado', 'Não consegui entrar', 'Cobrança errada', 'Me senti inseguro', 'Outro'],
 };
 
-/** "Tive um problema": abre um chamado com a equipe Celus e mostra a resposta aqui mesmo. */
+/** "Tive um problema": abre um chamado com a equipe Journal B e mostra a resposta aqui mesmo. */
 function Problema({ reservaId, tipo }: { reservaId: string; tipo: string }) {
   const chamados = useDB((d) => d.suporte);
   const meu = chamados.find((s) => s.reservaId === reservaId);
@@ -219,7 +219,7 @@ function Problema({ reservaId, tipo }: { reservaId: string; tipo: string }) {
   const lista = MOTIVOS[tipo === 'servico' ? 'servico' : tipo === 'ingresso' ? 'ingresso' : 'espaco'];
   if (meu) return (
     <div className={`alerta ${meu.status === 'aberto' ? 'warn' : 'ok'}`} style={{ marginTop: 16 }}>
-      <b>{meu.status === 'aberto' ? 'Seu relato está com a equipe Celus.' : 'Relato respondido.'}</b> {meu.motivo}.
+      <b>{meu.status === 'aberto' ? 'Seu relato está com a equipe Journal B.' : 'Relato respondido.'}</b> {meu.motivo}.
       {meu.resposta && <p style={{ margin: '8px 0 0' }}>{meu.resposta}{meu.reembolso ? ` Reembolso de ${brl(meu.reembolso)}.` : ''}</p>}
     </div>
   );

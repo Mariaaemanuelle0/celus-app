@@ -14,9 +14,9 @@ export function destinoDepoisDeEntrar(): string {
   try { const v = sessionStorage.getItem('celus-volta'); sessionStorage.removeItem('celus-volta'); return v && v.startsWith('/') && !v.startsWith('//') ? v : '/'; } catch { return '/'; }
 }
 
-/** Símbolo da Celus: o polvo original da marca, sem fundo. */
+/** Logo do JOURNAL B.: só tipografia, com o ponto vermelho. */
 export function Marca() {
-  return <img className="marca" src="/polvo.png" alt="" aria-hidden="true" />;
+  return <span className="marca">JOURNAL B<b>.</b></span>;
 }
 
 const ic = (d: React.ReactNode) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{d}</svg>;
@@ -28,7 +28,7 @@ const PROCURAR = [
   { to: '/perfil', nome: 'Perfil', d: <><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 4-6 8-6s8 2 8 6" /></> },
 ];
 /** Telas que se abrem a partir do Perfil: a aba Perfil continua acesa. */
-const DENTRO_DO_PERFIL = /^\/(comunidade|trocas|troca|pessoa|celus|saude|ranking|loteria|amizade)(\/|$)/;
+const DENTRO_DO_PERFIL = /^\/(comunidade|trocas|troca|pessoa|bês|saude|ranking|loteria|amizade)(\/|$)/;
 
 const RENDA = [
   { to: '/renda', nome: 'Painel', d: <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /> },
@@ -80,7 +80,7 @@ export function Layout() {
     <div className="shell">
       <div className="app">
         <header className="top">
-          <Link to="/" className="logo" aria-label="Celus, início"><Marca /><span>Celus</span></Link>
+          <Link to="/" className="logo" aria-label="Journal B, início"><Marca /></Link>
           <Sino />
           <div className="layer" role="group" aria-label="Camada">
             <button aria-pressed={!renda} onClick={() => nav('/')}>Procurar</button>
@@ -89,9 +89,7 @@ export function Layout() {
         </header>
         <main className={loc.pathname === '/' ? 'cheio' : ''}><Suspense fallback={<div className="carregando" aria-label="Carregando" />}><Outlet /></Suspense></main>
         {mostrarEmUso && <div className="live-wrap"><EmUso /></div>}
-        {!loc.pathname.startsWith('/amizade') && (
-          <Link to="/amizade" className="bolha-amizade" aria-label="Buscar amizade"><span aria-hidden="true">A</span></Link>
-        )}
+        {/* Bolha flutuante "A" (Buscar amizade) tirada por enquanto, a pedido. Amizade segue no Perfil. */}
         <nav className="tabs" style={{ gridTemplateColumns: `repeat(${abas.length}, 1fr)` }} aria-label="Navegação">
           {abas.map((a) => (
             <NavLink key={a.to} to={a.to} end={a.to === '/' || a.to === '/renda'} className={({ isActive }) => (isActive || (a.to === '/perfil' && DENTRO_DO_PERFIL.test(loc.pathname)) ? 'active' : '')}>{ic(a.d)}{a.nome}</NavLink>

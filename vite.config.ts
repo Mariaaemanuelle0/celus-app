@@ -8,15 +8,15 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.png', 'polvo.png', 'apple-touch-icon.png'],
+      includeAssets: ['favicon.png', 'apple-touch-icon.png'],
       workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2}'] },
       manifest: {
-        name: 'Celus',
-        short_name: 'Celus',
-        description: 'Espaços e serviços por perto, num mapa.',
+        name: 'JOURNAL B.',
+        short_name: 'Journal B',
+        description: 'O jornal vivo da sua cidade: espaços, serviços, eventos e gente por perto, num mapa.',
         lang: 'pt-BR',
-        theme_color: '#03050A',
-        background_color: '#03050A',
+        theme_color: '#F4F1EA',
+        background_color: '#F4F1EA',
         display: 'standalone',
         start_url: '/',
         icons: [

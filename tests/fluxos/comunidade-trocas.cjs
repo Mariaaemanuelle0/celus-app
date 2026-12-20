@@ -7,7 +7,7 @@ const expect=(n,v,w)=>{if(String(v)!==String(w))log('FAIL',n,'esperado',w,'veio'
 await step('boas-vindas',async()=>{await cad('Rita Lima','rita@x.com');expect('saldo inicial',await saldo(),100);});
 await step('comunidade',async()=>{await p.goto(U+'/perfil');await p.click('.entrada:has-text("Comunidades")');await p.waitForSelector('.comu');log('comunidades:',await p.$$eval('.comu b',e=>e.map(x=>x.textContent)));
   await p.click('.comu:has-text("Calistenia")');await p.click('button:has-text("Participar")');await p.waitForTimeout(200);
-  await p.click('button:has-text("Confirmar presença (50 celus)")');await p.waitForTimeout(200);log('toast:',await p.textContent('.toast'));
+  await p.click('button:has-text("Confirmar presença (50 bês)")');await p.waitForTimeout(200);log('toast:',await p.textContent('.toast'));
   await p.screenshot({path:O+'comunidade.png',fullPage:true});
   expect('saldo com caução',await saldo(),50);log('guardados:',await p.textContent('.walletmini .hint'));
   await p.goto(U+'/comunidade');await p.click('.comu:has-text("Calistenia")');await p.click('text=Simular conferência do código');await p.waitForTimeout(200);
@@ -20,9 +20,9 @@ await step('cancelar fora do prazo',async()=>{await p.goto(U+'/comunidade');awai
   expect('perdeu caução',await saldo(),s1);});
 await step('nova comunidade',async()=>{await p.goto(U+'/comunidade/nova');await p.fill('#nc-nome','Corrida na Enseada');await p.fill('#nc-atv','Corrida');await p.fill('#nc-bairro','Enseada');await p.click('button:has-text("Criar comunidade")');await p.waitForTimeout(300);if(await p.$('.erro'))log('FAIL criar',await p.textContent('.erro'));log('criada:',await p.textContent('h1'));
   await p.click('text=Marcar um encontro');await p.screenshot({path:O+'novo-encontro.png',fullPage:true});});
-await step('achados',async()=>{await p.goto(U+'/perfil');await p.click('.entrada:has-text("Feira do Polvo")');await p.waitForSelector('.troca');log('itens:',await p.$$eval('.troca .t',e=>e.map(x=>x.textContent)));
+await step('achados',async()=>{await p.goto(U+'/perfil');await p.click('.entrada:has-text("Feira do Rolo")');await p.waitForSelector('.troca');log('itens:',await p.$$eval('.troca .t',e=>e.map(x=>x.textContent)));
   await p.screenshot({path:O+'achados.png',fullPage:true});
-  await p.click('.troca:has-text("Cama")');await p.click('button:has-text("Quero por 40 celus")');await p.waitForTimeout(200);log('codigo:',await p.textContent('.code'));
+  await p.click('.troca:has-text("Cama")');await p.click('button:has-text("Quero por 40 bês")');await p.waitForTimeout(200);log('codigo:',await p.textContent('.code'));
   await p.click('text=Simular retirada');await p.waitForTimeout(200);log('estado:',await p.textContent('.alerta'));
   const s=Number(await saldo());log('saldo depois da cama',s);
   log('sem doação na vitrine:',!(await p.$('text=Doação')));});

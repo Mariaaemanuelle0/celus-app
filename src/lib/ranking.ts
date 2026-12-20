@@ -1,5 +1,5 @@
-// Ranking de celus: quem mais ganhou celus no período (semana, mês, ano), separado em pessoas e comércios.
-// Conta só celus ganhos usando o app. Não contam prêmios do ranking, loteria, devoluções nem celus recebidos em trocas e cauções.
+// Ranking de bês: quem mais ganhou bês no período (semana, mês, ano), separado em pessoas e comércios.
+// Conta só bês ganhos usando o app. Não contam prêmios do ranking, loteria, devoluções nem bês recebidos em trocas e cauções.
 import type { DB } from '../store/db';
 import type { Lancamento } from '../data/types';
 import { codigoQR, periodoDe, type Periodo } from './regras';
@@ -45,7 +45,7 @@ export function ranking(d: Pick<DB, 'usuarios' | 'carteiras' | 'anuncios' | 'loc
     const comercio = comercioDe(d, u.id);
     if ((tipo === 'comercios') !== !!comercio) continue;
     const pontos = (d.carteiras[u.id]?.hist ?? []).filter((h) => h.t >= ini && h.t < fim && contaNoRanking(h)).reduce((s, h) => s + h.v, 0);
-    reais.push({ id: u.id, nome: comercio ?? nomeCurto(u.nome), sub: comercio ? nomeCurto(u.nome) : 'Celus', foto: u.foto, pontos });
+    reais.push({ id: u.id, nome: comercio ?? nomeCurto(u.nome), sub: comercio ? nomeCurto(u.nome) : 'Journal B', foto: u.foto, pontos });
   }
   return [...reais, ...ficticios(tipo, p, chave, frac)].sort((a, b) => b.pontos - a.pontos || (a.ficticio ? 1 : 0) - (b.ficticio ? 1 : 0));
 }

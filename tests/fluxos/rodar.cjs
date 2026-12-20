@@ -6,7 +6,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 fs.mkdirSync(path.join(__dirname, '../../.teste-saida'), { recursive: true });
-const arquivos = fs.readdirSync(__dirname).filter((f) => f.endsWith('.cjs') && f !== 'rodar.cjs').sort();
+// Partes pausadas no app (src/lib/recursos.ts): os testes delas ficam de fora até religar.
+const PAUSADOS = ['saude.cjs'];
+const arquivos = fs.readdirSync(__dirname).filter((f) => f.endsWith('.cjs') && f !== 'rodar.cjs').filter((f) => !PAUSADOS.includes(f)).sort();
 let falhou = 0;
 for (const f of arquivos) {
   const r = spawnSync(process.execPath, [path.join(__dirname, f)], { encoding: 'utf8', env: process.env, timeout: 420_000 });

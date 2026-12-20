@@ -43,13 +43,14 @@ export function Entrar() {
 
   return (
     <div className="shell"><div className="app entrada">
-      <div className="entrada-topo"><Marca /><span>Celus</span></div>
+      <div className="entrada-topo"><Marca /><span className="slogan">O mundo por outra perspectiva.</span></div>
 
       {tela === 'inicio' && (
         <div className="entrada-inicio">
           <Radar />
-          <h1 className="entrada-h1">Espaços e serviços por perto, na hora que você precisa.</h1>
-          <p className="lead">Banho, descanso, lugar para trabalhar, estacionamento, estadia, evento e profissionais. Tudo num mapa.</p>
+          <div className="eyebrow" style={{ color: "var(--muted)" }}>O jornal vivo da sua cidade</div>
+          <h1 className="entrada-h1">O que está acontecendo perto de você, agora.</h1>
+          <p className="lead">Eventos, espaços, serviços, profissionais e gente por perto, num mapa que muda a cada hora. Banho, descanso, lugar para trabalhar, estadia e quem resolve.</p>
           <div className="stack" style={{ gap: 10, marginTop: 8 }}>
             <button className="btn" onClick={() => setTela('cadastro')}>Criar conta</button>
             <button className="btn ghost" onClick={() => setTela('entrar')}>Já tenho conta</button>
@@ -116,7 +117,7 @@ export function Entrar() {
       {tela === 'senha' && !noServidor && (
         <div className="stack">
           <h1>Esqueci minha senha</h1>
-          <p className="lead">Quando o servidor da Celus estiver ligado, você digita seu e-mail aqui e recebe um link para criar uma senha nova.</p>
+          <p className="lead">Quando o servidor do Journal B estiver ligado, você digita seu e-mail aqui e recebe um link para criar uma senha nova.</p>
           <div className="alerta warn">No modo demonstração ainda não enviamos e-mail. Para testar de novo, crie uma conta com outro e-mail ou apague os dados de teste no Perfil.</div>
           <button className="btn ghost" onClick={() => setTela('entrar')}>Voltar para entrar</button>
         </div>
@@ -124,7 +125,7 @@ export function Entrar() {
 
       {tela === 'menor' && (
         <div className="stack">
-          <h1>O Celus é só para maiores de 18 anos</h1>
+          <h1>O Journal B é só para maiores de 18 anos</h1>
           <p className="lead">Pela data de nascimento informada, não é possível criar uma conta agora. Nenhum dado seu foi guardado.</p>
           <button className="btn ghost" onClick={() => { setF({ nome: '', email: '', senha: '', nascimento: '', aceite: false }); setTela('inicio'); }}>Voltar ao início</button>
         </div>
@@ -150,10 +151,10 @@ export function Verificar() {
   };
   if (u.verificacao === 'em_analise') return (
     <div className="shell"><div className="app entrada">
-      <div className="entrada-topo"><Marca /><span>Celus</span></div>
+      <div className="entrada-topo"><Marca /></div>
       <div className="stack">
         <h1>Identidade em análise</h1>
-        <p className="lead">Recebemos seu documento e sua selfie. A equipe Celus confere e você recebe a liberação aqui no app. Enquanto isso, já dá para explorar o mapa.</p>
+        <p className="lead">Recebemos seu documento e sua selfie. A equipe Journal B confere e você recebe a liberação aqui no app. Enquanto isso, já dá para explorar o mapa.</p>
         <button className="btn" onClick={() => nav(destinoDepoisDeEntrar())}>Abrir o mapa</button>
       </div>
     </div></div>
@@ -161,17 +162,17 @@ export function Verificar() {
   const ler = (set: (s: string) => void) => async (e: { target: HTMLInputElement }) => { const file = e.target.files?.[0]; if (file) set(await lerImagem(file)); };
   return (
     <div className="shell"><div className="app entrada">
-      <div className="entrada-topo"><Marca /><span>Celus</span></div>
+      <div className="entrada-topo"><Marca /></div>
       <div className="stack">
                 <h1>Confirme sua identidade</h1>
-        <p className="lead">É o que garante que todo mundo na Celus é real e maior de idade. A selfie vira sua foto de perfil: quem recebe você confere que é você. Libera reservas, chat, stories e o Ficar.</p>
+        <p className="lead">É o que garante que todo mundo no Journal B é real e maior de idade. A selfie vira sua foto de perfil: quem recebe você confere que é você. Libera reservas, chat, stories e o Ficar.</p>
         <label className="upload">{doc ? <img src={doc} alt="Documento enviado" /> : <span>Foto do documento (RG ou CNH)</span>}<input id="v-doc" type="file" accept="image/*" capture="environment" onChange={ler(setDoc)} /></label>
         <label className="upload">{selfie ? <img src={selfie} alt="Selfie enviada" /> : <span>Selfie do seu rosto<br /><small className="hint">Vira sua foto de perfil. Sem óculos escuros, boné ou filtro.</small></span>}<input id="v-selfie" type="file" accept="image/*" capture="user" onChange={ler(setSelfie)} /></label>
         {u.verificacao === 'recusado' && <div className="alerta warn">Não conseguimos confirmar sua identidade. Envie fotos novas, com boa luz e o documento inteiro aparecendo.</div>}
         {erro && <p className="erro" role="alert">{erro}</p>}
         <button className="btn" disabled={!doc || !selfie || enviando} onClick={enviar}>{enviando ? 'Enviando...' : 'Enviar para verificação'}</button>
         <button className="btn ghost" onClick={() => nav(destinoDepoisDeEntrar())}>Fazer depois</button>
-        <p className="hint">{noServidor ? 'O documento fica guardado com acesso restrito à equipe Celus, só para conferir que é você.' : 'No modo demonstração a verificação é aprovada na hora e as fotos não saem do aparelho. No app real, um serviço especializado confere documento e rosto.'}</p>
+        <p className="hint">{noServidor ? 'O documento fica guardado com acesso restrito à equipe Journal B, só para conferir que é você.' : 'No modo demonstração a verificação é aprovada na hora e as fotos não saem do aparelho. No app real, um serviço especializado confere documento e rosto.'}</p>
       </div>
     </div></div>
   );
@@ -185,7 +186,7 @@ export function NovaSenha() {
   const [ok, setOk] = useState(false);
   return (
     <div className="shell"><div className="app entrada">
-      <div className="entrada-topo"><Marca /><span>Celus</span></div>
+      <div className="entrada-topo"><Marca /></div>
       {ok ? (
         <div className="stack"><h1>Senha nova salva</h1><button className="btn" onClick={() => nav('/')}>Abrir o app</button></div>
       ) : (
@@ -201,53 +202,37 @@ export function NovaSenha() {
 }
 
 /**
- * Ilustração de abertura: o polvo da Celus no centro, com os tentáculos ondulando
- * e as oito categorias saindo dele (oito braços, oito jeitos de resolver o dia).
- * A ondulação é um filtro de distorção aplicado só aos tentáculos; a cabeça fica parada.
+ * Ilustração de abertura: o selo B. do Journal B no centro e as oito categorias saindo dele,
+ * como as editorias de um jornal vivo (oito jeitos de resolver o dia).
  */
 function Radar() {
-  const C = { x: 170, y: 150 }, R = 118, P = 132; // centro, raio das categorias, tamanho do polvo
+  const C = { x: 170, y: 150 }, R = 118, P = 104; // centro, raio das categorias, tamanho do selo B.
   const ordem: Categoria[] = ['banheiro', 'trabalho', 'descanso', 'ficar', 'servicos', 'eventos', 'estacionamento', 'imoveis'];
   const pontos = ordem.map((c, i) => {
     const ang = (-90 + i * 45) * (Math.PI / 180);
     return { c, x: C.x + R * Math.cos(ang), y: C.y + R * Math.sin(ang), i };
   });
-  const ox = C.x - P / 2, oy = C.y - P / 2 + 4;
   return (
     <div className="radar" aria-hidden="true">
-      <svg viewBox="0 0 340 300" width="100%">
+      <svg viewBox="0 0 340 300" width="100%" style={{ color: "var(--text)" }}>
         <defs>
-          <radialGradient id="rg" cx="50%" cy="50%" r="50%"><stop offset="0" stopColor="#4C8DFF" stopOpacity=".24" /><stop offset="1" stopColor="#4C8DFF" stopOpacity="0" /></radialGradient>
-          <filter id="ondas" x="-10%" y="-10%" width="120%" height="120%">
-            <feTurbulence type="fractalNoise" baseFrequency="0.018 0.03" numOctaves="2" seed="7" result="ruido">
-              <animate attributeName="baseFrequency" dur="7s" values="0.018 0.03;0.024 0.036;0.016 0.026;0.018 0.03" repeatCount="indefinite" />
-            </feTurbulence>
-            <feDisplacementMap in="SourceGraphic" in2="ruido" scale="9" xChannelSelector="R" yChannelSelector="G" />
-          </filter>
-          {/* Cabeça parada, tentáculos ondulando: as duas máscaras se completam. */}
-          <radialGradient id="cab" cx={ox + P * 0.42} cy={oy + P * 0.27} r={P * 0.3} gradientUnits="userSpaceOnUse">
-            <stop offset=".72" stopColor="#fff" /><stop offset="1" stopColor="#000" />
-          </radialGradient>
-          <radialGradient id="tent" cx={ox + P * 0.42} cy={oy + P * 0.27} r={P * 0.3} gradientUnits="userSpaceOnUse">
-            <stop offset=".72" stopColor="#000" /><stop offset="1" stopColor="#fff" />
-          </radialGradient>
-          <mask id="m-cab"><rect x="0" y="0" width="340" height="300" fill="url(#cab)" /></mask>
-          <mask id="m-tent"><rect x="0" y="0" width="340" height="300" fill="url(#tent)" /></mask>
+          <radialGradient id="rg" cx="50%" cy="50%" r="50%"><stop offset="0" stopColor="currentColor" stopOpacity=".10" /><stop offset="1" stopColor="currentColor" stopOpacity="0" /></radialGradient>
         </defs>
         <circle cx={C.x} cy={C.y} r={R + 12} fill="url(#rg)" />
-        {[50, R].map((r) => <circle key={r} cx={C.x} cy={C.y} r={r} fill="none" stroke="#4C8DFF" strokeOpacity={r === R ? 0.4 : 0.16} strokeDasharray={r === R ? '2 6' : undefined} />)}
+        {[50, R].map((r) => <circle key={r} cx={C.x} cy={C.y} r={r} fill="none" stroke="currentColor" strokeOpacity={r === R ? 0.4 : 0.16} strokeDasharray={r === R ? '2 6' : undefined} />)}
         {pontos.map((p) => (
           <line key={p.c} className="braco" x1={C.x} y1={C.y} x2={p.x} y2={p.y} style={{ animationDelay: `${0.5 + p.i * 0.12}s`, color: CATEGORIAS[p.c].cor }} />
         ))}
         <g className="polvo-flutua">
-          <image href="/polvo.png" x={ox} y={oy} width={P} height={P} mask="url(#m-cab)" />
-          <image href="/polvo.png" x={ox} y={oy} width={P} height={P} mask="url(#m-tent)" filter="url(#ondas)" />
+          <circle cx={C.x} cy={C.y} r={P / 2} style={{ fill: "var(--text)" }} />
+          <text x={C.x - 4} y={C.y + 26} textAnchor="middle" style={{ fill: "var(--bg)", fontFamily: "var(--display)", fontWeight: 900, fontSize: 80, letterSpacing: "-.05em" }}>B</text>
+          <circle cx={C.x + 28} cy={C.y + 20} r={7} style={{ fill: "var(--ponto)" }} />
         </g>
         {pontos.map((p) => (
           <g key={p.c} transform={`translate(${p.x - 17} ${p.y - 17})`}>
             <g className="sai" style={{ ['--dx' as string]: `${C.x - p.x}px`, ['--dy' as string]: `${C.y - p.y}px`, animationDelay: `${0.5 + p.i * 0.12}s` }}>
               <g className="boia" style={{ animationDelay: `${p.i * -0.7}s`, color: CATEGORIAS[p.c].cor }}>
-                <rect width="34" height="34" rx="11" style={{ fill: 'var(--surface)' }} stroke="currentColor" strokeOpacity=".6" />
+                <rect width="34" height="34" rx="4" style={{ fill: 'var(--surface)' }} stroke="currentColor" strokeOpacity=".6" />
                 <g transform="translate(8 8)"><IconeCategoria c={p.c} tamanho={18} /></g>
               </g>
             </g>

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { CATEGORIAS, PROFISSOES } from '../data/catalogo';
+import { CATEGORIAS, nomeTipo } from '../data/catalogo';
 import type { Story } from '../data/types';
 import { StoryRing } from '../components/Stories';
 import { Miniatura, Voltar, lerImagem, toast, useLocalizacao } from '../components/ui';
@@ -44,14 +44,14 @@ export function FeedPage() {
           const curti = curtidas.some((c) => c.userId === uid && c.postId === pid);
           const n = curtidas.filter((c) => c.postId === pid).length;
           const salvo = sonhos.some((s) => s.userId === uid && s.anuncioId === a.id);
-          const sub = a.categoria === 'servicos' && a.profissao ? PROFISSOES[a.subcategoria]?.[a.profissao] : CATEGORIAS[a.categoria].subs[a.subcategoria];
+          const sub = nomeTipo(a);
           return (
             <div key={a.id}>
               {i === 2 && (
                 <article className="dica" style={{ marginBottom: 12 }}>
-                  <div className="eyebrow">Dica Celus</div>
+                  <div className="eyebrow">Dica Journal B</div>
                   <h3>Tem um espaço parado?</h3>
-                  <p>Varanda, sala, vaga, banheiro com chuveiro. Cadastre, coloque seus extras e a equipe Celus revisa antes de publicar.</p>
+                  <p>Varanda, sala, vaga, banheiro com chuveiro. Cadastre, coloque seus extras e a equipe Journal B revisa antes de publicar.</p>
                   <button className="btn sm" onClick={() => nav('/renda/anunciar')}>Quero rentabilizar</button>
                 </article>
               )}
@@ -98,7 +98,7 @@ export function PostarStory() {
         <label className="campo">Legenda<input id="s-legenda" maxLength={120} value={legenda} onChange={(e) => setLegenda(e.target.value)} placeholder="O prato, o lugar, o momento" /></label>
         <label className="check"><input type="checkbox" checked={noPerfil} onChange={(e) => setNoPerfil(e.target.checked)} /><span>Mostrar também no meu perfil</span></label>
         <div className="dica"><p style={{ margin: 0 }}>O story fica ligado ao local, não à sua localização em tempo real, e some sozinho em 3 horas. Não mostre o rosto de quem não autorizou, nem crianças.</p></div>
-        <button className="btn" disabled={!img} onClick={() => { const g = postarStory(a.id, legenda.trim(), img, noPerfil); toast(g ? `Story publicado. Você ganhou ${g} celus` : 'Story publicado'); nav(`/anuncio/${a.id}`); }}>Publicar story</button>
+        <button className="btn" disabled={!img} onClick={() => { const g = postarStory(a.id, legenda.trim(), img, noPerfil); toast(g ? `Story publicado. Você ganhou ${g} bês` : 'Story publicado'); nav(`/anuncio/${a.id}`); }}>Publicar story</button>
         <p className="hint">No app real, um filtro automático confere a imagem antes de publicar.</p>
       </div>
     </>

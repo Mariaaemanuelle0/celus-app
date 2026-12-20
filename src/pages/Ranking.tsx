@@ -28,7 +28,7 @@ function Podio({ top, p }: { top: Participante[]; p: Periodo }) {
           {i === 0 && <span className="coroa" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z" /></svg></span>}
           <Avatar x={top[i]} />
           <b className="podio-nome">{top[i].nome}</b>
-          <span className="num hint">{top[i].pontos} celus</span>
+          <span className="num hint">{top[i].pontos} bês</span>
           <span className="podio-degrau num">{i + 1}º</span>
           <span className="podio-premio"><Moeda tamanho={12} /> +{PREMIOS_RANKING[p][i]}</span>
         </div>
@@ -66,7 +66,7 @@ export function RankingPage() {
     <>
       <Voltar para="/perfil" />
       <h1>Ranking</h1>
-      <p className="lead">Quem mais ganha celus usando a Celus. O placar é ao vivo; no fim de cada semana, mês e ano o pódio é coroado e leva celus de prêmio.</p>
+      <p className="lead">Quem mais ganha bês usando o Journal B. O placar é ao vivo; no fim de cada semana, mês e ano o pódio é coroado e leva bês de prêmio.</p>
 
       <div className="row" style={{ justifyContent: 'space-between' }}>
         <div className="seg"><button aria-pressed={tipo === 'pessoas'} onClick={() => setTipo('pessoas')}>Pessoas</button><button aria-pressed={tipo === 'comercios'} onClick={() => setTipo('comercios')}>Comércios</button></div>
@@ -75,14 +75,14 @@ export function RankingPage() {
 
       {minhaPos >= 0 ? (
         <div className="walletmini rk-voce">
-          <span><span className="eyebrow" style={{ display: 'block' }}>Sua posição {DO[p]}</span><b className="num" style={{ fontSize: 22, fontWeight: 500 }}>{minhaPos + 1}º</b> <span className="hint">com {aoVivo[minhaPos].pontos} celus</span></span>
+          <span><span className="eyebrow" style={{ display: 'block' }}>Sua posição {DO[p]}</span><b className="num" style={{ fontSize: 22, fontWeight: 500 }}>{minhaPos + 1}º</b> <span className="hint">com {aoVivo[minhaPos].pontos} bês</span></span>
           <span className="hint" style={{ textAlign: 'right' }}>{minhaPos === 0 ? 'Você lidera!' : `Faltam ${aoVivo[minhaPos - 1].pontos - aoVivo[minhaPos].pontos + 1} para o ${minhaPos}º`}</span>
         </div>
       ) : (
-        <p className="hint" style={{ marginTop: 14 }}>{tipo === 'comercios' ? <>Você aparece no ranking de pessoas. Tem comércio, espaço ou academia? <Link to="/renda/anunciar">Anuncie</Link> e ganhe 100 celus quando a curadoria aprovar.</> : 'Sua conta anuncia na Celus, então você aparece no ranking dos comércios.'}</p>
+        <p className="hint" style={{ marginTop: 14 }}>{tipo === 'comercios' ? <>Você aparece no ranking de pessoas. Tem comércio, espaço ou academia? <Link to="/renda/anunciar">Anuncie</Link> e ganhe 100 bês quando a curadoria aprovar.</> : 'Sua conta anuncia no Journal B, então você aparece no ranking dos comércios.'}</p>
       )}
 
-      {minhaPos >= 0 && <Compartilhar d={{ rotulo: 'Ranking Celus', titulo: `${minhaPos + 1}º lugar ${DO[p]}`, sub: `${aoVivo[minhaPos].pontos} celus ganhos usando a Celus`, caminho: '/ranking', cor: '#F5C451' }} rotulo="Compartilhar minha posição" />}
+      {minhaPos >= 0 && <Compartilhar d={{ rotulo: 'Ranking Journal B', titulo: `${minhaPos + 1}º lugar ${DO[p]}`, sub: `${aoVivo[minhaPos].pontos} bês ganhos usando o Journal B`, caminho: '/ranking', cor: '#F5C451' }} rotulo="Compartilhar minha posição" />}
 
       <h2>Campeões {PASSADO[p]}</h2>
       <div className="box rk-coroa"><Podio top={coroados} p={p} /></div>
@@ -97,7 +97,7 @@ export function RankingPage() {
       <div className="box" style={{ padding: '4px 14px' }}>
         {(Object.keys(PERIODOS) as Periodo[]).map((k) => <div key={k} className="sumline"><span>{PERIODOS[k]}</span><span>{PREMIOS_RANKING[k].join(' / ')}</span></div>)}
       </div>
-      <p className="hint" style={{ marginTop: 10 }}>Celus de prêmio para o 1º, 2º e 3º lugar, em pessoas e em comércios. Conta só o que você ganha usando o app: prêmios, loteria e celus recebidos em trocas e cauções não entram na pontuação.</p>
+      <p className="hint" style={{ marginTop: 10 }}>Bês de prêmio para o 1º, 2º e 3º lugar, em pessoas e em comércios. Conta só o que você ganha usando o app: prêmios e bês recebidos em trocas e cauções não entram na pontuação.</p>
     </>
   );
 }

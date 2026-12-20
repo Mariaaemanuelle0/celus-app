@@ -2,7 +2,7 @@
 // O resto do app continua lendo o usuário do banco local (db.ts); aqui o perfil do servidor é copiado para lá.
 import type { User } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
-import type { Usuario } from '../data/types';
+import type { Curriculo, Usuario } from '../data/types';
 import { bonusConvite, ganhar, ler, mudar } from './db';
 import { conviteGuardado, limparConvite } from '../lib/convite';
 
@@ -23,9 +23,10 @@ const traduzir = (m?: string) => ERROS.find(([r]) => r.test(m ?? ''))?.[1] ?? 'N
 /** Copia o perfil do servidor para o banco local e abre a sessão. Conta nova ganha as boas-vindas. */
 async function carregarPerfil(user: User): Promise<Res> {
   const sb = supabase!;
-  const [{ data: p, error }, { data: priv }] = await Promise.all([
+  const [{ data: p, error }, { data: priv }, { data: cv }] = await Promise.all([
     sb.from('perfis').select('id, nome, foto_url, bio, verificacao, equipe, album_publico, privacidade, criado_em').eq('id', user.id).single(),
     sb.from('perfis_privados').select('nascimento').eq('id', user.id).maybeSingle(),
+    sb.from('curriculos').select('publico, dados, atualizado_em').eq('id', user.id).maybeSingle(),
   ]);
   if (error || !p) return falha(traduzir(error?.message));
   mudar((d) => {
@@ -33,12 +34,12 @@ async function carregarPerfil(user: User): Promise<Res> {
     const u: Usuario = {
       ...ant, id: p.id, nome: p.nome, email: user.email ?? '', senhaHash: '', nascimento: priv?.nascimento ?? ant?.nascimento ?? '',
       verificacao: p.verificacao, equipeCelus: p.equipe, albumPublico: p.album_publico, privacidade: p.privacidade,
-      foto: p.foto_url ?? undefined, bio: p.bio ?? undefined, criadoEm: ant?.criadoEm ?? new Date(p.criado_em).getTime(),
+      foto: p.foto_url ?? undefined, bio: p.bio ?? undefined, curriculo: cv ? { ...cv.dados, publico: cv.publico, atualizadoEm: Date.parse(cv.atualizado_em) } : ant?.curriculo, criadoEm: ant?.criadoEm ?? new Date(p.criado_em).getTime(),
     };
     if (!ant) { const c = conviteGuardado(); if (c && c !== p.id) u.convidadoPor = c; limparConvite(); }
     d.usuarios[p.id] = u;
     d.sessao = p.id;
-    if (!ant) ganhar(d, p.id, 'boasvindas', 'Boas-vindas à Celus');
+    if (!ant) ganhar(d, p.id, 'boasvindas', 'Boas-vindas ao Journal B');
     bonusConvite(d, p.id);
   });
   return { ok: true };
@@ -128,6 +129,13 @@ export async function atualizarPerfilServidor(dados: { foto?: string; bio: strin
     if (error) return falha(traduzir(error.message));
     return recarregar();
   } catch (e) { return falha(traduzir((e as Error).message)); }
+}
+
+/** Currículo: grava na tabela própria (os outros só leem quando está visível). */
+export async function salvarCurriculoServidor(c: Curriculo): Promise<Res> {
+  const { publico, atualizadoEm: _t, ...dados } = c;
+  const { error } = await supabase!.from('curriculos').upsert({ id: ler().sessao!, publico, dados, atualizado_em: new Date().toISOString() });
+  return error ? falha(traduzir(error.message)) : { ok: true };
 }
 
 /** Privacidade do perfil e álbum dos sonhos: o app já mudou no aparelho; aqui grava no servidor. */

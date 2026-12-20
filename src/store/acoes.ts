@@ -9,14 +9,14 @@ import { ELEMENTOS_MAR, LOT_APORTE, LOT_BILHETE, LOT_ESCOLHE, LOT_INICIAL, LOT_P
 import type { EstadoLoteria } from '../data/types';
 import { ranking } from '../lib/ranking';
 import { quantidadeServico } from '../lib/regras';
-import { atualizarPerfilServidor, cadastrarServidor, enviarDocumentoServidor, entrarServidor, excluirContaServidor, noServidor, sairServidor, salvarPreferencias } from './conta';
+import { atualizarPerfilServidor, cadastrarServidor, enviarDocumentoServidor, entrarServidor, excluirContaServidor, noServidor, sairServidor, salvarCurriculoServidor, salvarPreferencias } from './conta';
 import { conviteGuardado, limparConvite } from '../lib/convite';
 import { bonusConvite, carteiraDe, devolverCelus, ganhar, ler, mudar, notificar, novoId, pagarReservado, reservarCelus, type DB } from './db';
 
 const DIA = 86_400_000;
 const quandoTxt = (t: number) => new Date(t).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 
-/** Comissão que vale para uma reserva nova deste anúncio (13% se o anfitrião trocou celus pelo desconto). */
+/** Comissão que vale para uma reserva nova deste anúncio (13% se o anfitrião trocou bês pelo desconto). */
 function comissaoAtual(d: DB, a: Anuncio): number {
   const dono = d.usuarios[a.donoId];
   return dono?.comissaoReduzidaAte && dono.comissaoReduzidaAte > Date.now() ? COMISSAO_REDUZIDA : COMISSAO;
@@ -49,7 +49,7 @@ export async function cadastrar(dados: { nome: string; email: string; senha: str
     d.usuarios[id] = { id, nome: dados.nome.trim(), email, senhaHash, nascimento: dados.nascimento, verificacao: 'nao_enviado', equipeCelus: false, albumPublico: false, criadoEm: Date.now(), privacidade: { comunidades: true, eventos: true, lugares: false }, convidadoPor: conviteGuardado() ?? undefined };
     limparConvite();
     d.sessao = id;
-    ganhar(d, id, 'boasvindas', 'Boas-vindas à Celus');
+    ganhar(d, id, 'boasvindas', 'Boas-vindas ao Journal B');
   });
   return { ok: true };
 }
@@ -82,7 +82,7 @@ function bonusPerfil(d: DB, id: string): number {
 const SEM_FOTO = 'Coloque uma foto do seu rosto no perfil. Quem recebe você precisa saber que é você.';
 const semFoto = () => { const id = sessao(); return !id || !ler().usuarios[id]?.foto; };
 
-/** Só no modo demonstração. Com o servidor, a equipe é marcada pela Celus no banco. */
+/** Só no modo demonstração. Com o servidor, a equipe é marcada pelo Journal B no banco. */
 export const alternarEquipe = () => { const id = sessao(); if (id && !noServidor) mudar((d) => { d.usuarios[id].equipeCelus = !d.usuarios[id].equipeCelus; }); };
 export const alternarAlbum = () => { const id = sessao(); if (id) { mudar((d) => { d.usuarios[id].albumPublico = !d.usuarios[id].albumPublico; }); salvarPreferencias(); } };
 
@@ -222,15 +222,15 @@ export function confirmarChegada(reservaId: string, digitado: string, demo = fal
   const a = d0.anuncios.find((x) => x.id === r.anuncioId); if (!a) return falha('Anúncio não encontrado.');
   if (!demo && a.donoId !== uid) return falha('Só quem recebe pode conferir o código.');
   if (demo && a.donoId !== 'celus-demo') return falha('Só para anúncios de demonstração.');
-  if (r.codigoTravado) return falha('Conferência travada depois de muitas tentativas. A equipe Celus foi avisada.');
+  if (r.codigoTravado) return falha('Conferência travada depois de muitas tentativas. A equipe Journal B foi avisada.');
   if (digitado.trim() !== r.codigo) {
     mudar((d) => {
       const x = d.reservas.find((y) => y.id === reservaId)!;
       x.tentativasCodigo = (x.tentativasCodigo ?? 0) + 1;
-      if (x.tentativasCodigo >= MAX_TENTATIVAS) { x.codigoTravado = true; notificar(d, x.userId, 'A conferência do seu código travou depois de muitas tentativas erradas. A equipe Celus vai verificar.', `/reserva/${x.id}`); }
+      if (x.tentativasCodigo >= MAX_TENTATIVAS) { x.codigoTravado = true; notificar(d, x.userId, 'A conferência do seu código travou depois de muitas tentativas erradas. A equipe Journal B vai verificar.', `/reserva/${x.id}`); }
     });
     const resta = MAX_TENTATIVAS - ((r.tentativasCodigo ?? 0) + 1);
-    return falha(resta > 0 ? `Código errado. Restam ${resta} tentativa${resta > 1 ? 's' : ''}.` : 'Código errado. Conferência travada e equipe Celus avisada.');
+    return falha(resta > 0 ? `Código errado. Restam ${resta} tentativa${resta > 1 ? 's' : ''}.` : 'Código errado. Conferência travada e equipe Journal B avisada.');
   }
   mudar((d) => {
     const x = d.reservas.find((y) => y.id === reservaId)!;
@@ -248,7 +248,7 @@ export const arquivarPorFora = (reservaId: string, pausar: boolean) => mudar((d)
   const r = d.reservas.find((x) => x.id === reservaId); if (!r) return;
   r.pagamentoPorFora = undefined;
   const a = d.anuncios.find((x) => x.id === r.anuncioId);
-  if (pausar && a) { a.status = 'pausado'; notificar(d, a.donoId, `${a.titulo} foi pausado: houve pedido de pagamento fora do app. Na Celus, todo pagamento é feito pelo app.`, '/renda'); }
+  if (pausar && a) { a.status = 'pausado'; notificar(d, a.donoId, `${a.titulo} foi pausado: houve pedido de pagamento fora do app. No Journal B, todo pagamento é feito pelo app.`, '/renda'); }
 });
 
 /** Curadoria libera uma conferência travada. */
@@ -374,7 +374,7 @@ export function curtir(postId: string) {
     const i = d.curtidas.findIndex((c) => c.userId === uid && c.postId === postId);
     if (i >= 0) { d.curtidas.splice(i, 1); return; }
     d.curtidas.push({ userId: uid, postId });
-    // Quem postou ganha 1 celus por curtida (uma vez por pessoa e post no dia; teto diário na regra).
+    // Quem postou ganha 1 bês por curtida (uma vez por pessoa e post no dia; teto diário na regra).
     const s = d.stories.find((x) => x.id === postId); if (!s || s.autorId === uid) return;
     const c = carteiraDe(d, s.autorId), marca = `curtiu:${uid}:${postId}`;
     if (c.hoje.contagem[marca]) return;
@@ -427,7 +427,7 @@ export function marcarSemaforo(p: Ponto, nivel: 1 | 2 | 3): number {
   return ganho;
 }
 
-/* ---------- Celus ---------- */
+/* ---------- Journal B ---------- */
 export function resgatar(beneficioId: string): string | null {
   const d0 = ler(); const uid = d0.sessao; if (!uid) return null;
   const b = d0.beneficios.find((x) => x.id === beneficioId); if (!b) return null;
@@ -438,9 +438,9 @@ export function resgatar(beneficioId: string): string | null {
     c.saldo -= b.custo;
     c.hist.unshift({ t: Date.now(), txt: 'Resgate: ' + b.nome, v: -b.custo });
     const a = b.anuncioId ? d.anuncios.find((x) => x.id === b.anuncioId) : null;
-    c.vales.unshift({ nome: b.nome, onde: a ? a.titulo : b.grupo === 'evento' ? 'Evento Celus' : 'No app', codigo: cod, t: Date.now() });
+    c.vales.unshift({ nome: b.nome, onde: a ? a.titulo : b.grupo === 'evento' ? 'Evento Journal B' : 'No app', codigo: cod, t: Date.now() });
     d.carteiras[uid] = c;
-    if (a) notificar(d, a.donoId, `Alguém trocou celus por "${b.nome}" em ${a.titulo}. Código ${cod}: confira na entrega.`, '/renda');
+    if (a) notificar(d, a.donoId, `Alguém trocou bês por "${b.nome}" em ${a.titulo}. Código ${cod}: confira na entrega.`, '/renda');
   });
   return cod;
 }
@@ -450,7 +450,7 @@ export function resgatarAnfitriao(tipo: 'destaque' | 'comissao' | 'campanha', an
   const d0 = ler(); const uid = d0.sessao; if (!uid) return falha('Entre na sua conta.');
   const id = { destaque: 'b-dest', comissao: 'b-com', campanha: 'b-campa' }[tipo];
   const b = d0.beneficios.find((x) => x.id === id); if (!b) return falha('Benefício indisponível.');
-  if (carteiraDe(d0, uid).saldo < b.custo) return falha('Saldo de celus insuficiente.');
+  if (carteiraDe(d0, uid).saldo < b.custo) return falha('Saldo de bês insuficiente.');
   const meus = d0.anuncios.filter((a) => a.donoId === uid && a.status === 'aprovado');
   if (!meus.length) return falha('Você precisa de um anúncio publicado no mapa.');
   const alvo = anuncioId ? meus.find((a) => a.id === anuncioId) : meus[0];
@@ -495,8 +495,8 @@ export const decidirAnuncio = (id: string, status: 'aprovado' | 'recusado') => m
 /** Comércio, espaço ou academia aprovado pela primeira vez: a conta ganha o bônus de adesão (uma vez só). */
 function bonusAdesao(d: DB, uid: string, nome: string) {
   if (!d.usuarios[uid]) return;
-  const v = ganhar(d, uid, 'adesao', `Adesão à Celus: ${nome}`);
-  if (v) notificar(d, uid, `Bem-vindo à Celus! ${nome} entrou no mapa e você ganhou ${v} celus. Agora você também está no ranking dos comércios.`, '/ranking');
+  const v = ganhar(d, uid, 'adesao', `Adesão ao Journal B: ${nome}`);
+  if (v) notificar(d, uid, `Bem-vindo ao Journal B! ${nome} entrou no mapa e você ganhou ${v} bês. Agora você também está no ranking dos comércios.`, '/ranking');
 }
 
 export const conferirRevisao = (id: string, manter: boolean) => mudar((d) => {
@@ -542,12 +542,43 @@ export async function atualizarPerfil(dados: { foto?: string; bio: string }): Pr
   return { ok: true, ganho };
 }
 
+/**
+ * Currículo profissional. Contato fica dentro do Journal B: telefone, e-mail e link no texto são recusados,
+ * como no chat aberto. Os limites seguram o tamanho para caber no servidor.
+ */
+export async function salvarCurriculo(c: Omit<import('../data/types').Curriculo, 'atualizadoEm'>): Promise<{ ok: true } | { ok: false; erro: string }> {
+  const id = sessao(); if (!id) return falha('Entre na sua conta.');
+  const t = (s: string | undefined, n: number) => (s ?? '').trim().replace(/\s+/g, ' ').slice(0, n);
+  const mes = (s?: string) => (s && /^\d{4}-\d{2}$/.test(s) ? s : undefined);
+  const cv: import('../data/types').Curriculo = {
+    titulo: t(c.titulo, 60), resumo: (c.resumo ?? '').trim().slice(0, 600), freelance: !!c.freelance, vaga: !!c.vaga, publico: !!c.publico, atualizadoEm: Date.now(),
+    habilidades: c.habilidades.map((h) => t(h, 30)).filter((h) => h.length > 1).slice(0, 20),
+    experiencias: c.experiencias.map((e) => ({ id: e.id || novoId(), cargo: t(e.cargo, 60), onde: t(e.onde, 60), inicio: mes(e.inicio) ?? '', fim: mes(e.fim), descricao: (e.descricao ?? '').trim().slice(0, 400) }))
+      .filter((e) => e.cargo).slice(0, 15),
+    formacao: c.formacao.map((f) => ({ id: f.id || novoId(), curso: t(f.curso, 60), onde: t(f.onde, 60), ano: /^\d{4}$/.test(f.ano ?? '') ? f.ano : undefined })).filter((f) => f.curso).slice(0, 10),
+  };
+  if (cv.titulo.length < 3) return falha('Escreva em uma linha o que você faz. Ex.: Eletricista residencial.');
+  if (cv.publico && !cv.freelance && !cv.vaga) return falha('Marque se aceita freelas, vaga de emprego ou os dois.');
+  for (const e of cv.experiencias) {
+    if (!e.inicio) return falha(`Coloque quando começou em "${e.cargo}".`);
+    if (e.fim && e.fim < e.inicio) return falha(`Em "${e.cargo}", o fim está antes do começo.`);
+  }
+  const textos = [cv.titulo, cv.resumo, ...cv.habilidades, ...cv.experiencias.flatMap((e) => [e.cargo, e.onde, e.descricao]), ...cv.formacao.flatMap((f) => [f.curso, f.onde])];
+  for (const x of textos) {
+    const erro = moderar(x);
+    if (erro) return falha(/telefone|links/.test(erro) ? 'Tire telefone, e-mail e links do currículo. Quem se interessar fala com você pelo Journal B.' : erro);
+  }
+  if (noServidor) { const r = await salvarCurriculoServidor(cv); if (!r.ok) return r; }
+  mudar((d) => { d.usuarios[id].curriculo = cv; });
+  return { ok: true };
+}
+
 export const marcarLidas = () => { const id = sessao(); if (id) mudar((d) => { d.notificacoes.forEach((n) => { if (n.userId === id) n.lida = true; }); }); };
 
-/* ---------- Cadastro assistido (equipe Celus no local) ---------- */
+/* ---------- Cadastro assistido (equipe Journal B no local) ---------- */
 export function criarAnuncioAssistido(a: Parameters<typeof criarAnuncio>[0], anfitriao: { nome: string; email: string }): { ok: true; codigo: string } | { ok: false; erro: string } {
   const d0 = ler(); const uid = d0.sessao; if (!uid) return { ok: false, erro: 'Entre na sua conta.' };
-  if (!d0.usuarios[uid]?.equipeCelus) return { ok: false, erro: 'Só a equipe Celus faz cadastro assistido.' };
+  if (!d0.usuarios[uid]?.equipeCelus) return { ok: false, erro: 'Só a equipe Journal B faz cadastro assistido.' };
   const email = anfitriao.email.trim().toLowerCase();
   if (anfitriao.nome.trim().length < 2) return { ok: false, erro: 'Informe o nome do anfitrião.' };
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, erro: 'Informe o e-mail do anfitrião.' };
@@ -555,7 +586,7 @@ export function criarAnuncioAssistido(a: Parameters<typeof criarAnuncio>[0], anf
   mudar((d) => {
     d.anuncios.push({ ...a, id: novoId(), donoId: uid, status: 'convite', notaQualidade: 5, notaCustoBeneficio: 5, totalAvaliacoes: 0, totalSonhos: 0, criadoEm: Date.now(), convite: { nome: anfitriao.nome.trim(), email, codigo, porId: uid, t: Date.now() } });
     const dono = Object.values(d.usuarios).find((x) => x.email === email);
-    if (dono) notificar(d, dono.id, `A equipe Celus cadastrou um anúncio para você. Confira e assuma no Rentabilizar.`, '/renda');
+    if (dono) notificar(d, dono.id, `A equipe Journal B cadastrou um anúncio para você. Confira e assuma no Rentabilizar.`, '/renda');
   });
   return { ok: true, codigo };
 }
@@ -725,15 +756,15 @@ export function abrirSuporte(reservaId: string, motivo: string, texto: string): 
   const t = texto.trim().slice(0, 500);
   mudar((d) => {
     d.suporte.unshift({ id: novoId(), reservaId, userId: uid, anuncioId: r.anuncioId, motivo, texto: t, t: Date.now(), status: 'aberto' });
-    notificar(d, uid, 'Recebemos seu relato. A equipe Celus responde por aqui.', `/reserva/${reservaId}`);
+    notificar(d, uid, 'Recebemos seu relato. A equipe Journal B responde por aqui.', `/reserva/${reservaId}`);
   });
   return { ok: true };
 }
 
-/** Equipe Celus responde. Reembolso sai do valor pago e, se a falha foi de quem ofereceu, é descontado do repasse dele. */
+/** Equipe Journal B responde. Reembolso sai do valor pago e, se a falha foi de quem ofereceu, é descontado do repasse dele. */
 export function resolverSuporte(id: string, resposta: string, reembolso: number): Resultado {
   const d0 = ler(); const uid = d0.sessao;
-  if (!uid || !d0.usuarios[uid]?.equipeCelus) return falha('Só a equipe Celus resolve chamados.');
+  if (!uid || !d0.usuarios[uid]?.equipeCelus) return falha('Só a equipe Journal B resolve chamados.');
   const s0 = d0.suporte.find((x) => x.id === id); if (!s0) return falha('Chamado não encontrado.');
   const r0 = d0.reservas.find((x) => x.id === s0.reservaId); if (!r0) return falha('Reserva não encontrada.');
   const max = r0.total - (r0.reembolso ?? 0);
@@ -745,7 +776,7 @@ export function resolverSuporte(id: string, resposta: string, reembolso: number)
     if (v > 0) r.reembolso = (r.reembolso ?? 0) + v;
     notificar(d, s.userId, `Seu chamado foi respondido${v > 0 ? `. Reembolso de ${brlTxt(v)}` : ''}.`, `/reserva/${r.id}`);
     const a = d.anuncios.find((x) => x.id === r.anuncioId);
-    if (v > 0) notificar(d, a?.donoId, `A Celus reembolsou ${brlTxt(v)} a um cliente de ${a?.titulo ?? 'seu anúncio'} depois de um relato. O valor sai do seu próximo repasse.`, '/renda');
+    if (v > 0) notificar(d, a?.donoId, `O Journal B reembolsou ${brlTxt(v)} a um cliente de ${a?.titulo ?? 'seu anúncio'} depois de um relato. O valor sai do seu próximo repasse.`, '/renda');
   });
   return { ok: true };
 }
@@ -827,7 +858,7 @@ export function criarEncontro(dados: Omit<Encontro, 'id' | 'organizadorId' | 'pr
   if (!c.membros.includes(uid) && c.criadorId !== uid) return falha('Entre na comunidade para criar encontros.');
   if (dados.titulo.trim().length < 4) return falha('Dê um título ao encontro.');
   if (!dados.inicio || dados.inicio < Date.now()) return falha('Escolha uma data a partir de agora.');
-  if (dados.caucao < 0 || dados.caucao > 500) return falha('A caução vai de 0 a 500 celus.');
+  if (dados.caucao < 0 || dados.caucao > 500) return falha('A caução vai de 0 a 500 bês.');
   if (moderar(`${dados.titulo} ${dados.descricao}`)) return falha('Tire do texto contato ou link.');
   mudar((d) => {
     const enc: Encontro = { ...dados, id: novoId(), organizadorId: uid, presencas: [], titulo: dados.titulo.trim() };
@@ -837,7 +868,7 @@ export function criarEncontro(dados: Omit<Encontro, 'id' | 'organizadorId' | 'pr
   return { ok: true };
 }
 
-/** Confirmar presença. Com caução, os celus ficam reservados até o encontro. */
+/** Confirmar presença. Com caução, os bês ficam reservados até o encontro. */
 export function confirmarEncontro(id: string): Resultado {
   const e = precisaVerificado(); if (e) return falha(e);
   const uid = sessao()!; const d0 = ler();
@@ -847,7 +878,7 @@ export function confirmarEncontro(id: string): Resultado {
   const ativos = en.presencas.filter((p) => p.status === 'confirmado' || p.status === 'presente');
   if (ativos.some((p) => p.userId === uid)) return falha('Você já confirmou.');
   if (ativos.length >= en.vagas) return falha('As vagas acabaram.');
-  if (en.caucao > carteiraDe(d0, uid).saldo) return falha(`Você precisa de ${en.caucao} celus disponíveis para a caução.`);
+  if (en.caucao > carteiraDe(d0, uid).saldo) return falha(`Você precisa de ${en.caucao} bês disponíveis para a caução.`);
   mudar((d) => {
     const x = d.encontros.find((y) => y.id === id)!;
     if (!reservarCelus(d, uid, x.caucao, x.titulo)) return;
@@ -868,7 +899,7 @@ export function cancelarPresenca(id: string): { ok: true; perdeu: number } | { o
     const x = d.encontros.find((y) => y.id === id)!; const q = x.presencas.find((y) => y.userId === uid && y.status === 'confirmado')!;
     q.status = 'cancelado';
     if (noPrazo) devolverCelus(d, uid, x.caucao, x.titulo);
-    else { pagarReservado(d, uid, x.organizadorId, x.caucao, `cancelamento fora do prazo em "${x.titulo}"`); notificar(d, x.organizadorId, `Cancelamento fora do prazo em "${x.titulo}". Você recebeu ${x.caucao} celus.`, `/comunidade/${x.comunidadeId}`); }
+    else { pagarReservado(d, uid, x.organizadorId, x.caucao, `cancelamento fora do prazo em "${x.titulo}"`); notificar(d, x.organizadorId, `Cancelamento fora do prazo em "${x.titulo}". Você recebeu ${x.caucao} bês.`, `/comunidade/${x.comunidadeId}`); }
   });
   return { ok: true, perdeu: noPrazo ? 0 : en.caucao };
 }
@@ -885,7 +916,7 @@ export function marcarPresenca(id: string, digitado: string, demo = false): { ok
     q.status = 'presente'; devolverCelus(d, q.userId, x.caucao, x.titulo);
     ganhar(d, q.userId, 'encontro', `Presença em ${x.titulo}`);
     if (!x.organizadorId.startsWith('demo-')) ganhar(d, x.organizadorId, 'organizar', `Presença em ${x.titulo}`);
-    notificar(d, q.userId, x.caucao ? `Presença confirmada em "${x.titulo}". Seus ${x.caucao} celus voltaram.` : `Presença confirmada em "${x.titulo}".`, `/comunidade/${x.comunidadeId}`);
+    notificar(d, q.userId, x.caucao ? `Presença confirmada em "${x.titulo}". Seus ${x.caucao} bês voltaram.` : `Presença confirmada em "${x.titulo}".`, `/comunidade/${x.comunidadeId}`);
   });
   return { ok: true, nome: d0.usuarios[p.userId]?.nome ?? 'Participante' };
 }
@@ -898,7 +929,7 @@ export function encerrarEncontro(id: string) {
     for (const p of x.presencas) if (p.status === 'confirmado') {
       p.status = 'faltou';
       pagarReservado(d, p.userId, x.organizadorId, x.caucao, `falta em "${x.titulo}"`);
-      notificar(d, p.userId, x.caucao ? `Você não compareceu a "${x.titulo}". A caução de ${x.caucao} celus foi para quem organizou.` : `Você não compareceu a "${x.titulo}".`, `/comunidade/${x.comunidadeId}`);
+      notificar(d, p.userId, x.caucao ? `Você não compareceu a "${x.titulo}". A caução de ${x.caucao} bês foi para quem organizou.` : `Você não compareceu a "${x.titulo}".`, `/comunidade/${x.comunidadeId}`);
     }
   });
 }
@@ -915,22 +946,22 @@ export function anunciarTroca(dados: { titulo: string; descricao: string; estado
   if (dados.titulo.trim().length < 3) return falha('Diga o que é o item.');
   if (!dados.fotos.length) return falha('Coloque pelo menos uma foto do item.');
   const texto = `${dados.titulo} ${dados.descricao}`;
-  if (PROIBIDOS.test(texto)) return falha('Esse tipo de item não pode ser trocado na Celus (armas, remédios, bebidas, cigarros, animais, documentos).');
+  if (PROIBIDOS.test(texto)) return falha('Esse tipo de item não pode ser trocado no Journal B (armas, remédios, bebidas, cigarros, animais, documentos).');
   if (moderar(texto) || pedePagamentoPorFora(texto)) return falha('Tire do texto contato, link ou pedido de pagamento fora do app.');
-  if (!Number.isInteger(dados.preco) || dados.preco < FEIRA_MIN || dados.preco > FEIRA_MAX) return falha(`O valor vai de ${FEIRA_MIN} a ${FEIRA_MAX.toLocaleString('pt-BR')} celus. Na Feira do Polvo tudo tem valor.`);
+  if (!Number.isInteger(dados.preco) || dados.preco < FEIRA_MIN || dados.preco > FEIRA_MAX) return falha(`O valor vai de ${FEIRA_MIN} a ${FEIRA_MAX.toLocaleString('pt-BR')} bês. Na Feira do Rolo tudo tem valor.`);
   const uid = sessao()!;
   let ganho = 0;
   mudar((d) => { d.trocas.unshift({ id: novoId(), donoId: uid, ...dados, titulo: dados.titulo.trim(), descricao: dados.descricao.trim(), criadoEm: Date.now(), status: 'disponivel' }); ganho = ganhar(d, uid, 'feira', `Item na Feira: ${dados.titulo.trim()}`); });
   return { ok: true, ganho };
 }
 
-/** "Quero": os celus ficam reservados até a retirada. */
+/** "Quero": os bês ficam reservados até a retirada. */
 export function quererTroca(id: string): Resultado {
   const e = precisaVerificado(); if (e) return falha(e);
   const uid = sessao()!; const d0 = ler();
   const t = d0.trocas.find((x) => x.id === id); if (!t || t.status !== 'disponivel') return falha('Este item não está mais disponível.');
   if (t.donoId === uid) return falha('Este item é seu.');
-  if (carteiraDe(d0, uid).saldo < t.preco) return falha(`Você precisa de ${t.preco} celus disponíveis.`);
+  if (carteiraDe(d0, uid).saldo < t.preco) return falha(`Você precisa de ${t.preco} bês disponíveis.`);
   mudar((d) => {
     const x = d.trocas.find((y) => y.id === id)!;
     if (!reservarCelus(d, uid, x.preco, x.titulo)) return;
@@ -945,12 +976,12 @@ export function desistirTroca(id: string) {
   mudar((d) => {
     const x = d.trocas.find((y) => y.id === id); if (!x || x.status !== 'reservado' || (x.compradorId !== uid && x.donoId !== uid)) return;
     devolverCelus(d, x.compradorId!, x.preco, x.titulo);
-    notificar(d, x.compradorId === uid ? x.donoId : x.compradorId, `A troca de "${x.titulo}" foi desfeita.${x.preco ? ' Os celus voltaram para quem tinha reservado.' : ''}`, `/troca/${x.id}`);
+    notificar(d, x.compradorId === uid ? x.donoId : x.compradorId, `A troca de "${x.titulo}" foi desfeita.${x.preco ? ' Os bês voltaram para quem tinha reservado.' : ''}`, `/troca/${x.id}`);
     x.status = 'disponivel'; x.compradorId = undefined; x.codigo = undefined; x.reservadoEm = undefined;
   });
 }
 
-/** Na retirada, quem entrega digita o código de quem recebe: só então os celus passam. */
+/** Na retirada, quem entrega digita o código de quem recebe: só então os bês passam. */
 export function confirmarRetirada(id: string, digitado: string, demo = false): Resultado {
   const d0 = ler(); const uid = d0.sessao;
   const t = d0.trocas.find((x) => x.id === id); if (!t || t.status !== 'reservado') return falha('Nada para confirmar.');
@@ -961,7 +992,7 @@ export function confirmarRetirada(id: string, digitado: string, demo = false): R
     pagarReservado(d, x.compradorId!, x.donoId, x.preco, `troca de "${x.titulo}"`);
     x.status = 'entregue'; x.entregueEm = Date.now();
     notificar(d, x.compradorId, `Retirada de "${x.titulo}" confirmada. Bom proveito!`, `/troca/${x.id}`);
-    notificar(d, x.donoId, `Você recebeu ${x.preco} celus por "${x.titulo}".`, `/troca/${x.id}`);
+    notificar(d, x.donoId, `Você recebeu ${x.preco} bês por "${x.titulo}".`, `/troca/${x.id}`);
   });
   return { ok: true };
 }
@@ -986,7 +1017,7 @@ export function bonusBoaNota() {
   mudar((d) => {
     d.usuarios[uid].bonusNotaMes = mes;
     const v = ganhar(d, uid, 'boanota', 'Bônus do mês: nota 4,5 ou mais');
-    if (v) notificar(d, uid, `Sua nota está ótima. Você ganhou ${v} celus de bônus do mês.`, '/celus');
+    if (v) notificar(d, uid, `Sua nota está ótima. Você ganhou ${v} bês de bônus do mês.`, '/celus');
   });
 }
 
@@ -1003,7 +1034,7 @@ export function cadastrarLocalSaude(dados: { nome: string; tipo: import('../data
 export const decidirLocalSaude = (id: string, status: 'aprovado' | 'recusado') => mudar((d) => {
   const l = d.locaisSaude.find((x) => x.id === id); if (!l) return;
   l.status = status;
-  notificar(d, l.donoId, status === 'aprovado' ? `${l.nome} foi aprovado. Deixe o QR da Celus aberto na recepção.` : `${l.nome} não foi aprovado como parceiro de saúde.`, '/renda/saude');
+  notificar(d, l.donoId, status === 'aprovado' ? `${l.nome} foi aprovado. Deixe o QR do Journal B aberto na recepção.` : `${l.nome} não foi aprovado como parceiro de saúde.`, '/renda/saude');
   if (status === 'aprovado') bonusAdesao(d, l.donoId, l.nome);
 });
 export const pausarLocalSaude = (id: string) => mudar((d) => { const l = d.locaisSaude.find((x) => x.id === id); if (l && l.donoId === d.sessao) l.status = l.status === 'pausado' ? 'aprovado' : 'pausado'; });
@@ -1020,7 +1051,7 @@ export function checkinSaude(localId: string, codigo: string, onde: Ponto | null
   const e = precisaVerificado(); if (e) return { ok: false, erro: e };
   const uid = sessao()!; const d0 = ler();
   const l = d0.locaisSaude.find((x) => x.id === localId);
-  if (!l || l.status !== 'aprovado') return { ok: false, erro: 'Este local não é parceiro de saúde da Celus.' };
+  if (!l || l.status !== 'aprovado') return { ok: false, erro: 'Este local não é parceiro de saúde do Journal B.' };
   if (l.donoId === uid) return { ok: false, erro: 'O check-in é para quem treina, não para quem administra o local.' };
   if (demo ? !l.donoId.startsWith('demo-') : ![janelaAtual(), janelaAtual() - 1].some((j) => codigoQR(l.segredo, j) === codigo.trim())) return { ok: false, erro: 'Código vencido. Escaneie de novo o QR da recepção.' };
   if (!demo) {
@@ -1064,7 +1095,7 @@ export function premiarRanking() {
           const c = carteiraDe(d, x.id);
           c.saldo += v; c.hist.unshift({ t: Date.now(), txt: `Prêmio do ranking: ${i + 1}º lugar (${PERIODOS[p].toLowerCase()})`, v, k: 'premio' });
           d.carteiras[x.id] = c;
-          notificar(d, x.id, `Você ficou em ${i + 1}º no ranking ${p === 'semana' ? 'da semana' : p === 'mes' ? 'do mês' : 'do ano'} e ganhou ${v} celus!`, '/ranking');
+          notificar(d, x.id, `Você ficou em ${i + 1}º no ranking ${p === 'semana' ? 'da semana' : p === 'mes' ? 'do mês' : 'do ano'} e ganhou ${v} bês!`, '/ranking');
         });
       }
     }
@@ -1078,13 +1109,13 @@ export function estadoLoteria(d: Pick<DB, 'loteria'>): EstadoLoteria {
   const passados = concursosEntre(diaLocal(Date.now() - 14 * DIA), diaLocal(Date.now())).filter((x) => quandoConcurso(x) + LOT_SHOW_S * 1000 <= Date.now());
   return { acumulado: LOT_INICIAL - LOT_APORTE * 3, ultimoApurado: passados[passados.length - 4] ?? passados[0] ?? diaLocal(Date.now() - 7 * DIA), concursos: [] };
 }
-/** Prêmio principal previsto para o próximo concurso: acumulado + aporte da Celus + 70% dos bilhetes já feitos. */
+/** Prêmio principal previsto para o próximo concurso: acumulado + aporte do Journal B + 70% dos bilhetes já feitos. */
 export function premioPrevisto(d: Pick<DB, 'loteria' | 'bilhetes'>, dia: string): number {
   const arrecadado = d.bilhetes.filter((b) => b.dia === dia).reduce((s, b) => s + b.valor, 0);
   return estadoLoteria(d).acumulado + LOT_APORTE + Math.floor(arrecadado * LOT_PARA_PREMIO);
 }
 
-/** Faz um bilhete: 3 elementos diferentes, 10 celus, para o próximo concurso. */
+/** Faz um bilhete: 3 elementos diferentes, 10 bês, para o próximo concurso. */
 export function apostar(escolha: string[]): Resultado {
   const e = precisaVerificado(); if (e) return falha(e);
   const uid = sessao()!;
@@ -1095,7 +1126,7 @@ export function apostar(escolha: string[]): Resultado {
   if (meus.length >= LOT_POR_CONCURSO) return falha(`Até ${LOT_POR_CONCURSO} bilhetes por concurso.`);
   const chave = [...ids].sort().join();
   if (meus.some((x) => [...x.escolha].sort().join() === chave)) return falha('Você já jogou essa combinação neste concurso.');
-  if (carteiraDe(d0, uid).saldo < LOT_BILHETE) return falha('Saldo de celus insuficiente.');
+  if (carteiraDe(d0, uid).saldo < LOT_BILHETE) return falha('Saldo de bês insuficiente.');
   mudar((d) => {
     const c = carteiraDe(d, uid);
     c.saldo -= LOT_BILHETE; c.hist.unshift({ t: Date.now(), txt: `Bilhete da ${NOME_LOTERIA}: ${ids.map((x) => elementoMar(x).nome).join(', ')}`, v: -LOT_BILHETE, k: 'loteria' });
@@ -1130,12 +1161,12 @@ export function apurarLoteria(adiantar = false) {
         b.status = 'ganhou'; b.premio = v;
         const c = carteiraDe(d, b.userId); c.saldo += v; c.hist.unshift({ t: Date.now(), txt, v, k: 'loteria' }); d.carteiras[b.userId] = c;
       };
-      g3.forEach((b) => { pagar(b, premio3, `${NOME_LOTERIA}: acertou os 3!`); notificar(d, b.userId, `Você acertou os 3 na ${NOME_LOTERIA} e ganhou ${premio3} celus!`, '/loteria'); });
+      g3.forEach((b) => { pagar(b, premio3, `${NOME_LOTERIA}: acertou os 3!`); notificar(d, b.userId, `Você acertou os 3 na ${NOME_LOTERIA} e ganhou ${premio3} bês!`, '/loteria'); });
       g2.forEach((b) => { pagar(b, LOT_PREMIO_2, `${NOME_LOTERIA}: 2 acertos`); });
       bs.forEach((b) => { if (b.status === 'aguardando') b.status = 'perdeu'; });
       for (const uid of new Set(bs.map((b) => b.userId))) if (!g3.some((b) => b.userId === uid)) {
         const ganhou2 = g2.filter((b) => b.userId === uid).length;
-        notificar(d, uid, `Saiu ${saiu.map((x) => elementoMar(x).nome).join(', ')} na ${NOME_LOTERIA}. ${ganhou2 ? `Você fez 2 acertos e ganhou ${ganhou2 * LOT_PREMIO_2} celus.` : 'Não foi dessa vez.'}${g3.length ? '' : ' O prêmio acumulou!'}`, '/loteria');
+        notificar(d, uid, `Saiu ${saiu.map((x) => elementoMar(x).nome).join(', ')} na ${NOME_LOTERIA}. ${ganhou2 ? `Você fez 2 acertos e ganhou ${ganhou2 * LOT_PREMIO_2} bês.` : 'Não foi dessa vez.'}${g3.length ? '' : ' O prêmio acumulou!'}`, '/loteria');
       }
       e.acumulado = g3.length ? LOT_INICIAL - LOT_APORTE : premioTotal;
       e.ultimoApurado = dia;
@@ -1186,8 +1217,8 @@ export function bloquearPessoa(conexaoId: string, motivo?: string) {
 }
 export const resolverDenunciaPessoa = (id: string) => mudar((d) => { d.denunciasPessoas = d.denunciasPessoas.filter((x) => x.id !== id); });
 
-/* ---------- Divulgar a Celus ---------- */
-/** Compartilhou no Instagram ou em outro app: +3 celus, até 3 vezes por dia. */
+/* ---------- Divulgar o Journal B ---------- */
+/** Compartilhou no Instagram ou em outro app: +3 bês, até 3 vezes por dia. */
 export function bonusCompartilhar(titulo: string): number {
   const uid = sessao(); if (!uid) return 0;
   let v = 0;

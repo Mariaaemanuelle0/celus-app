@@ -135,14 +135,14 @@ function EncontroCard({ e }: { e: Encontro }) {
       <b>{e.titulo}</b>
       <div className="meta">{e.local}. {organizador ? `Com ${organizador.nome.split(' ')[0]}. ` : ''}<span className="num">{confirmados.length}/{e.vagas}</span> confirmados</div>
       {e.descricao && <p className="desc" style={{ margin: '6px 0 0', fontSize: 14 }}>{e.descricao}</p>}
-      {e.caucao > 0 && <p className="hint" style={{ margin: '8px 0 0' }}>Caução de <b className="num">{e.caucao}</b> celus: volta para você quando o código é conferido na chegada. Cancele até {e.prazoCancelH} h antes para não perder. Se faltar, vai para quem organiza.</p>}
+      {e.caucao > 0 && <p className="hint" style={{ margin: '8px 0 0' }}>Caução de <b className="num">{e.caucao}</b> bês: volta para você quando o código é conferido na chegada. Cancele até {e.prazoCancelH} h antes para não perder. Se faltar, vai para quem organiza.</p>}
 
       {!souOrg && !minha && (
-        <button className="btn sm" style={{ marginTop: 10 }} disabled={confirmados.length >= e.vagas} onClick={() => { const r = confirmarEncontro(e.id); toast(r.ok ? (e.caucao ? `Presença confirmada. ${e.caucao} celus reservados` : 'Presença confirmada') : r.erro); }}>
-          {confirmados.length >= e.vagas ? 'Vagas esgotadas' : e.caucao ? `Confirmar presença (${e.caucao} celus)` : 'Confirmar presença'}
+        <button className="btn sm" style={{ marginTop: 10 }} disabled={confirmados.length >= e.vagas} onClick={() => { const r = confirmarEncontro(e.id); toast(r.ok ? (e.caucao ? `Presença confirmada. ${e.caucao} bês reservados` : 'Presença confirmada') : r.erro); }}>
+          {confirmados.length >= e.vagas ? 'Vagas esgotadas' : e.caucao ? `Confirmar presença (${e.caucao} bês)` : 'Confirmar presença'}
         </button>
       )}
-      {!souOrg && !minha && e.caucao > saldo && <p className="hint" style={{ margin: '6px 0 0' }}>Você tem {saldo} celus disponíveis.</p>}
+      {!souOrg && !minha && e.caucao > saldo && <p className="hint" style={{ margin: '6px 0 0' }}>Você tem {saldo} bês disponíveis.</p>}
 
       {minha && minha.status === 'confirmado' && (
         <div className="codigo-chegada" style={{ marginTop: 10 }}>
@@ -152,8 +152,8 @@ function EncontroCard({ e }: { e: Encontro }) {
           {demo && <button className="btn sm ghost" style={{ marginTop: 8 }} onClick={() => { const r = marcarPresenca(e.id, minha.codigo, true); toast(r.ok ? 'Presença conferida' : r.erro); }}>Simular conferência do código</button>}
           {!confirmaCancel ? <button className="back" style={{ margin: '10px 0 0' }} onClick={() => setConfirmaCancel(true)}>Não vou mais</button>
             : <div className={`alerta ${noPrazo ? 'warn' : 'bad'}`} style={{ marginTop: 10 }}>
-                {noPrazo ? (e.caucao ? `Dentro do prazo: seus ${e.caucao} celus voltam.` : 'Sua vaga fica livre para outra pessoa.') : `Fora do prazo de ${e.prazoCancelH} h: os ${e.caucao} celus vão para quem organiza.`}
-                <div className="row" style={{ marginTop: 8 }}><button className="btn sm" onClick={() => { const r = cancelarPresenca(e.id); toast(r.ok ? (r.perdeu ? `Presença cancelada. ${r.perdeu} celus foram para quem organiza` : 'Presença cancelada') : r.erro); }}>Cancelar presença</button><button className="btn sm ghost" onClick={() => setConfirmaCancel(false)}>Voltar</button></div>
+                {noPrazo ? (e.caucao ? `Dentro do prazo: seus ${e.caucao} bês voltam.` : 'Sua vaga fica livre para outra pessoa.') : `Fora do prazo de ${e.prazoCancelH} h: os ${e.caucao} bês vão para quem organiza.`}
+                <div className="row" style={{ marginTop: 8 }}><button className="btn sm" onClick={() => { const r = cancelarPresenca(e.id); toast(r.ok ? (r.perdeu ? `Presença cancelada. ${r.perdeu} bês foram para quem organiza` : 'Presença cancelada') : r.erro); }}>Cancelar presença</button><button className="btn sm ghost" onClick={() => setConfirmaCancel(false)}>Voltar</button></div>
               </div>}
         </div>
       )}
@@ -186,7 +186,7 @@ function NovoEncontro({ comunidadeId, fechar }: { comunidadeId: string; fechar: 
           <label className="campo">Vagas<input type="number" min={1} value={f.vagas} onChange={(e) => setF({ ...f, vagas: Number(e.target.value) })} /></label>
         </div>
         <div className="grid2">
-          <label className="campo">Caução em celus<input id="ne-caucao" type="number" min={0} max={500} value={f.caucao} onChange={(e) => setF({ ...f, caucao: Number(e.target.value) })} /></label>
+          <label className="campo">Caução em bês<input id="ne-caucao" type="number" min={0} max={500} value={f.caucao} onChange={(e) => setF({ ...f, caucao: Number(e.target.value) })} /></label>
           <label className="campo">Cancelar até (h antes)<input type="number" min={0} max={72} value={f.prazo} onChange={(e) => setF({ ...f, prazo: Number(e.target.value) })} /></label>
         </div>
         <p className="hint" style={{ margin: 0 }}>Caução é compromisso: volta para quem vier e fica com você se a pessoa faltar ou desistir fora do prazo. Zero para encontro livre.</p>

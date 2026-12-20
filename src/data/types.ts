@@ -13,7 +13,7 @@ export type Agenda = { dias: ([number, number] | null)[]; bloqueios: string[] };
 
 export type StatusAnuncio = 'pendente' | 'aprovado' | 'recusado' | 'pausado' | 'convite';
 
-/** Cadastro assistido: a equipe Celus cadastra no local e o anfitrião assume o anúncio com um código. */
+/** Cadastro assistido: a equipe Journal B cadastra no local e o anfitrião assume o anúncio com um código. */
 export type Convite = { nome: string; email: string; codigo: string; porId: string; t: number; aceitoEm?: number };
 
 export type Anuncio = {
@@ -23,6 +23,10 @@ export type Anuncio = {
   categoria: Categoria;
   subcategoria: string;
   profissao?: string;
+  /** Quando a profissão é "Outra": o nome que a pessoa escreveu. */
+  profissaoLivre?: string;
+  /** O que a pessoa faz, em palavras-chave que a busca encontra. */
+  palavras?: string[];
   titulo: string;
   descricao: string;
   bairro: string;
@@ -51,7 +55,7 @@ export type Anuncio = {
   /** Profissional: início da jornada atual (null = indisponível) e fim da pausa obrigatória. */
   disponivelDesde?: number | null;
   pausaAte?: number;
-  /** Benefícios do anfitrião pagos em celus. */
+  /** Benefícios do anfitrião pagos em bês. */
   destaqueAte?: number;
   campanhaAte?: number;
   /** Catraca livre: locações seguidas sem supervisão desde a última conferência. */
@@ -104,8 +108,28 @@ export type Usuario = {
   /** Buscar amizade: como a pessoa se identifica e o que procura. */
   sexo?: Sexo;
   amizade?: PrefsAmizade;
+  /** Currículo profissional: experiências, formação e o que sabe fazer. */
+  curriculo?: Curriculo;
   /** Onde quem anuncia recebe os repasses. */
   recebimento?: { tipo: 'cpf' | 'cnpj' | 'email' | 'celular' | 'aleatoria'; chave: string; titular: string };
+};
+
+/** Datas do currículo em AAAA-MM. Sem fim = trabalha lá até hoje. */
+export type Experiencia = { id: string; cargo: string; onde: string; inicio: string; fim?: string; descricao: string };
+export type Formacao = { id: string; curso: string; onde: string; ano?: string };
+export type Curriculo = {
+  /** Uma linha: o que a pessoa é ("Eletricista residencial e predial"). */
+  titulo: string;
+  resumo: string;
+  habilidades: string[];
+  experiencias: Experiencia[];
+  formacao: Formacao[];
+  /** Aceita trabalhos avulsos (freela) e/ou está aberta a vaga de emprego. */
+  freelance: boolean;
+  vaga: boolean;
+  /** Visível para quem abre o perfil e encontrado na busca. Rascunho fica só com a pessoa. */
+  publico: boolean;
+  atualizadoEm: number;
 };
 
 export type StatusReserva = 'confirmada' | 'em_uso' | 'concluida' | 'cancelada' | 'solicitado' | 'aceito' | 'a_caminho' | 'em_andamento' | 'recusado';
@@ -135,7 +159,7 @@ export type Reserva = {
   avaliadaPeloUsuario: boolean;
   avaliadaPeloAnfitriao: boolean;
   criadoEm: number;
-  /** Comissão da Celus no momento da reserva (padrão 15%). */
+  /** Comissão do Journal B no momento da reserva (padrão 15%). */
   comissao?: number;
   pagamento?: 'pix' | 'cartao';
   avisoFimEnviado?: boolean;
@@ -177,13 +201,13 @@ export type Bilhete = { id: string; userId: string; dia: string; escolha: string
 export type Concurso = { dia: string; saiu: string[]; bilhetes: number; premioTotal: number; ganhadores3: number; premio3: number; ganhadores2: number; acumulou: boolean };
 export type EstadoLoteria = { acumulado: number; ultimoApurado: string; concursos: Concurso[] };
 export type Vale = { nome: string; onde: string; codigo: string; t: number };
-export type Carteira = { saldo: number; hist: Lancamento[]; hoje: { dia: string; contagem: Record<string, number> }; vales: Vale[]; /** Celus guardados (caução de encontro, troca em andamento): ainda são da pessoa, mas não dá para usar. */ reservado?: number };
+export type Carteira = { saldo: number; hist: Lancamento[]; hoje: { dia: string; contagem: Record<string, number> }; vales: Vale[]; /** Journal B guardados (caução de encontro, troca em andamento): ainda são da pessoa, mas não dá para usar. */ reservado?: number };
 
 export type Beneficio = { id: string; grupo: 'local' | 'evento' | 'celus' | 'anfitriao'; anuncioId?: string; nome: string; desc: string; custo: number };
 
 export type Denuncia = { id: string; storyId: string; por: 'Usuário' | 'Anfitrião'; motivo: string; t: number };
 
-/** Problema relatado numa reserva ("Tive um problema"). A equipe Celus responde e decide reembolso. */
+/** Problema relatado numa reserva ("Tive um problema"). A equipe Journal B responde e decide reembolso. */
 export type Suporte = {
   id: string; reservaId: string; userId: string; anuncioId: string;
   motivo: string; texto: string; t: number;
@@ -196,12 +220,12 @@ export type Comunidade = {
   lat: number; lng: number; bairro: string; criadorId: string; membros: string[]; membrosBase?: number; criadoEm: number;
 };
 export type Presenca = { userId: string; t: number; codigo: string; status: 'confirmado' | 'presente' | 'faltou' | 'cancelado' };
-/** Encontro de uma comunidade, com caução opcional em celus. */
+/** Encontro de uma comunidade, com caução opcional em bês. */
 export type Encontro = {
   id: string; comunidadeId: string; organizadorId: string; titulo: string; descricao: string; local: string;
   inicio: number; fim: number; vagas: number; caucao: number; prazoCancelH: number; presencas: Presenca[]; encerrado?: boolean;
 };
-/** Troca: item que ia para o lixo ou não tem mais uso, trocado por celus (sem doação, mínimo 5 celus). */
+/** Troca: item que ia para o lixo ou não tem mais uso, trocado por bês (sem doação, mínimo 5 bês). */
 export type Troca = {
   id: string; donoId: string; titulo: string; descricao: string; estado: 'novo' | 'usado'; preco: number; fotos: string[];
   lat: number; lng: number; bairro: string; criadoEm: number;
@@ -222,3 +246,40 @@ export type MsgAmizade = { autorId: string; t: number; txt: string };
 /** Conversa de amizade: nasce do match e é apagada quando acaba (nada fica salvo). */
 export type Conexao = { id: string; userId: string; outro: Buscando; criadoEm: number; msgs: MsgAmizade[]; encerrada?: boolean };
 export type DenunciaPessoa = { id: string; de: string; para: string; nome: string; motivo: string; t: number };
+
+/* ---------- Vagas: freela (trabalho avulso) e emprego fixo ---------- */
+export type TipoVaga = 'freela' | 'fixa';
+export type RegimeVaga = 'clt' | 'pj' | 'estagio' | 'temporario';
+export type Vaga = {
+  id: string;
+  donoId: string;
+  status: 'pendente' | 'aprovado' | 'recusado' | 'encerrada';
+  tipo: TipoVaga;
+  /** Nicho e profissão, da mesma lista dos freelancers. "outro" usa profissaoLivre. */
+  nicho: string;
+  profissao: string;
+  profissaoLivre?: string;
+  titulo: string;
+  descricao: string;
+  /** Quem contrata (empresa, comércio ou a própria pessoa). */
+  contratante: string;
+  bairro: string;
+  lat: number;
+  lng: number;
+  /** Valor em reais. Freela: por hora, dia ou serviço. Fixa: salário por mês (0 = a combinar). */
+  pagamento: number;
+  unidade: 'hora' | 'dia' | 'servico' | 'mes';
+  /** Freela: quando é o trabalho, em texto livre ("sábado, 18h às 23h"). */
+  quando?: string;
+  /** Fixa: regime e jornada. */
+  regime?: RegimeVaga;
+  jornada?: string;
+  quantidade: number;
+  criadoEm: number;
+};
+export type Candidatura = {
+  id: string; vagaId: string; userId: string; mensagem: string; t: number;
+  status: 'enviada' | 'escolhida' | 'recusada';
+  /** Conversa entre quem contratou e a pessoa escolhida (sem telefone nem link, como no resto do app). */
+  conversa?: { de: string; txt: string; t: number }[];
+};

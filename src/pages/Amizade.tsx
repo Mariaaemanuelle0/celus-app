@@ -143,7 +143,7 @@ export function AmizadePage() {
           <Prazo desde={fase.desde} total={ESPERA_MS} agora={agora} />
           <Rosto p={fase.p} grande />
           <h2 style={{ margin: '6px 0 0' }}>{fase.p.nome}, <span className="num">{fase.p.idade}</span></h2>
-          <span className="hint">{distanciaAprox(fase.p.distanciaKm)}{fase.p.nota ? `. Nota ${String(fase.p.nota).replace('.', ',')} na Celus` : ''}. Identidade verificada</span>
+          <span className="hint">{distanciaAprox(fase.p.distanciaKm)}{fase.p.nota ? `. Nota ${String(fase.p.nota).replace('.', ',')} no Journal B` : ''}. Identidade verificada</span>
           {fase.eu ? <p className="am-espera">Você quer conhecer. Esperando {fase.p.nome}...</p> : (
             <div className="row am-botoes">
               <button className="btn ghost" onClick={procurar}>Passar</button>

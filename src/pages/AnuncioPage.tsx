@@ -1,7 +1,7 @@
 import { Compartilhar } from '../components/Compartilhar';
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ACESSO, CATEGORIAS, COMODIDADES, PROFISSOES } from '../data/catalogo';
+import { ACESSO, CATEGORIAS, COMODIDADES, nomeTipo } from '../data/catalogo';
 import type { Anuncio, Extra } from '../data/types';
 import { IconeCategoria, Miniatura, Moeda, Voltar, toast, useLocalizacao } from '../components/ui';
 import { StoryRing } from '../components/Stories';
@@ -59,7 +59,7 @@ export function AnuncioPage() {
   if (!a) return <div className="empty">Anúncio não encontrado.</div>;
 
   const cat = CATEGORIAS[a.categoria];
-  const sub = a.categoria === 'servicos' && a.profissao ? PROFISSOES[a.subcategoria]?.[a.profissao] : cat.subs[a.subcategoria];
+  const sub = nomeTipo(a);
   const servico = a.categoria === 'servicos';
   const imovel = a.categoria === 'imoveis';
   const salvo = sonhos.some((s) => s.userId === uid && s.anuncioId === a.id);
@@ -164,6 +164,7 @@ export function AnuncioPage() {
         {emDivulgacao && <div className="alerta warn" style={{ marginBottom: 12 }}><b>Vendas abrem {dataEvento(ev!.vendasAbrem!)}.</b> Marque interesse para ser avisado na hora e não perder o primeiro lote.</div>}
         <p className="meta" style={{ margin: '0 0 10px' }}>{a.bairro}{dist != null ? `, a ${formatarDistancia(dist)} de você` : ''}</p>
         <p className="desc">{a.descricao}</p>
+        {!!a.palavras?.length && <div className="chips" aria-label="O que faz" style={{ margin: '0 0 12px' }}>{a.palavras.map((p) => <span key={p} className="chip">{p}</span>)}</div>}
         <div className="fatos">
           <div><b className="num">{virgula(a.notaQualidade)}</b><span>qualidade</span></div>
           <div><b className="num">{virgula(a.notaCustoBeneficio)}</b><span>custo-benefício</span></div>
@@ -176,7 +177,7 @@ export function AnuncioPage() {
       {(emDestaque(a) || (a.campanhaAte ?? 0) > Date.now()) && (
         <div className="row" style={{ marginTop: 12 }}>
           {emDestaque(a) && <span className="status aprovado">Em destaque</span>}
-          {(a.campanhaAte ?? 0) > Date.now() && <span className="status">Campanha Celus do mês</span>}
+          {(a.campanhaAte ?? 0) > Date.now() && <span className="status">Campanha Journal B do mês</span>}
         </div>
       )}
       {dono && (() => {
@@ -190,6 +191,7 @@ export function AnuncioPage() {
               <b>{servico ? dono.nome.split(' ')[0] : `Anfitrião: ${dono.nome.split(' ')[0]}`}</b>
               <div className="hint">{dono.verificacao === 'verificado' ? 'Identidade verificada' : 'Identidade não verificada'}{media ? `. Nota ${virgula(media)} em ${n} avaliações` : '. Ainda sem avaliações'}</div>
               {dono.bio && <p className="desc" style={{ margin: '6px 0 0', fontSize: 14 }}>{dono.bio}</p>}
+              {dono.curriculo?.publico && <Link to={`/pessoa/${dono.id}`} className="cv-link">Ver currículo: {dono.curriculo.titulo} ›</Link>}
             </div>
           </div>
         );
@@ -227,10 +229,10 @@ export function AnuncioPage() {
 
       {beneficiosAqui.length > 0 && (
         <>
-          <h2>Troque seus celus aqui</h2>
+          <h2>Troque seus bês aqui</h2>
           <div className="stack">{beneficiosAqui.map((b) => (
             <div key={b.id} className="box linha">
-              <div className="sp"><b>{b.nome}</b><div className="hint">Oferecido pelo local. Você tem <span className="num">{carteira}</span> celus.</div></div>
+              <div className="sp"><b>{b.nome}</b><div className="hint">Oferecido pelo local. Você tem <span className="num">{carteira}</span> bês.</div></div>
               <button className="btn sm" disabled={carteira < b.custo} onClick={() => { const c = resgatar(b.id); toast(c ? `${b.nome} resgatado. Código ${c}` : 'Saldo insuficiente'); }}><Moeda tamanho={14} /> <span className="num">{b.custo}</span></button>
             </div>
           ))}</div>
