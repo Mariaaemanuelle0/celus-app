@@ -202,11 +202,11 @@ export function NovaSenha() {
 }
 
 /**
- * Ilustração de abertura: o selo B. do Journal B no centro e as oito categorias saindo dele,
+ * Ilustração de abertura: o polvo abrindo o JOURNAL B. no centro e as oito categorias saindo dele,
  * como as editorias de um jornal vivo (oito jeitos de resolver o dia).
  */
 function Radar() {
-  const C = { x: 170, y: 150 }, R = 118, P = 104; // centro, raio das categorias, tamanho do selo B.
+  const C = { x: 170, y: 150 }, R = 118, P = 150; // centro, raio das categorias, tamanho do polvo
   const ordem: Categoria[] = ['banheiro', 'trabalho', 'descanso', 'ficar', 'servicos', 'eventos', 'estacionamento', 'imoveis'];
   const pontos = ordem.map((c, i) => {
     const ang = (-90 + i * 45) * (Math.PI / 180);
@@ -224,9 +224,22 @@ function Radar() {
           <line key={p.c} className="braco" x1={C.x} y1={C.y} x2={p.x} y2={p.y} style={{ animationDelay: `${0.5 + p.i * 0.12}s`, color: CATEGORIAS[p.c].cor }} />
         ))}
         <g className="polvo-flutua">
-          <circle cx={C.x} cy={C.y} r={P / 2} style={{ fill: "var(--text)" }} />
-          <text x={C.x - 4} y={C.y + 26} textAnchor="middle" style={{ fill: "var(--bg)", fontFamily: "var(--display)", fontWeight: 900, fontSize: 80, letterSpacing: "-.05em" }}>B</text>
-          <circle cx={C.x + 28} cy={C.y + 20} r={7} style={{ fill: "var(--ponto)" }} />
+          <image href="/polvo.png" x={C.x - P / 2} y={C.y - P / 2 - 14} width={P} height={P} />
+          {/* o jornal que o polvo abre: duas páginas que se desdobram a partir da dobra */}
+          <g transform={`translate(${C.x} ${C.y + 30}) rotate(-4)`}>
+            {[-1, 1].map((lado) => (
+              <g key={lado} className="jornal-pagina" style={{ animationDelay: lado < 0 ? '.35s' : '.5s', transformOrigin: lado < 0 ? 'right center' : 'left center' }}>
+                <path d={lado < 0 ? 'M0 -24 L-50 -27 L-50 25 L0 22 Z' : 'M0 -24 L50 -27 L50 25 L0 22 Z'} style={{ fill: '#F4F1EA' }} stroke="#0B0B0B" strokeWidth="1.4" strokeLinejoin="round" />
+                {lado < 0
+                  ? <text x={-44} y={-11} style={{ fill: '#0B0B0B', fontFamily: 'var(--display)', fontWeight: 900, fontSize: 9, letterSpacing: '-.03em' }}>JOURNAL</text>
+                  : <><text x={3} y={-11} style={{ fill: '#0B0B0B', fontFamily: 'var(--display)', fontWeight: 900, fontSize: 9 }}>B</text><circle cx={11} cy={-12.3} r={1.9} style={{ fill: '#E63B2E' }} /></>}
+                {[0, 1, 2, 3, 4].map((k) => (
+                  <line key={k} x1={lado * 6} x2={lado * (k === 0 ? 30 : 44)} y1={-2 + k * 5.5} y2={-2 + k * 5.5} stroke="#0B0B0B" strokeOpacity={k === 0 ? 0.8 : 0.35} strokeWidth={k === 0 ? 2.4 : 1.4} strokeLinecap="round" />
+                ))}
+              </g>
+            ))}
+            <line x1="0" y1="-24" x2="0" y2="22" stroke="#0B0B0B" strokeOpacity=".5" />
+          </g>
         </g>
         {pontos.map((p) => (
           <g key={p.c} transform={`translate(${p.x - 17} ${p.y - 17})`}>

@@ -1,6 +1,6 @@
 // Dados FICTÍCIOS para desenvolvimento, usados enquanto o Supabase não está configurado.
 // As posições são deslocamentos em km a partir do centro da cidade piloto.
-import type { Anuncio, Comunidade, Encontro, Troca, LocalSaude, Vaga } from './types';
+import type { Anuncio, Comunidade, Contribuicao, Encontro, Materia, PostCidade, Troca, LocalSaude, Vaga } from './types';
 import { centroPiloto } from '../lib/geo';
 
 export function agendaPadrao(tipo: Anuncio['tipoPreco']): Anuncio['agenda'] {
@@ -114,4 +114,37 @@ export function sementesVagas(): Vaga[] {
     { ...base, id: 'v4', donoId: 'demo-prumo', tipo: 'fixa', nicho: 'tecnologia', profissao: 'outro', profissaoLivre: 'Auxiliar administrativo', titulo: 'Estágio em escritório', descricao: 'Planilhas, atendimento de fornecedores e organização de documentos. Para quem cursa administração ou contábeis.', contratante: 'Construtora Prumo', bairro: 'Jardim', ...em(0.9, -0.7), pagamento: 1200, unidade: 'mes', regime: 'estagio', jornada: '6 horas por dia, de segunda a sexta' },
     { ...base, id: 'v5', donoId: 'demo-sabor', tipo: 'freela', nicho: 'restaurante', profissao: 'auxcozinha', titulo: 'Ajudante de cozinha para o fim de semana', descricao: 'Pré-preparo, lavar louça e organizar a cozinha.', contratante: 'Buffet Sabor da Vila', bairro: 'Vila', ...em(-0.6, 0.5), pagamento: 22, unidade: 'hora', quando: 'Sábado e domingo, das 10h às 18h' },
   ];
+}
+
+/** Edição de exemplo (fictícia): matérias da redação, colmeia e posts da cidade. */
+export function sementesEdicao(): { materias: Materia[]; contribuicoes: Contribuicao[]; postsCidade: PostCidade[] } {
+  const agora = Date.now(), H = 3600_000;
+  const red = { autorId: 'celus-demo', assinatura: 'Redação JOURNAL B.' };
+  const materias: Materia[] = [
+    { ...red, id: 'm1', editoria: 'news', bairro: 'Centro', t: agora - 5 * H, atualizadaEm: agora - 1 * H, destaqueAte: agora + 3 * 24 * H,
+      titulo: 'A rua do mercado vira calçadão aos domingos',
+      linhaFina: 'Teste de três meses fecha o trecho para carros das 8h às 16h. Comerciantes e moradores ainda dividem opiniões.',
+      corpo: 'A partir deste domingo, o trecho da rua do mercado entre a praça e a estação fica fechado para carros das 8h às 16h. A ideia é testar por três meses um espaço para pedestres, feira e música.\n\nOs comerciantes ouvidos pela redação se dividem: os de comida esperam mais movimento, os de material de construção temem perder quem vem de carro.\n\nEsta é uma matéria viva. Se você mora ou trabalha ali, conte na colmeia o que está vendo.' },
+    { ...red, id: 'm2', editoria: 'culture', bairro: 'Vila', t: agora - 26 * H, atualizadaEm: agora - 20 * H, patrocinio: 'Café da Varanda', destaqueAte: agora + 2 * 24 * H,
+      titulo: 'Seis lugares para ouvir música ao vivo de graça nesta semana',
+      linhaFina: 'Do samba de roda na praça ao piano no café. Uma seleção da redação, com ajuda de quem frequenta.',
+      corpo: 'Separamos seis encontros abertos, sem ingresso, para quem quer música perto de casa.\n\nNa quinta, o Café da Varanda recebe piano e voz a partir das 19h. No sábado, a roda de samba volta à praça da Vila no fim da tarde.\n\nConhece outro? Mande na colmeia que a lista cresce.' },
+    { ...red, id: 'm3', editoria: 'business', bairro: 'Jardim', t: agora - 50 * H, atualizadaEm: agora - 50 * H,
+      titulo: 'Freela de fim de ano: onde estão as vagas na cidade',
+      linhaFina: 'Buffets, lojas e eventos contratam para dezembro. O mapa do JOURNAL B. mostra as vagas perto de você.',
+      corpo: 'Dezembro é o mês com mais vagas temporárias do ano. Garçons, ajudantes de cozinha, vendedores e floristas estão entre os mais procurados.\n\nNo mapa, toque em Freelancers ou Empregos para ver o que está aberto perto de você e se candidatar com o seu currículo.' },
+  ];
+  const c = (id: string, materiaId: string, nome: string, tipo: Contribuicao['tipo'], txt: string, h: number, apoios: number, incorporada?: boolean): Contribuicao =>
+    ({ id, materiaId, userId: 'demo-' + id, nome, tipo, txt, t: agora - h * H, apoios: Array.from({ length: apoios }, (_, i) => `demo-apoio-${id}-${i}`), incorporada: incorporada ? agora - 1 * H : undefined });
+  const contribuicoes: Contribuicao[] = [
+    c('c1', 'm1', 'Marta S.', 'relato', 'Moro na esquina da estação. Hoje às 9h já tinha feira montada e criança de bicicleta.', 3, 14, true),
+    c('c2', 'm1', 'Diego R.', 'info', 'O ônibus 214 desvia pela rua de trás enquanto o calçadão estiver fechado.', 2, 9),
+    c('c3', 'm1', 'Lu P.', 'pergunta', 'E quem precisa descarregar mercadoria antes das 8h, pode?', 1, 4),
+    c('c4', 'm2', 'Caio T.', 'info', 'Sexta tem choro no bar da esquina da Vila, das 20h às 23h, sem couvert.', 18, 6),
+  ];
+  const postsCidade: PostCidade[] = [
+    { id: 'pc1', autorId: 'demo-bia', nome: 'Bia M.', txt: 'Alguém sabe se a biblioteca do Centro abre no feriado? Queria levar meus filhos.', bairro: 'Centro', t: agora - 2 * H },
+    { id: 'pc2', autorId: 'demo-tiao', nome: 'Seu Tião', txt: 'Ipê da praça floriu de novo. Passa lá antes que a chuva leve tudo.', bairro: 'Vila', t: agora - 6 * H },
+  ];
+  return { materias, contribuicoes, postsCidade };
 }

@@ -155,6 +155,8 @@ export const GANHOS: Ganho[] = [
   { chave: 'compartilhar', txt: 'Divulgar o Journal B no Instagram ou onde quiser', v: 3, limite: 3 },
   { chave: 'convite', txt: 'Amigo que entrou pelo seu link e verificou a identidade', v: 50 },
   { chave: 'curtida', txt: 'Receber curtida no story', v: 1, limite: 20 },
+  { chave: 'colmeia', txt: 'Contribuir com uma matéria na colmeia', v: 2, limite: 5 },
+  { chave: 'incorporada', txt: 'Ter sua contribuição incorporada a uma matéria', v: 20 },
 ];
 /** Na Feira do Rolo nada sai de graça: o menor valor é 5 bês. */
 export const FEIRA_MIN = 5;

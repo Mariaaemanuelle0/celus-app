@@ -283,3 +283,36 @@ export type Candidatura = {
   /** Conversa entre quem contratou e a pessoa escolhida (sem telefone nem link, como no resto do app). */
   conversa?: { de: string; txt: string; t: number }[];
 };
+
+/* ---------- Edição viva: matérias da redação, colmeia, posts e comentários ---------- */
+export type Editoria = 'news' | 'business' | 'culture' | 'tech' | 'society' | 'ideas' | 'world';
+export type Materia = {
+  id: string;
+  editoria: Editoria;
+  titulo: string;
+  linhaFina: string;
+  /** Parágrafos separados por linha em branco. */
+  corpo: string;
+  bairro: string;
+  autorId: string;
+  /** Nome que assina (ex.: "Redação JOURNAL B."). */
+  assinatura: string;
+  t: number;
+  atualizadaEm: number;
+  /** Destaque pago ou editorial: fica no topo da edição até esta data. */
+  destaqueAte?: number;
+  /** Quando é conteúdo pago: quem patrocina. */
+  patrocinio?: string;
+  /** Matéria que nasceu de um post de alguém da cidade. */
+  dePost?: string;
+};
+export type TipoContribuicao = 'info' | 'relato' | 'correcao' | 'pergunta';
+export type Contribuicao = {
+  id: string; materiaId: string; userId: string; nome: string; tipo: TipoContribuicao; txt: string; t: number;
+  /** Quem confirmou ("eu também vi", "isso procede"). */
+  apoios: string[];
+  /** Quando a redação incorporou ao texto da matéria. */
+  incorporada?: number;
+};
+export type PostCidade = { id: string; autorId: string; nome: string; txt: string; foto?: string; bairro: string; t: number };
+export type Comentario = { id: string; alvo: string; userId: string; nome: string; txt: string; t: number };

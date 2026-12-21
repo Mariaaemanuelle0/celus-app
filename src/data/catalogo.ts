@@ -1,4 +1,4 @@
-import type { Anuncio, Categoria, Curriculo, Vaga } from './types';
+import type { Anuncio, Categoria, Curriculo, Editoria, Vaga } from './types';
 
 export const CATEGORIAS: Record<Categoria, { nome: string; curto?: string; cor: string; subs: Record<string, string> }> = {
   // Cores das editorias do JOURNAL B. (Tech, Society, Business, Culture, News, Ideas, World).
@@ -129,3 +129,21 @@ export function combinaVaga(v: Vaga, termo: string): boolean {
   const txt = semAcento(`${v.titulo} ${v.descricao} ${v.contratante} ${v.bairro} ${nomeVaga(v)} ${CATEGORIAS.servicos.subs[v.nicho] ?? ''} ${SINONIMOS[v.profissao] ?? ''} ${v.tipo === 'fixa' ? 'emprego vaga fixa ' + (REGIMES[v.regime ?? ''] ?? '') : 'freela freelancer bico'}`);
   return palavras.every((p) => txt.includes(p) || (p.length > 3 && p.endsWith('s') && txt.includes(p.slice(0, -1))));
 }
+
+/* ---------- Edição viva ---------- */
+/** Editorias do JOURNAL B., com a cor de cada uma (as mesmas do site). */
+export const EDITORIAS: Record<Editoria, { nome: string; sobre: string; cor: string }> = {
+  news: { nome: 'News', sobre: 'Cidade e serviço', cor: '#E63B2E' },
+  business: { nome: 'Business', sobre: 'Trabalho e dinheiro', cor: '#1F8A5B' },
+  culture: { nome: 'Culture', sobre: 'Arte, música e rolês', cor: '#F08A24' },
+  tech: { nome: 'Tech', sobre: 'Tecnologia', cor: '#2F5BFF' },
+  society: { nome: 'Society', sobre: 'Gente e comportamento', cor: '#D94F8C' },
+  ideas: { nome: 'Ideas', sobre: 'Opinião e ideias', cor: '#C99A00' },
+  world: { nome: 'World', sobre: 'Fora daqui', cor: '#139A9A' },
+};
+export const TIPOS_CONTRIBUICAO: Record<string, { nome: string; dica: string }> = {
+  info: { nome: 'Informação nova', dica: 'Um dado, horário ou fato que a matéria ainda não tem.' },
+  relato: { nome: 'Eu vi', dica: 'O que você viu ou viveu ali, com suas palavras.' },
+  correcao: { nome: 'Correção', dica: 'Algo na matéria que não confere.' },
+  pergunta: { nome: 'Pergunta', dica: 'O que você quer que a redação apure.' },
+};

@@ -40,6 +40,9 @@ const RankingPage = sob(() => import('./pages/Ranking'), 'RankingPage');
 const LoteriaPage = sob(() => import('./pages/Loteria'), 'LoteriaPage');
 const VagaPage = sob(() => import('./pages/Vagas'), 'VagaPage');
 const PublicarVaga = sob(() => import('./pages/Vagas'), 'PublicarVaga');
+const MateriaPage = sob(() => import('./pages/Edicao'), 'MateriaPage');
+const PostPage = sob(() => import('./pages/Edicao'), 'PostPage');
+const NovaMateria = sob(() => import('./pages/Edicao'), 'NovaMateria');
 const SorteioAoVivo = sob(() => import('./pages/Loteria'), 'SorteioAoVivo');
 const AmizadePage = sob(() => import('./pages/Amizade'), 'AmizadePage');
 const VaiRolarPage = sob(() => import('./pages/VaiRolar'), 'VaiRolarPage');
@@ -94,6 +97,9 @@ export default function App() {
           <Route path="renda/curadoria" element={<Curadoria />} />
           <Route path="vaga/:id" element={<VagaPage />} />
           <Route path="renda/vaga" element={<PublicarVaga />} />
+          <Route path="materia/:id" element={<MateriaPage />} />
+          <Route path="post/:id" element={<PostPage />} />
+          <Route path="redacao/nova" element={<NovaMateria />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>

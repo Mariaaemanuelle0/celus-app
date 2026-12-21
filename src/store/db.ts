@@ -2,9 +2,9 @@
 // Quando o Supabase for ligado, estas ações passam a chamar o servidor; as telas não mudam.
 import { useSyncExternalStore } from 'react';
 import type {
-  Anuncio, Avaliacao, Beneficio, Bilhete, Carteira, Conexao, Candidatura, Vaga, DenunciaPessoa, EstadoLoteria, CheckinSaude, Comunidade, Denuncia, LocalSaude, Encontro, Troca, MarcaSemaforo, MensagemChat, Notificacao, Reserva, Story, Suporte, Usuario,
+  Anuncio, Avaliacao, Beneficio, Bilhete, Carteira, Conexao, Candidatura, Vaga, Materia, Contribuicao, PostCidade, Comentario, DenunciaPessoa, EstadoLoteria, CheckinSaude, Comunidade, Denuncia, LocalSaude, Encontro, Troca, MarcaSemaforo, MensagemChat, Notificacao, Reserva, Story, Suporte, Usuario,
 } from '../data/types';
-import { anunciosFicticios, sementesComunidade, sementesSaude, sementesVagas } from '../data/seed';
+import { anunciosFicticios, sementesComunidade, sementesEdicao, sementesSaude, sementesVagas } from '../data/seed';
 import { centroPiloto } from '../lib/geo';
 import { GANHOS } from '../lib/regras';
 
@@ -44,6 +44,11 @@ export type DB = {
   /** Vagas de freela e de emprego fixo, e quem se candidatou. */
   vagas: Vaga[];
   candidaturas: Candidatura[];
+  /** Edição viva: matérias da redação, contribuições da colmeia, posts da cidade e comentários. */
+  materias: Materia[];
+  contribuicoes: Contribuicao[];
+  postsCidade: PostCidade[];
+  comentarios: Comentario[];
 };
 
 const CHAVE = 'celus-db-v1';
@@ -64,7 +69,7 @@ function inicial(): DB {
       st('s6', 'Nina P.', 15, 'Pão de queijo e Wi-Fi bom. Rendeu a tarde.'),
       st('s3', 'Carol M.', 140, 'Cochilo depois do almoço.'),
     ],
-    checkins: [], curtidas: [], chat: [], semaforo: [], carteiras: {}, locaisSaude: sementesSaude(), checkinsSaude: [], bilhetes: [], vagas: sementesVagas(), candidaturas: [], premiacoes: [], conexoes: [], bloqueios: [], denunciasPessoas: [],
+    checkins: [], curtidas: [], chat: [], semaforo: [], carteiras: {}, locaisSaude: sementesSaude(), checkinsSaude: [], bilhetes: [], vagas: sementesVagas(), candidaturas: [], ...sementesEdicao(), comentarios: [], premiacoes: [], conexoes: [], bloqueios: [], denunciasPessoas: [],
     beneficios: [
       { id: 'b-ext30', grupo: 'celus', nome: '30 minutos extras grátis', desc: 'Em qualquer reserva por hora.', custo: 150 },
       { id: 'b-camp', grupo: 'celus', nome: 'Campanha Journal B do mês', desc: 'Cupons e sorteios da campanha em andamento.', custo: 80 },
@@ -106,6 +111,8 @@ function carregar(): DB {
         db.premiacoes ??= [];
         db.vagas ??= sementesVagas();
         db.candidaturas ??= [];
+        if (!db.materias) Object.assign(db, sementesEdicao());
+        db.comentarios ??= [];
         db.conexoes = []; // conversas de amizade não ficam salvas
         db.anuncios.forEach((a) => { if (a.categoria === 'eventos' && (a.subcategoria === 'inauguracao' || a.subcategoria === 'show')) a.subcategoria = 'festa'; });
         db.bloqueios ??= [];
