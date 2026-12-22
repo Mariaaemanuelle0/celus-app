@@ -47,9 +47,10 @@ export async function imagemStory(d: Divulgacao, link: string): Promise<Blob> {
   ctx.fillStyle = TINTA; ctx.fillRect(60, 440, W - 120, 440);
   ctx.save(); ctx.beginPath(); ctx.rect(60, 440, W - 120, 440); ctx.clip();
   ctx.fillStyle = cor; ctx.beginPath(); ctx.arc(W - 200, 470, 300, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = PAPEL; ctx.font = `900 520px ${SERIF}`; ctx.textAlign = 'left'; ctx.fillText('B.', 40, 960);
-  ctx.fillRect(120, 500, 280, 8);
   ctx.restore();
+  // a logo: o b em favos de colmeia, nas cores do Brasil
+  try { const b = await carregar('/logo-b.png'); ctx.drawImage(b, 130, 470, 222, 380); }
+  catch { ctx.fillStyle = PAPEL; ctx.font = `900 520px ${SERIF}`; ctx.textAlign = 'left'; ctx.fillText('b', 90, 860); }
   // Rótulo da editoria
   ctx.textAlign = 'left'; ctx.font = `500 34px ${MONO}`;
   ctx.fillStyle = cor; ctx.fillRect(60, 942, 24, 24);

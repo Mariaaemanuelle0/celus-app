@@ -2,9 +2,6 @@ import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { destinoDepoisDeEntrar } from '../components/Layout';
 import { Marca } from '../components/Layout';
-import { IconeCategoria } from '../components/ui';
-import { CATEGORIAS } from '../data/catalogo';
-import type { Categoria } from '../data/types';
 import { lerImagem } from '../components/ui';
 import { cadastrar, entrar, enviarDocumento } from '../store/acoes';
 import { esqueciSenha, noServidor, trocarSenha } from '../store/conta';
@@ -43,11 +40,12 @@ export function Entrar() {
 
   return (
     <div className="shell"><div className="app entrada">
-      <div className="entrada-topo"><Marca /><span className="slogan">O mundo por outra perspectiva.</span></div>
+      {tela !== 'inicio' && <Topo />}
 
       {tela === 'inicio' && (
         <div className="entrada-inicio">
-          <Radar />
+          <ColmeiaAbertura />
+          <Topo />
           <div className="eyebrow" style={{ color: "var(--muted)" }}>O jornal vivo da sua cidade</div>
           <h1 className="entrada-h1">O que está acontecendo perto de você, agora.</h1>
           <p className="lead">Eventos, espaços, serviços, profissionais e gente por perto, num mapa que muda a cada hora. Banho, descanso, lugar para trabalhar, estadia e quem resolve.</p>
@@ -201,57 +199,137 @@ export function NovaSenha() {
   );
 }
 
+
 /**
- * Ilustração de abertura: o polvo abrindo o JOURNAL B. no centro e as oito categorias saindo dele,
- * como as editorias de um jornal vivo (oito jeitos de resolver o dia).
+ * Ilustração de abertura: a colmeia do jornal vivo. Os favos começam soltos, só no contorno.
+ * Abelhas de cores diferentes, uma por editoria, chegam e pousam: o favo ganha a cor da abelha
+ * e ela vira verde, amarela ou azul. Depois as abelhas saem e os favos se juntam formando o B
+ * do JOURNAL B., misturado nas cores do Brasil, com o ponto vermelho no fim.
  */
-function Radar() {
-  const C = { x: 170, y: 150 }, R = 118, P = 150; // centro, raio das categorias, tamanho do polvo
-  const ordem: Categoria[] = ['banheiro', 'trabalho', 'descanso', 'ficar', 'servicos', 'eventos', 'estacionamento', 'imoveis'];
-  const pontos = ordem.map((c, i) => {
-    const ang = (-90 + i * 45) * (Math.PI / 180);
-    return { c, x: C.x + R * Math.cos(ang), y: C.y + R * Math.sin(ang), i };
-  });
+const EDITORIAS_COR = ['#E63B2E', '#1F8A5B', '#F08A24', '#2F5BFF', '#D94F8C', '#C99A00', '#139A9A'];
+const BRASIL_ABELHAS = ['#009C3B', '#FFDF00', '#002776'];
+const JUNTA = 3.7; // segundos até os favos se juntarem no B
+const SAEM = 3.4; // segundos até as abelhas irem embora
+
+// os favos começam idênticos à referência aprovada (14 favos soltos) e depois viram um "b" minúsculo.
+// Cada par é [meia coluna, linha] numa grade de colmeia.
+const FOTO = [[2, 0], [4, 0], [3, 1], [5, 1], [0, 2], [4, 2], [6, 2], [1, 3], [3, 3], [5, 3], [0, 4], [2, 4], [1, 5], [0, 6]];
+const LETRA_B = [[1, -1], [0, 0], [1, 1], [0, 2], [1, 3], [3, 3], [5, 3], [0, 4], [6, 4], [1, 5], [5, 5], [0, 6], [2, 6], [4, 6]];
+const RF = 17, LARG = Math.sqrt(3) * RF, ALT = 1.5 * RF;
+const CENTRO = { x: 170, y: 125 };
+const sorte = (n: number) => { const s = Math.sin(n * 12.9898) * 43758.5453; return s - Math.floor(s); };
+
+// coloca uma forma centrada no desenho
+function posicoes(forma: number[][]) {
+  const meias = forma.map((p) => p[0]), linhas = forma.map((p) => p[1]);
+  const mx = (Math.min(...meias) + Math.max(...meias)) / 2, my = (Math.min(...linhas) + Math.max(...linhas)) / 2;
+  return forma.map(([m, l]) => ({ x: CENTRO.x + ((m - mx) * LARG) / 2, y: CENTRO.y + (l - my) * ALT }));
+}
+
+// cores do Brasil misturadas, uma por favo
+const MISTURA = ['#009C3B', '#FFDF00', '#002776', '#FFDF00', '#009C3B', '#FFFFFF', '#FFDF00', '#002776', '#009C3B', '#FFDF00', '#FFDF00', '#002776', '#009C3B', '#FFDF00'];
+const FAVOS = (() => {
+  const de = posicoes(FOTO), para = posicoes(LETRA_B);
+  return para.map((p, i) => ({ x: p.x, y: p.y, ox: de[i].x - p.x, oy: de[i].y - p.y, or: 0, br: MISTURA[i] }));
+})();
+// favos onde as abelhas pousam
+const POUSO = [0, 3, 4, 6, 8, 11, 13];
+
+function hexagono(r: number) {
+  return Array.from({ length: 6 }, (_, i) => {
+    const a = (Math.PI / 180) * (60 * i - 90);
+    return `${(r * Math.cos(a)).toFixed(2)},${(r * Math.sin(a)).toFixed(2)}`;
+  }).join(' ');
+}
+
+const varCor = (c: string, br: string, d1: number, d2: number) =>
+  ({ ['--c' as string]: c, ['--br' as string]: br, ['--d1' as string]: `${d1}s`, ['--d2' as string]: `${d2}s` });
+
+// abelha de perfil, olhando para a direita: abdômen listrado com ferrão, tórax peludo,
+// cabeça com olho composto, antenas dobradas, patas finas e dois pares de asas com nervuras
+function Abelha({ cor, brasil, quando }: { cor: string; brasil: string; quando: number }) {
+  const tinta = '#14100B';
+  return (
+    <g>
+      {/* patas */}
+      <g stroke={tinta} strokeWidth=".7" fill="none" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M3 3.2 l1.2 3.6 l1.8 1.6" />
+        <path d="M1 3.8 l-.4 4.2 l-1 1.8" />
+        <path d="M-1.6 3.4 l-2.6 3.6 l-2.4 1" />
+      </g>
+      {/* abdômen com a cor da abelha, listras escuras e ferrão */}
+      <path d="M-2 -3.6 C -7 -6.2, -14.5 -5.6, -18 -.6 C -14.8 4.6, -7.4 5.8, -2 3.8 Z" className="abelha-corpo"
+        style={varCor(cor, brasil, 0, quando)} stroke={tinta} strokeWidth=".8" />
+      <g stroke={tinta} fill="none" strokeLinecap="round">
+        <path d="M-6 -5 Q -7.4 -.2 -6 4.9" strokeWidth="2.2" />
+        <path d="M-10.4 -5.2 Q -11.8 -.3 -10.4 5" strokeWidth="2" />
+        <path d="M-14.6 -3.9 Q -15.6 -.4 -14.6 3.4" strokeWidth="1.6" />
+      </g>
+      <path d="M-18 -.6 l-3.2 .5" stroke={tinta} strokeWidth=".9" strokeLinecap="round" />
+      {/* tórax peludo */}
+      <circle cx="1.4" cy="0" r="4.4" fill="#2B1F14" stroke="#7A5634" strokeWidth="1.3" strokeDasharray=".6 .8" />
+      {/* cabeça, olho composto e antenas dobradas */}
+      <ellipse cx="7" cy=".6" rx="3" ry="3.3" fill={tinta} />
+      <ellipse cx="7.6" cy="-.1" rx="1.5" ry="2.3" fill="#3B3024" />
+      <circle cx="7.2" cy="-1" r=".5" fill="#FFFFFF" fillOpacity=".7" />
+      <path d="M8.4 -2.4 l1.2 -3.4 l3.2 -.8 M7.2 -2.6 l.4 -3.6 l3 -1.6" stroke={tinta} strokeWidth=".7" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      {/* asas translúcidas, a de trás menor */}
+      <g className="asa" style={{ animationDelay: '.05s' }}>
+        <path d="M-.6 -3 C -5 -9.5, -12.5 -10.5, -14.5 -7.6 C -11.8 -4.6, -6 -3.2, -.6 -3 Z" fill="#FFFFFF" fillOpacity=".45" stroke={tinta} strokeOpacity=".7" strokeWidth=".5" />
+      </g>
+      <g className="asa">
+        <path d="M.6 -3.6 C -3 -13, -14 -16, -19 -12 C -15 -7, -7 -4.4, .6 -3.6 Z" fill="#FFFFFF" fillOpacity=".55" stroke={tinta} strokeOpacity=".75" strokeWidth=".6" />
+        <path d="M-.4 -4.4 C -6 -8.6, -11 -10.6, -16.4 -11.6 M-6 -7.4 l-2.4 -4.6 M-10.6 -9.4 l-1 -3.8" stroke={tinta} strokeOpacity=".45" strokeWidth=".4" fill="none" />
+      </g>
+    </g>
+  );
+}
+
+function ColmeiaAbertura() {
+  const contorno = hexagono(RF - 0.8), fio = hexagono(RF - 3.4), dentro = hexagono(RF - 5.4);
+  const chegada = (k: number) => 0.3 + k * 0.25; // quando cada abelha começa a voar
   return (
     <div className="radar" aria-hidden="true">
-      <svg viewBox="0 0 340 300" width="100%" style={{ color: "var(--text)" }}>
-        <defs>
-          <radialGradient id="rg" cx="50%" cy="50%" r="50%"><stop offset="0" stopColor="currentColor" stopOpacity=".10" /><stop offset="1" stopColor="currentColor" stopOpacity="0" /></radialGradient>
-        </defs>
-        <circle cx={C.x} cy={C.y} r={R + 12} fill="url(#rg)" />
-        {[50, R].map((r) => <circle key={r} cx={C.x} cy={C.y} r={r} fill="none" stroke="currentColor" strokeOpacity={r === R ? 0.4 : 0.16} strokeDasharray={r === R ? '2 6' : undefined} />)}
-        {pontos.map((p) => (
-          <line key={p.c} className="braco" x1={C.x} y1={C.y} x2={p.x} y2={p.y} style={{ animationDelay: `${0.5 + p.i * 0.12}s`, color: CATEGORIAS[p.c].cor }} />
-        ))}
-        <g className="polvo-flutua">
-          <image href="/polvo.png" x={C.x - P / 2} y={C.y - P / 2 - 14} width={P} height={P} />
-          {/* o jornal que o polvo abre: duas páginas que se desdobram a partir da dobra */}
-          <g transform={`translate(${C.x} ${C.y + 30}) rotate(-4)`}>
-            {[-1, 1].map((lado) => (
-              <g key={lado} className="jornal-pagina" style={{ animationDelay: lado < 0 ? '.35s' : '.5s', transformOrigin: lado < 0 ? 'right center' : 'left center' }}>
-                <path d={lado < 0 ? 'M0 -24 L-50 -27 L-50 25 L0 22 Z' : 'M0 -24 L50 -27 L50 25 L0 22 Z'} style={{ fill: '#F4F1EA' }} stroke="#0B0B0B" strokeWidth="1.4" strokeLinejoin="round" />
-                {lado < 0
-                  ? <text x={-44} y={-11} style={{ fill: '#0B0B0B', fontFamily: 'var(--display)', fontWeight: 900, fontSize: 9, letterSpacing: '-.03em' }}>JOURNAL</text>
-                  : <><text x={3} y={-11} style={{ fill: '#0B0B0B', fontFamily: 'var(--display)', fontWeight: 900, fontSize: 9 }}>B</text><circle cx={11} cy={-12.3} r={1.9} style={{ fill: '#E63B2E' }} /></>}
-                {[0, 1, 2, 3, 4].map((k) => (
-                  <line key={k} x1={lado * 6} x2={lado * (k === 0 ? 30 : 44)} y1={-2 + k * 5.5} y2={-2 + k * 5.5} stroke="#0B0B0B" strokeOpacity={k === 0 ? 0.8 : 0.35} strokeWidth={k === 0 ? 2.4 : 1.4} strokeLinecap="round" />
-                ))}
-              </g>
-            ))}
-            <line x1="0" y1="-24" x2="0" y2="22" stroke="#0B0B0B" strokeOpacity=".5" />
-          </g>
-        </g>
-        {pontos.map((p) => (
-          <g key={p.c} transform={`translate(${p.x - 17} ${p.y - 17})`}>
-            <g className="sai" style={{ ['--dx' as string]: `${C.x - p.x}px`, ['--dy' as string]: `${C.y - p.y}px`, animationDelay: `${0.5 + p.i * 0.12}s` }}>
-              <g className="boia" style={{ animationDelay: `${p.i * -0.7}s`, color: CATEGORIAS[p.c].cor }}>
-                <rect width="34" height="34" rx="4" style={{ fill: 'var(--surface)' }} stroke="currentColor" strokeOpacity=".6" />
-                <g transform="translate(8 8)"><IconeCategoria c={p.c} tamanho={18} /></g>
+      <svg viewBox="0 0 340 250" width="100%">
+        {FAVOS.map((f, i) => {
+          const k = POUSO.indexOf(i), pousa = k >= 0;
+          const tPouso = pousa ? chegada(k) + 1.35 : JUNTA + 0.6 + sorte(i + 5) * 0.5;
+          return (
+            <g key={i} transform={`translate(${f.x.toFixed(2)} ${f.y.toFixed(2)})`}>
+              <g className="favo-junta" style={{ ['--ox' as string]: `${f.ox.toFixed(1)}px`, ['--oy' as string]: `${f.oy.toFixed(1)}px`, ['--or' as string]: `${f.or}deg`, animationDelay: `${i * 0.01}s, ${JUNTA + sorte(i + 5) * 0.5}s` }}>
+                <polygon points={contorno} fill="none" stroke="#E2701F" strokeWidth="2.4" strokeLinejoin="round" />
+                <polygon points={fio} fill="none" stroke="#E2701F" strokeWidth="1.2" strokeLinejoin="round" />
+                <polygon points={dentro} className="favo-mel"
+                  style={varCor(pousa ? EDITORIAS_COR[k] : f.br, f.br, tPouso, JUNTA + 0.7 + sorte(i + 5) * 0.5)} />
               </g>
             </g>
-          </g>
-        ))}
+          );
+        })}
+        {POUSO.map((idx, k) => {
+          const f = FAVOS[idx];
+          const x = f.x + f.ox, y = f.y + f.oy - 7; // pousa em cima do favo ainda solto
+          const ang = Math.atan2(y - CENTRO.y, x - CENTRO.x);
+          const dx = Math.round(Math.cos(ang) * 200), dy = Math.round(Math.sin(ang) * 150) - 30;
+          const sx = Math.round(Math.cos(ang - 0.5) * 260), sy = Math.round(Math.sin(ang - 0.5) * 200) - 60;
+          return (
+            <g key={'a' + k} transform={`translate(${x.toFixed(2)} ${y.toFixed(2)})`}>
+              <g className="abelha-sai" style={{ ['--sx' as string]: `${sx}px`, ['--sy' as string]: `${sy}px`, animationDelay: `${SAEM + k * 0.06}s` }}>
+                <g className="abelha-voo" style={{ ['--dx' as string]: `${dx}px`, ['--dy' as string]: `${dy}px`, animationDelay: `${chegada(k)}s` }}>
+                  <g className="abelha-zumbe" style={{ animationDelay: `${k * -0.45}s` }}>
+                    <g transform={dx > 0 ? 'scale(-1.25 1.25)' : 'scale(1.25)'}>
+                      <Abelha cor={EDITORIAS_COR[k]} brasil={BRASIL_ABELHAS[k % 3]} quando={chegada(k) + 1.35} />
+                    </g>
+                  </g>
+                </g>
+              </g>
+            </g>
+          );
+        })}
       </svg>
     </div>
   );
+}
+
+function Topo() {
+  return <div className="entrada-topo"><Marca /><span className="slogan">O mundo por outra perspectiva.</span></div>;
 }

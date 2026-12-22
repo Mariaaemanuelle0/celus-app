@@ -224,6 +224,11 @@ Lista que cresce conforme decidimos. Serve de base para os termos de uso, a pol�
 - No modo demonstração o resultado sai de uma conta fixa no aparelho. Com o servidor, o sorteio é feito e transmitido pelo servidor, igual para todos.
 - Nome provisório; validar com o advogado antes de abrir ao público (ver pontos para os termos).
 
+## Logo e abertura (decidido em dezembro de 2026)
+- A logo nova é o "b" minúsculo feito de 14 favos de colmeia, com contorno duplo cor de mel e as cores do Brasil misturadas (verde, amarelo, azul e branco). Ela é o ícone do app instalado, o favicon e a arte da imagem de compartilhar. O nome escrito continua "JOURNAL B." em Fraunces com o ponto vermelho.
+- Abertura: os favos começam na forma da referência aprovada, abelhas (uma por editoria) pousam e mudam de cor, vão embora e os favos se juntam no "b". O nome e o slogan ficam abaixo.
+- Para regerar a logo e os ícones: `node scripts/gerar-logo.cjs`.
+
 ## Ideias em discussão
 - **Currículo de freelancer:** histórico de trabalhos e estrelas visível só para quem está contratando; locais também ganham nota de "bom para trabalhar como freelancer". Próxima etapa.
 
