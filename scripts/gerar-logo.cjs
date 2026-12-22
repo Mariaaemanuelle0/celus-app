@@ -51,5 +51,27 @@ const icone = (escala) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-160
   await foto(icone(1.0), 192, 192, 'icon-192.png');
   await foto(icone(1.0), 180, 180, 'apple-touch-icon.png');
   await foto(icone(1.25), 64, 64, 'favicon.png');
+
+  // prévia do link (Instagram, WhatsApp e outros): 1200 x 630, papel, o b e o nome
+  const fonte = (arq) => 'data:font/woff2;base64,' + fs.readFileSync(path.join(__dirname, '..', 'node_modules', '@fontsource', arq)).toString('base64');
+  await p.setViewportSize({ width: 1200, height: 630 });
+  await p.setContent(`<html><head><style>
+    @font-face { font-family: F; font-weight: 900; src: url(${fonte('fraunces/files/fraunces-latin-900-normal.woff2')}); }
+    @font-face { font-family: F; font-weight: 400; font-style: italic; src: url(${fonte('fraunces/files/fraunces-latin-400-italic.woff2')}); }
+    @font-face { font-family: M; font-weight: 500; src: url(${fonte('ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2')}); }
+    body { margin: 0; width: 1200px; height: 630px; background: ${PAPEL}; display: flex; align-items: center; gap: 60px; padding: 0 80px; box-sizing: border-box; color: #0B0B0B; }
+    .b { width: 270px; height: 470px; flex: none; }
+    .rot { font: 500 24px M; letter-spacing: .14em; color: #6B675F; }
+    .nome { font: 900 106px/1 F; letter-spacing: -.02em; margin: 18px 0 14px; white-space: nowrap; }
+    .nome i { color: #E63B2E; font-style: normal; }
+    .fio { border-top: 3px solid #0B0B0B; border-bottom: 3px solid #0B0B0B; height: 5px; margin: 0 0 22px; }
+    .slogan { font: italic 400 40px F; color: #2B2925; }
+  </style></head><body>
+    <div class="b">${logo.replace('<svg ', '<svg width="270" height="470" ')}</div>
+    <div><div class="rot">O JORNAL VIVO DA SUA CIDADE</div><div class="nome">JOURNAL B<i>.</i></div><div class="fio"></div><div class="slogan">O mundo por outra perspectiva.</div></div>
+  </body></html>`);
+  await p.evaluate(() => document.fonts.ready);
+  await p.screenshot({ path: path.join(PUB, 'og-journal-b.png') });
+  console.log('ok', 'og-journal-b.png');
   await b.close();
 })();
