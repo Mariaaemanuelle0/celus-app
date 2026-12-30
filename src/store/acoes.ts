@@ -543,6 +543,23 @@ export function salvarCompromisso(c: Omit<Compromisso, 'id' | 'userId' | 'criado
   });
   return { ok: true };
 }
+/** Fecha ou abre dias inteiros de um espaço, direto do calendário. Dia com reserva não pode ser fechado. */
+export function fecharDias(anuncioId: string, dias: number[], fechar: boolean): Resultado {
+  const d0 = ler(); const a = d0.anuncios.find((x) => x.id === anuncioId);
+  if (!a || a.donoId !== d0.sessao) return falha('Você só pode mudar os seus próprios espaços.');
+  const chaves = dias.map(diaStr);
+  if (fechar) {
+    const ocupado = dias.find((t) => { const fim = new Date(t).setDate(new Date(t).getDate() + 1); return d0.reservas.some((r) => r.anuncioId === a.id && ['confirmada', 'em_uso'].includes(r.status)
+      && (r.tipo === 'diaria' ? new Date(r.inicio).setHours(0, 0, 0, 0) <= t && t < new Date(fimPrevisto(r, a)).setHours(0, 0, 0, 0) : r.inicio < fim && fimPrevisto(r, a) > t)); });
+    if (ocupado) return falha(`Dia ${new Date(ocupado).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })} já tem reserva. Escolha outros dias.`);
+  }
+  mudar((d) => {
+    const x = d.anuncios.find((y) => y.id === anuncioId)!;
+    const resto = x.agenda.bloqueios.filter((b) => !chaves.includes(b));
+    x.agenda.bloqueios = fechar ? [...resto, ...chaves].sort() : resto;
+  });
+  return { ok: true };
+}
 export const apagarCompromisso = (id: string) => mudar((d) => { d.compromissos = d.compromissos.filter((c) => !(c.id === id && c.userId === d.sessao)); });
 
 export { cobranca };
@@ -838,6 +855,8 @@ export async function excluirConta(senha: string): Promise<Resultado> {
   mudar((d) => {
     delete d.usuarios[uid]; delete d.carteiras[uid];
     d.compromissos = d.compromissos.filter((x) => x.userId !== uid);
+    d.candidaturas = d.candidaturas.filter((x) => x.userId !== uid);
+    d.vagas.forEach((v) => { if (v.donoId === uid) { v.status = 'encerrada'; v.donoId = 'conta-excluida'; } });
     d.sonhos = d.sonhos.filter((x) => x.userId !== uid);
     d.interesses = d.interesses.filter((x) => x.userId !== uid);
     d.checkins = d.checkins.filter((x) => x.userId !== uid);

@@ -1,14 +1,16 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import { useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { toast, useAgora } from '../components/ui';
-import type { Compromisso } from '../data/types';
-import { choques, deInput, diaInput, horaMin, horarioNoDia, inicioDia, inicioSemana, itensDaAgenda, itensDoDia, somarDias, type ItemMeuDia } from '../lib/compromissos';
-import { brl } from '../lib/format';
-import { apagarCompromisso, salvarCompromisso } from '../store/acoes';
+import type { Anuncio, Compromisso } from '../data/types';
+import { barrasDaSemana, choques, deInput, diaInput, estadoDoDia, horaMin, horarioNoDia, inicioDia, inicioMes, itensDaAgenda, itensDoDia, semanasDoMes, somarDias, somarMeses, type EstadoDia, type ItemMeuDia } from '../lib/compromissos';
+import { brl, precoBase } from '../lib/format';
+import { apagarCompromisso, fecharDias, salvarCompromisso } from '../store/acoes';
 import { useDB, useUsuario } from '../store/db';
 
-const LETRAS = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
-const LEGENDA = [['recebida', 'Reservas e serviços'], ['minha', 'Você reservou'], ['evento', 'Seu evento'], ['pessoal', 'Compromisso'], ['fechado', 'Fechado']] as const;
+const SEMANA = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+const LEGENDA = [['recebida', 'Reservas e serviços'], ['minha', 'Você reservou'], ['evento', 'Seu evento'], ['pessoal', 'Compromisso']] as const;
+const ESTADO: Record<EstadoDia, string> = { livre: 'Livre', parcial: 'Parte ocupada', alugado: 'Alugado', fechado: 'Fechado' };
+const ehEspaco = (a: Anuncio) => a.tipoPreco === 'pacote' || a.tipoPreco === 'diaria';
 const diaLongo = (t: number) => new Date(t).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
 const diaCurto = (t: number) => new Date(t).toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' });
 
@@ -18,7 +20,9 @@ function useItens(): ItemMeuDia[] {
   const reservas = useDB((d) => d.reservas);
   const compromissos = useDB((d) => d.compromissos);
   const usuarios = useDB((d) => d.usuarios);
-  return useMemo(() => itensDaAgenda(u.id, anuncios, reservas, compromissos, usuarios), [u.id, anuncios, reservas, compromissos, usuarios]);
+  const vagas = useDB((d) => d.vagas);
+  const cands = useDB((d) => d.candidaturas);
+  return useMemo(() => itensDaAgenda(u.id, anuncios, reservas, compromissos, usuarios, vagas, cands), [u.id, anuncios, reservas, compromissos, usuarios, vagas, cands]);
 }
 
 /** Resumo de hoje, no topo do Painel. */
@@ -42,63 +46,147 @@ export function ResumoAgenda() {
 export function MinhaAgenda() {
   const agora = useAgora(60_000);
   const hoje = inicioDia(agora);
-  const itens = useItens();
+  const uid = useDB((d) => d.sessao);
+  const anuncios = useDB((d) => d.anuncios);
+  const reservas = useDB((d) => d.reservas);
+  const compromissos = useDB((d) => d.compromissos);
+  const todos = useItens();
+  const [mes, setMes] = useState(inicioMes(hoje));
   const [dia, setDia] = useState(hoje);
+  const [filtro, setFiltro] = useState('');
   const [form, setForm] = useState<Compromisso | 'novo' | null>(null);
+  /** Escolha de vários dias: começo e fim (null = ainda não tocou). */
+  const [varios, setVarios] = useState<{ de: number; ate: number } | 'vazio' | null>(null);
+  const toque = useRef<{ x: number; y: number } | null>(null);
 
-  const semana = inicioSemana(dia);
-  const dias = Array.from({ length: 7 }, (_, i) => somarDias(semana, i));
+  const meus = anuncios.filter((a) => a.donoId === uid && a.status !== 'recusado' && a.status !== 'convite' && a.tipoPreco !== 'valor');
+  const espacos = meus.filter(ehEspaco);
+  // Com um espaço só, o calendário já mostra as datas livres dele, sem precisar escolher.
+  const alvo = espacos.find((a) => a.id === filtro) ?? (!filtro && espacos.length === 1 ? espacos[0] : undefined);
+  const itens = filtro ? todos.filter((i) => i.anuncioId === filtro) : todos;
+  const nasBarras = itens.filter((i) => i.tipo !== 'fechado' || !alvo);
+
   const doDia = itensDoDia(itens, dia);
-  const emChoque = useMemo(() => choques(itens), [itens]);
+  const emChoque = useMemo(() => choques(todos), [todos]);
   const temChoque = doDia.some((i) => emChoque.has(i.id));
-  const ganhos = doDia.filter((i) => i.inicio >= dia).reduce((s, i) => s + (i.valor ?? 0), 0);
-  const depois = itens.filter((i) => i.tipo !== 'fechado' && i.inicio >= somarDias(dia, 1) && i.fim > agora).slice(0, 5);
-  const ir = (t: number) => { setDia(inicioDia(t)); setForm(null); };
+  const fimMes = somarMeses(mes, 1);
+  const doMes = itens.filter((i) => i.tipo === 'recebida' && i.valor && i.inicio >= mes && i.inicio < fimMes);
+  const ganhosMes = doMes.reduce((s, i) => s + (i.valor ?? 0), 0);
+  const estado = (d: number) => (alvo ? estadoDoDia(alvo, d, reservas, compromissos) : null);
+  const estadoDia = estado(dia);
+  const semanaFechada = !!alvo && alvo.tipoPreco === 'pacote' && !alvo.agenda.dias[new Date(dia).getDay()];
+
+  const mudarMes = (n: number) => { const m = somarMeses(mes, n); setMes(m); setDia(m === inicioMes(hoje) ? hoje : m); setForm(null); };
+  const irHoje = () => { setMes(inicioMes(hoje)); setDia(hoje); setForm(null); };
+  const tocar = (d: number) => {
+    if (varios) return setVarios(varios === 'vazio' || varios.de !== varios.ate ? { de: d, ate: d } : { de: Math.min(varios.de, d), ate: Math.max(varios.de, d) });
+    setDia(d); setMes(inicioMes(d)); setForm(null);
+  };
+  const escolhidos: number[] = [];
+  if (varios && varios !== 'vazio') for (let d = varios.de; d <= varios.ate; d = somarDias(d, 1)) escolhidos.push(d);
+  const aplicar = (dias: number[], fechar: boolean) => {
+    const r = fecharDias(alvo!.id, dias, fechar);
+    if (!r.ok) return toast(r.erro);
+    toast(`${dias.length === 1 ? 'Dia' : `${dias.length} dias`} ${fechar ? 'fechado' : 'aberto'}${dias.length === 1 ? '' : 's'} para reservas`);
+    setVarios(null);
+  };
 
   return (
     <>
       <h1>Minha agenda</h1>
+      {meus.length > 1 && (
+        <div className="mag-filtros" role="group" aria-label="Ver agenda de">
+          <button className="chip" aria-pressed={!filtro} onClick={() => { setFiltro(''); setVarios(null); }}>Tudo</button>
+          {meus.map((a) => <button key={a.id} className="chip" aria-pressed={filtro === a.id} onClick={() => { setFiltro(a.id); setVarios(null); }}>{a.titulo}</button>)}
+        </div>
+      )}
       <div className="mag-topo">
-        <button className="btn sm ghost" onClick={() => ir(somarDias(dia, -7))} aria-label="Semana anterior">‹</button>
-        <b className="sp mag-mes">{new Date(dia).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })}</b>
-        {dia !== hoje && <button className="btn sm ghost" onClick={() => ir(hoje)}>Hoje</button>}
-        <button className="btn sm ghost" onClick={() => ir(somarDias(dia, 7))} aria-label="Próxima semana">›</button>
+        <b className="sp mag-mes">{new Date(mes).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })}</b>
+        {(mes !== inicioMes(hoje) || dia !== hoje) && <button className="btn sm ghost" onClick={irHoje}>Hoje</button>}
+        <button className="btn sm ghost" onClick={() => mudarMes(-1)} aria-label="Mês anterior">‹</button>
+        <button className="btn sm ghost" onClick={() => mudarMes(1)} aria-label="Próximo mês">›</button>
       </div>
-      <div className="mag-semana" role="group" aria-label="Dias da semana">{dias.map((d, i) => {
-        const tipos = [...new Set(itensDoDia(itens, d).map((x) => x.tipo))];
-        return (
-          <button key={d} className={d === hoje ? 'hoje' : ''} aria-pressed={d === dia} onClick={() => ir(d)} aria-label={`${diaLongo(d)}${tipos.length ? ', com itens' : ', livre'}`}>
-            <span>{LETRAS[i]}</span><b className="num">{new Date(d).getDate()}</b>
-            <span className="mag-pontos">{tipos.map((t) => <i key={t} className={`mag-${t}`} />)}</span>
-          </button>
-        );
-      })}</div>
+      {doMes.length > 0 && <p className="hint" style={{ margin: '4px 0 0' }}>{doMes.length} {doMes.length === 1 ? 'reserva' : 'reservas'} no mês, você recebe <b className="num">{brl(ganhosMes)}</b>.</p>}
 
-      <h2 className="mag-dia">{dia === hoje ? 'Hoje, ' : ''}{diaLongo(dia)}</h2>
-      {ganhos > 0 && <p className="hint" style={{ margin: '-6px 0 10px' }}>Você recebe <b className="num">{brl(ganhos)}</b> pelo que começa neste dia, já sem a comissão.</p>}
-      {temChoque && <div className="alerta warn" style={{ marginBottom: 10 }}><b>Choque de horário.</b> Você tem duas coisas marcadas ao mesmo tempo.</div>}
-      {doDia.length
-        ? <div className="stack mag-lista">{doDia.map((i) => <Item key={i.id} i={i} dia={dia} agora={agora} choque={emChoque.has(i.id)} editar={setForm} />)}</div>
-        : !form && <div className="empty">Dia livre. Nada marcado por enquanto.</div>}
+      <div className={`mag-cal ${varios ? 'escolhendo' : ''}`}
+        onTouchStart={(e) => { toque.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }}
+        onTouchEnd={(e) => { const t = toque.current; if (!t) return; const dx = e.changedTouches[0].clientX - t.x, dy = e.changedTouches[0].clientY - t.y; if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)) mudarMes(dx < 0 ? 1 : -1); }}>
+        <div className="mag-cab" aria-hidden="true">{SEMANA.map((n) => <span key={n}>{n}</span>)}</div>
+        {semanasDoMes(mes).map((dias) => {
+          const { barras, mais } = barrasDaSemana(nasBarras, dias);
+          return (
+            <div key={dias[0]} className="mag-sem">
+              {dias.map((d, c) => {
+                const e = estado(d);
+                const passou = d < hoje;
+                const n = itensDoDia(itens, d).filter((i) => i.tipo !== 'fechado').length;
+                const marcado = varios ? escolhidos.includes(d) : d === dia;
+                return (
+                  <button key={d} data-dia={diaInput(d)} aria-pressed={marcado} onClick={() => tocar(d)}
+                    className={['mag-cel', e ?? '', passou ? 'passou' : '', d === hoje ? 'hoje' : '', inicioMes(d) !== mes ? 'fora' : ''].join(' ')}
+                    aria-label={`${diaLongo(d)}${e ? `, ${ESTADO[e].toLowerCase()}` : ''}${n ? `, ${n} na agenda` : ''}`}>
+                    <b className="num">{new Date(d).getDate()}</b>
+                    {mais[c] > 0 ? <span className="mag-pe">+{mais[c]}</span> : e === 'livre' && !passou && alvo ? <span className="mag-pe">{brl(precoBase({ ...alvo, pacotes: alvo.tipoPreco === 'diaria' ? undefined : alvo.pacotes })).replace(/\s/g, '')}</span> : null}
+                  </button>
+                );
+              })}
+              {barras.map((b) => (
+                <span key={b.i.id} aria-hidden="true" className={`mag-barra mag-${b.i.tipo} ${b.comeca ? 'ini' : ''} ${b.termina ? 'fim' : ''} ${b.i.fim <= agora ? 'passou' : ''}`}
+                  style={{ left: `calc(${(b.de / 7) * 100}% + 2px)`, width: `calc(${((b.ate - b.de) / 7) * 100}% - 4px)`, ['--l' as string]: b.linha }}>{rotulo(b.i, b.comeca)}</span>
+              ))}
+            </div>
+          );
+        })}
+      </div>
 
-      {form
-        ? <Formulario key={form === 'novo' ? 'novo' : form.id} atual={form === 'novo' ? null : form} dia={dia} fechar={(t) => { setForm(null); if (t) setDia(inicioDia(t)); }} />
-        : <button className="btn" style={{ marginTop: 14 }} onClick={() => setForm('novo')}>Anotar compromisso</button>}
+      <div className="mag-legenda">
+        {alvo && <><span><i className="q livre" />Livre</span><span><i className="q parcial" />Parte ocupada</span><span><i className="q alugado" />Alugado</span><span><i className="q fechado" />Fechado</span></>}
+        {LEGENDA.filter(([t]) => itens.some((i) => i.tipo === t)).map(([t, n]) => <span key={t}><i className={`mag-${t}`} />{n}</span>)}
+      </div>
+      {!alvo && !filtro && espacos.length > 1 && <p className="hint" style={{ margin: '8px 0 0' }}>Escolha um espaço acima para ver as datas livres e fechar dias.</p>}
 
-      {depois.length > 0 && !form && (
+      {varios ? (
+        <div className="box mag-varios" role="status">
+          <b>{!escolhidos.length ? 'Toque no primeiro dia' : escolhidos.length === 1 ? 'Agora toque no último dia' : `${escolhidos.length} dias: ${diaCurto(escolhidos[0])} a ${diaCurto(escolhidos[escolhidos.length - 1])}`}</b>
+          <div className="row" style={{ marginTop: 10 }}>
+            <button className="btn sm" disabled={!escolhidos.length} onClick={() => aplicar(escolhidos, true)}>Fechar datas</button>
+            <button className="btn sm ghost" disabled={!escolhidos.length} onClick={() => aplicar(escolhidos, false)}>Abrir datas</button>
+            <button className="btn sm ghost" onClick={() => setVarios(null)}>Cancelar</button>
+          </div>
+        </div>
+      ) : (
         <>
-          <h2>Depois disso</h2>
-          <div className="box" style={{ padding: '2px 14px' }}>{depois.map((i) => (
-            <button key={i.id} className="mag-depois" onClick={() => { ir(i.inicio); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>
-              <i className={`mag-${i.tipo}`} /><span className="sp">{i.titulo}</span><span className="hint num">{diaCurto(i.inicio)}{i.diaInteiro ? '' : ` ${horaMin(i.inicio)}`}</span>
-            </button>
-          ))}</div>
+          <h2 className="mag-dia">{dia === hoje ? 'Hoje, ' : ''}{diaLongo(dia)}</h2>
+          {alvo && estadoDia && (
+            <div className="row mag-acoes">
+              <span className={`status mag-st ${estadoDia}`}>{ESTADO[estadoDia]}</span>
+              <span className="sp" />
+              {semanaFechada ? <Link className="btn sm ghost" to={`/renda/agenda/${alvo.id}`}>Mudar horários</Link>
+                : alvo.agenda.bloqueios.includes(diaInput(dia)) ? <button className="btn sm ghost" onClick={() => aplicar([dia], false)}>Abrir este dia</button>
+                  : dia >= hoje && estadoDia === 'livre' ? <button className="btn sm ghost" onClick={() => aplicar([dia], true)}>Fechar este dia</button> : null}
+              <button className="btn sm ghost" onClick={() => { setVarios('vazio'); setForm(null); }}>Vários dias</button>
+            </div>
+          )}
+          {temChoque && <div className="alerta warn" style={{ marginBottom: 10 }}><b>Choque de horário.</b> Você tem duas coisas marcadas ao mesmo tempo.</div>}
+          {doDia.length
+            ? <div className="stack mag-lista">{doDia.map((i) => <Item key={i.id} i={i} dia={dia} agora={agora} choque={emChoque.has(i.id)} editar={setForm} />)}</div>
+            : !form && <div className="empty">Nada marcado neste dia.</div>}
+          {form
+            ? <Formulario key={form === 'novo' ? 'novo' : form.id} atual={form === 'novo' ? null : form} dia={dia} fechar={(t) => { setForm(null); if (t) { setDia(inicioDia(t)); setMes(inicioMes(t)); } }} />
+            : <button className="btn" style={{ marginTop: 14 }} onClick={() => setForm('novo')}>Anotar compromisso</button>}
         </>
       )}
-      <div className="mag-legenda">{LEGENDA.map(([t, n]) => <span key={t}><i className={`mag-${t}`} />{n}</span>)}</div>
-      <p className="hint" style={{ marginTop: 8 }}>Só você vê sua agenda. Reservas, serviços e eventos entram sozinhos. O horário de funcionamento de cada espaço fica no <Link to="/renda">Painel</Link>, em Horários.</p>
+      <p className="hint" style={{ marginTop: 18 }}>Só você vê sua agenda. Reservas, serviços e eventos entram sozinhos.</p>
     </>
   );
+}
+
+/** Texto curto da barra: estadia mostra quem vem; o resto, a hora e o nome. */
+function rotulo(i: ItemMeuDia, comeca: boolean): string {
+  const nome = i.quem ?? i.titulo;
+  if (i.estadia || i.diaInteiro || !comeca) return nome;
+  const d = new Date(i.inicio);
+  return `${d.getHours()}h${d.getMinutes() ? String(d.getMinutes()).padStart(2, '0') : ''} ${nome}`;
 }
 
 function Item({ i, dia, agora, choque, editar }: { i: ItemMeuDia; dia: number; agora: number; choque: boolean; editar: (c: Compromisso) => void }) {

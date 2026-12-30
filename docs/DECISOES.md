@@ -132,6 +132,11 @@ Decisões tomadas com a fundadora, Emanuelle Macedo. Prevalecem sobre o pacote o
 
 ## Profissionais
 - Sempre freelancers. Depois de 12 h seguidas disponível, pausa obrigatória de 6 h.
+- **Chamada freela por proximidade (dezembro de 2026, no modelo do Uber):** a vaga freela aprovada toca na tela de quem está perto, faz aquela função e ligou "Receber chamadas de freela". Começa em 1 km e, sem resposta, amplia a cada 1 min: 2, 4, 8 e 15 km. Para depois de 15 min, e a vaga segue no mapa. (Tempos e raios são proposta, em `src/lib/chamada.ts`.)
+  - Quem aceita primeiro fica com o trabalho; a conversa abre na hora e o freela entra na agenda da pessoa. Se ela não puder mais ir, a vaga volta a chamar.
+  - Só recebe quem tem identidade verificada e foto do rosto. A localização fica guardada só enquanto as chamadas estão ligadas; quem contrata vê a distância, não o endereço.
+  - A vaga continua passando pela curadoria antes de chamar.
+  - Falta o servidor: hoje as vagas ficam no aparelho, então a chamada ainda não chega ao celular de outra pessoa.
 
 ## Timer e cobrança (do pacote original, mantido)
 - Aviso 20 min antes do fim, extensão com um toque, tolerância de 5 min, cobrança por minuto com teto de 2x o valor da hora.
@@ -232,6 +237,7 @@ Lista que cresce conforme decidimos. Serve de base para os termos de uso, a pol�
 ## Minha agenda (decidido em dezembro de 2026)
 - Para quem trabalha e para quem aluga espaço se organizar. Fica na aba **Agenda** de Rentabilizar, com atalho no Perfil e resumo de hoje no Painel. Só a própria pessoa vê.
 - Entram sozinhos: reservas e serviços recebidos (com o valor já sem a comissão), eventos dela, o que ela reservou de outros e as datas bloqueadas dos espaços.
+- É um **calendário do mês**, no padrão de anfitriões que as pessoas já conhecem (referência citada pela fundadora: Airbnb): estadia é uma barra que atravessa os dias, dia livre mostra o preço, dia alugado fica verde e dia fechado fica hachurado. Dá para filtrar por espaço e fechar ou abrir um dia ou vários de uma vez.
 - A pessoa anota compromissos, por horário ou dia inteiro. O compromisso pode **fechar um espaço** naquele horário; não dá para fechar em cima de reserva confirmada.
 - Aviso de **choque de horário** quando ela precisa estar em dois lugares ao mesmo tempo.
 - O botão de cada anúncio para horário de funcionamento e datas bloqueadas passou a se chamar **Horários**.

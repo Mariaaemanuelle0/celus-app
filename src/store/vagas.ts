@@ -2,12 +2,14 @@
 // quem procura se candidata com o currículo do perfil. Tudo passa pela curadoria antes de ir ao mapa.
 import type { Candidatura, Vaga } from '../data/types';
 import { moderar } from '../lib/regras';
+import { etapaChamada, jornadaFreela, recebendo, vagaCheia } from '../lib/chamada';
+import { distanciaKm, formatarDistancia, type Ponto } from '../lib/geo';
 import { ler, mudar, notificar, novoId } from './db';
 
 type Resultado = { ok: true; id?: string } | { ok: false; erro: string };
 const falha = (erro: string): { ok: false; erro: string } => ({ ok: false, erro });
 
-export type DadosVaga = Omit<Vaga, 'id' | 'donoId' | 'status' | 'criadoEm'>;
+export type DadosVaga = Omit<Vaga, 'id' | 'donoId' | 'status' | 'criadoEm' | 'chamada'>;
 
 /** Telefone, link, e-mail ou pagamento por fora não entram: o contato acontece pelo app. */
 function conferirTexto(...txts: (string | undefined)[]): string | null {
@@ -41,6 +43,7 @@ export function publicarVaga(dados: DadosVaga): Resultado {
   if (v.contratante.length < 2) return falha('Diga quem contrata: o nome da empresa ou o seu.');
   if (v.profissao === 'outro' && (v.profissaoLivre?.length ?? 0) < 3) return falha('Escreva qual é a profissão da vaga.');
   if (v.tipo === 'freela' && (v.quando?.length ?? 0) < 3) return falha('Diga quando é o trabalho (ex.: sábado, das 18h às 23h).');
+  if (v.tipo === 'freela' && v.inicio && v.fim && !(v.fim > v.inicio && v.fim > Date.now())) return falha('Confira o dia e o horário do trabalho: ele já passou.');
   if (v.tipo === 'freela' && !v.pagamento) return falha('Informe quanto paga o freela.');
   const erro = conferirTexto(v.titulo, v.descricao, v.contratante, v.profissaoLivre, v.quando, v.jornada);
   if (erro) return falha(erro);
@@ -56,6 +59,7 @@ export function candidatar(vagaId: string, mensagem: string): Resultado {
   const v = d0.vagas.find((x) => x.id === vagaId);
   if (!v || v.status !== 'aprovado') return falha('Esta vaga não está mais aberta.');
   if (v.donoId === uid) return falha('Esta vaga é sua.');
+  if (vagaCheia(v, d0.candidaturas)) return falha('Esta vaga já foi preenchida.');
   if (d0.candidaturas.some((c) => c.vagaId === vagaId && c.userId === uid)) return falha('Você já se candidatou a esta vaga.');
   const msg = mensagem.trim().slice(0, 400);
   const erro = conferirTexto(msg);
@@ -104,7 +108,8 @@ export function decidirVaga(vagaId: string, aprovar: boolean) {
     const v = d.vagas.find((x) => x.id === vagaId);
     if (!v) return;
     v.status = aprovar ? 'aprovado' : 'recusado';
-    notificar(d, v.donoId, aprovar ? `Sua vaga "${v.titulo}" está no mapa.` : `Sua vaga "${v.titulo}" não foi aprovada. Confira o texto e publique de novo.`, `/vaga/${v.id}`);
+    if (aprovar && v.tipo === 'freela' && v.chamarAoAprovar) v.chamada = { inicio: Date.now(), recusas: [] };
+    notificar(d, v.donoId, aprovar ? `Sua vaga "${v.titulo}" está no mapa${v.chamada ? ' e já está chamando quem está perto' : ''}.` : `Sua vaga "${v.titulo}" não foi aprovada. Confira o texto e publique de novo.`, `/vaga/${v.id}`);
   });
 }
 
@@ -126,3 +131,79 @@ export function mensagemVaga(candId: string, txt: string): Resultado {
   });
   return { ok: true };
 }
+
+/* ---------- Chamada por proximidade ---------- */
+/** Começa (ou recomeça) a chamar quem está perto, do raio menor para o maior. Quem disse "agora não" antes volta a ser chamado. */
+export function iniciarChamada(vagaId: string): Resultado {
+  const d0 = ler();
+  const v = d0.vagas.find((x) => x.id === vagaId);
+  if (!v || v.donoId !== d0.sessao) return falha('Só quem publicou a vaga pode chamar.');
+  if (v.tipo !== 'freela' || v.status !== 'aprovado') return falha('Só vagas freela aprovadas podem chamar quem está perto.');
+  if (v.fim && v.fim <= Date.now()) return falha('O horário deste trabalho já passou. Publique uma vaga nova.');
+  if (vagaCheia(v, d0.candidaturas)) return falha('Esta vaga já foi preenchida.');
+  mudar((d) => { d.vagas.find((x) => x.id === vagaId)!.chamada = { inicio: Date.now(), recusas: [] }; });
+  return { ok: true };
+}
+export const pararChamada = (vagaId: string) => mudar((d) => { const v = d.vagas.find((x) => x.id === vagaId); if (v?.chamada && v.donoId === d.sessao) v.chamada.parada = true; });
+export const dispensarChamada = (vagaId: string) => mudar((d) => { const v = d.vagas.find((x) => x.id === vagaId); if (v?.chamada && d.sessao && !v.chamada.recusas.includes(d.sessao)) v.chamada.recusas.push(d.sessao); });
+
+/** Quem aceita primeiro fica com o trabalho. A candidatura já nasce escolhida, com a conversa aberta. */
+export function aceitarChamada(vagaId: string, aqui: Ponto): Resultado {
+  const d0 = ler();
+  const u = d0.usuarios[d0.sessao ?? ''];
+  const v = d0.vagas.find((x) => x.id === vagaId);
+  if (!u) return falha('Entre na sua conta.');
+  if (!v || v.donoId === u.id) return falha('Esta vaga não está mais aberta.');
+  if (vagaCheia(v, d0.candidaturas)) return falha('Outra pessoa aceitou antes. Fique de olho, já já toca outra.');
+  const e = etapaChamada(v);
+  const km = distanciaKm(aqui, v);
+  if (!e || !recebendo(u) || km > e.raio) return falha('Esta chamada já parou.');
+  mudar((d) => {
+    const ja = d.candidaturas.find((c) => c.vagaId === vagaId && c.userId === u.id);
+    if (ja) { ja.status = 'escolhida'; ja.aceitouAKm = km; }
+    else d.candidaturas.unshift({ id: novoId(), vagaId, userId: u.id, mensagem: '', t: Date.now(), status: 'escolhida', aceitouAKm: km });
+    const x = d.vagas.find((y) => y.id === vagaId)!;
+    notificar(d, x.donoId, `${u.nome.split(' ')[0]} aceitou "${x.titulo}" e está a ${formatarDistancia(km)}.`, `/vaga/${x.id}`);
+    if (vagaCheia(x, d.candidaturas)) {
+      x.chamada!.parada = true;
+      d.candidaturas.filter((c) => c.vagaId === vagaId && c.status === 'enviada').forEach((c) => { c.status = 'recusada'; notificar(d, c.userId, `A vaga "${x.titulo}" seguiu com outra pessoa. Obrigado por se candidatar.`, `/vaga/${x.id}`); });
+    }
+  });
+  return { ok: true };
+}
+
+/** Quem pegou o freela não pode mais ir: a vaga abre de novo e volta a chamar quem está perto. */
+export function desistirFreela(vagaId: string) {
+  mudar((d) => {
+    const v = d.vagas.find((x) => x.id === vagaId);
+    const c = d.candidaturas.find((x) => x.vagaId === vagaId && x.userId === d.sessao && x.status === 'escolhida');
+    if (!v || !c) return;
+    const nome = d.usuarios[c.userId]?.nome.split(' ')[0] ?? 'A pessoa';
+    d.candidaturas = d.candidaturas.filter((x) => x !== c);
+    const chama = v.status === 'aprovado' && v.tipo === 'freela' && !!v.chamada && !(v.fim && v.fim <= Date.now());
+    if (chama) v.chamada = { inicio: Date.now(), recusas: [c.userId] };
+    notificar(d, v.donoId, `${nome} não pode mais ir em "${v.titulo}".${chama ? ' Já estamos chamando outra pessoa perto.' : ''}`, `/vaga/${v.id}`);
+  });
+}
+
+/** Funções em que a pessoa aceita ser chamada. */
+export const salvarFuncoes = (funcoes: string[]) => mudar((d) => {
+  const u = d.usuarios[d.sessao ?? '']; if (!u) return;
+  u.freela = { ...u.freela, desde: funcoes.length ? u.freela?.desde ?? null : null, funcoes };
+  if (!u.freela.desde) delete u.freela.local;
+});
+
+/** Liga ou desliga as chamadas. A localização só fica guardada enquanto está ligado. */
+export function ligarFreela(ligar: boolean, local: Ponto | null): Resultado {
+  const u = ler().usuarios[ler().sessao ?? ''];
+  if (!u) return falha('Entre na sua conta.');
+  if (ligar) {
+    if (u.verificacao !== 'verificado' || !u.foto) return falha('Para receber chamadas, verifique sua identidade e coloque a foto do seu rosto.');
+    if (!u.freela?.funcoes.length) return falha('Escolha primeiro o que você faz.');
+    if (jornadaFreela(u).pausaMin > 0) return falha('Você está na pausa obrigatória de 6 h.');
+    if (!local) return falha('Libere a localização do aparelho: é ela que mostra os trabalhos perto de você.');
+  }
+  mudar((d) => { const x = d.usuarios[u.id]; x.freela = { funcoes: x.freela?.funcoes ?? [], desde: ligar ? Date.now() : null, ...(ligar && local ? { local } : {}) }; });
+  return { ok: true };
+}
+export const atualizarLocalFreela = (local: Ponto) => mudar((d) => { const f = d.usuarios[d.sessao ?? '']?.freela; if (f?.desde) f.local = local; });

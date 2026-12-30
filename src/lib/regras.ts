@@ -90,7 +90,7 @@ export function repasse(r: Reserva, agora = Date.now()): { estado: 'retido' | 'a
 }
 
 /** Jornada do profissional freelancer: até 12 h seguidas disponível, depois 6 h de pausa. */
-export function jornada(a: Anuncio, agora = Date.now()): { disponivel: boolean; restanteMin: number; pausaMin: number } {
+export function jornada(a: Pick<Anuncio, 'donoId' | 'disponivelDesde' | 'pausaAte'>, agora = Date.now()): { disponivel: boolean; restanteMin: number; pausaMin: number } {
   if (a.donoId === 'celus-demo') return { disponivel: true, restanteMin: JORNADA_H * 60, pausaMin: 0 };
   if (a.disponivelDesde) {
     const fim = a.disponivelDesde + JORNADA_H * 3600_000;

@@ -4,6 +4,7 @@ import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react
 import { useDB, useUsuario } from '../store/db';
 import { cobranca } from '../lib/regras';
 import { Toasts, useAgora } from './ui';
+import { ChamadaFreela } from './Chamada';
 
 /** Link aberto sem estar logado (ex.: QR da academia): volta para ele depois de entrar. */
 function guardarVolta(caminho: string) {
@@ -96,6 +97,7 @@ export function Layout() {
             <NavLink key={a.to} to={a.to} end={a.to === '/' || a.to === '/renda'} className={({ isActive }) => (isActive || (a.to === '/perfil' && DENTRO_DO_PERFIL.test(loc.pathname)) ? 'active' : '')}>{ic(a.d)}{a.nome}</NavLink>
           ))}
         </nav>
+        <ChamadaFreela />
         <Toasts />
       </div>
     </div>

@@ -16,6 +16,7 @@ import { brl, dataEvento, nota, precoBase, rotuloPreco, virgula } from '../lib/f
 import { SLOTS, slotDe } from '../lib/regras';
 import { COR_CSS, PERIODO_TXT, leitura } from '../lib/semaforo';
 import { agendaProxima } from '../lib/agenda';
+import { vagaCheia } from '../lib/chamada';
 import { CartaoAgenda } from '../components/Agenda';
 import { celulaSemaforo } from '../lib/regras';
 import { marcarSemaforo } from '../store/acoes';
@@ -104,15 +105,16 @@ export function MapPage() {
   const termo = busca.trim();
   const usuarios = useDB((d) => d.usuarios);
   const vagasDB = useDB((d) => d.vagas);
+  const candidaturas = useDB((d) => d.candidaturas);
   const vagas = useMemo(() => vagasDB
-    .filter((v) => v.status === 'aprovado')
+    .filter((v) => v.status === 'aprovado' && !vagaCheia(v, candidaturas))
     .filter((v) => !cat || (cat === 'servicos' && v.tipo === 'freela') || (cat === 'empregos' && v.tipo === 'fixa'))
     .filter((v) => !sub || (cat === 'empregos' ? v.regime === sub : v.nicho === sub))
     .filter((v) => !prof || v.profissao === prof)
     .filter(() => !comod.length && !notaMin)
     .filter((v) => !termo || combinaVaga(v, termo))
     .map((v) => ({ v, d: distanciaKm(centro, v) }))
-    .sort((x, y) => x.d - y.d), [vagasDB, cat, sub, prof, comod, notaMin, termo, centro]);
+    .sort((x, y) => x.d - y.d), [vagasDB, candidaturas, cat, sub, prof, comod, notaMin, termo, centro]);
   const vagasNoRaio = vagas.filter((x) => x.d <= raio);
   const todos = useMemo(() => anuncios
     .filter(() => cat !== 'empregos')

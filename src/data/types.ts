@@ -113,6 +113,8 @@ export type Usuario = {
   amizade?: PrefsAmizade;
   /** Currículo profissional: experiências, formação e o que sabe fazer. */
   curriculo?: Curriculo;
+  /** Receber chamadas de freela: o que a pessoa faz ("nicho/profissao"), desde quando está de plantão e onde. O local some ao desligar. */
+  freela?: { funcoes: string[]; desde: number | null; local?: { lat: number; lng: number } };
   /** Onde quem anuncia recebe os repasses. */
   recebimento?: { tipo: 'cpf' | 'cnpj' | 'email' | 'celular' | 'aleatoria'; chave: string; titular: string };
 };
@@ -274,6 +276,13 @@ export type Vaga = {
   unidade: 'hora' | 'dia' | 'servico' | 'mes';
   /** Freela: quando é o trabalho, em texto livre ("sábado, 18h às 23h"). */
   quando?: string;
+  /** Freela: começo e fim do trabalho (vai para a agenda de quem aceita). */
+  inicio?: number;
+  fim?: number;
+  /** Freela: chamar quem está perto assim que a curadoria aprovar. */
+  chamarAoAprovar?: boolean;
+  /** Chamada por proximidade: o raio sai do tempo desde o início (src/lib/chamada.ts). */
+  chamada?: { inicio: number; parada?: boolean; recusas: string[] };
   /** Fixa: regime e jornada. */
   regime?: RegimeVaga;
   jornada?: string;
@@ -283,6 +292,8 @@ export type Vaga = {
 export type Candidatura = {
   id: string; vagaId: string; userId: string; mensagem: string; t: number;
   status: 'enviada' | 'escolhida' | 'recusada';
+  /** Veio da chamada por proximidade: a que distância a pessoa estava ao aceitar. */
+  aceitouAKm?: number;
   /** Conversa entre quem contratou e a pessoa escolhida (sem telefone nem link, como no resto do app). */
   conversa?: { de: string; txt: string; t: number }[];
 };

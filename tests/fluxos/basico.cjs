@@ -13,7 +13,7 @@ log('menor:', await p.textContent('h1'));});
 await step('cadastro',async()=>{await p.click('text=Voltar ao início');await p.click('text=Criar conta');
 await p.fill('#c-nome','Emanuelle Macedo');await p.fill('#c-email','emanuelle@x.com');await p.fill('#c-senha','12345678');await p.fill('#c-nasc','1990-05-01');await p.check('#c-aceite');await p.click('button:has-text("Continuar")');
 await p.waitForURL('**/verificar');await p.setInputFiles('#v-doc',S+'/foto.jpg');await p.setInputFiles('#v-selfie',S+'/foto.jpg');await p.click('text=Enviar para verificação');
-await p.waitForURL(U+'/');log('map:',await p.textContent('h1'));});
+await p.waitForURL(U+'/');log('map:',await p.textContent('.folha-alca b'));});
 await step('reserva',async()=>{await p.fill('#busca','rede');log('busca rede:',await p.$$eval('.cartao .t',e=>e.map(x=>x.textContent)));
 await p.click('.cartao:not(.vaga-cartao) >> nth=0');await p.click('button:has-text("Confirmar e pagar")');await p.click('text=Gerar Pix');await p.click('text=Simular Pix recebido');
 await p.waitForURL('**/reserva/**');log('reserva:',await p.textContent('.eyebrow'));});

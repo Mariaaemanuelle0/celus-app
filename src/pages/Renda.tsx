@@ -22,6 +22,7 @@ import {
 } from '../store/acoes';
 import { useDB, useUsuario } from '../store/db';
 import { LIGADO } from '../lib/recursos';
+import { ReceberChamadas } from '../components/Chamada';
 import { ResumoAgenda } from './MinhaAgenda';
 import { MinhasVagas, VagasParaAprovar } from '../components/Vagas';
 
@@ -64,6 +65,7 @@ export function Painel() {
     <>
       <ConvitesRecebidos />
       <CadastrosAssistidos />
+      <ReceberChamadas />
       <h1>Seu espaço ou serviço trabalhando por você</h1>
       <p className="lead">Uma varanda, uma sala, uma vaga, um banheiro com chuveiro ou o seu serviço. Você define preço, horários e extras.</p>
       <ol className="etapas">
@@ -96,6 +98,8 @@ export function Painel() {
           </div>
         );
       })}
+
+      <ReceberChamadas />
 
       {chamados.length > 0 && (
         <>
