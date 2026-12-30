@@ -11,6 +11,9 @@ export type Extra = { nome: string; preco: number };
 /** Horário de funcionamento por dia da semana (0 = domingo): [abre, fecha] em minutos do dia, ou null = fechado. */
 export type Agenda = { dias: ([number, number] | null)[]; bloqueios: string[] };
 
+/** Compromisso anotado pela própria pessoa. Só ela vê. Com anuncioId, fecha aquele espaço para reservas no período. */
+export type Compromisso = { id: string; userId: string; titulo: string; inicio: number; fim: number; diaInteiro?: boolean; nota?: string; anuncioId?: string; criadoEm: number };
+
 export type StatusAnuncio = 'pendente' | 'aprovado' | 'recusado' | 'pausado' | 'convite';
 
 /** Cadastro assistido: a equipe Journal B cadastra no local e o anfitrião assume o anúncio com um código. */

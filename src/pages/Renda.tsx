@@ -22,6 +22,7 @@ import {
 } from '../store/acoes';
 import { useDB, useUsuario } from '../store/db';
 import { LIGADO } from '../lib/recursos';
+import { ResumoAgenda } from './MinhaAgenda';
 import { MinhasVagas, VagasParaAprovar } from '../components/Vagas';
 
 const STATUS_AN: Record<string, string> = { pendente: 'Aguardando aprovação', aprovado: 'No mapa', recusado: 'Recusado', pausado: 'Pausado', convite: 'Esperando o anfitrião' };
@@ -80,6 +81,7 @@ export function Painel() {
     <>
       <ConvitesRecebidos />
       <h1>Seu painel</h1>
+      <ResumoAgenda />
 
       {servicos.filter((a) => a.status === 'aprovado').map((a) => {
         const j = jornada(a);
@@ -163,7 +165,7 @@ export function Painel() {
           <div className="row" style={{ marginTop: 10 }}>
             {a.tipoPreco === 'ingresso' && a.status === 'aprovado' && !a.evento?.cancelado && <Link className="btn sm" to={`/renda/portaria/${a.id}`}>Portaria</Link>}
             <Link className="btn sm ghost" to={`/renda/editar/${a.id}`}>Editar</Link>
-            {a.tipoPreco !== 'valor' && a.tipoPreco !== 'ingresso' && a.categoria !== 'servicos' && <Link className="btn sm ghost" to={`/renda/agenda/${a.id}`}>Agenda</Link>}
+            {a.tipoPreco !== 'valor' && a.tipoPreco !== 'ingresso' && a.categoria !== 'servicos' && <Link className="btn sm ghost" to={`/renda/agenda/${a.id}`}>Horários</Link>}
             {(a.status === 'aprovado' || a.status === 'pausado') && <button className="btn sm ghost" onClick={() => pausarAnuncio(a.id)}>{a.status === 'pausado' ? 'Reativar' : 'Pausar'}</button>}
           </div>
         </div>
@@ -707,7 +709,7 @@ export function AgendaPage() {
       <p className="hint" style={{ margin: '-6px 0 10px' }}>Dias em que ninguém pode reservar (viagem, manutenção, uso próprio).</p>
       <div className="row"><input type="date" value={nova} onChange={(e) => setNova(e.target.value)} aria-label="Data para bloquear" /><button className="btn sm" type="button" disabled={!nova} onClick={() => { if (!ag.bloqueios.includes(nova)) setAg({ ...ag, bloqueios: [...ag.bloqueios, nova].sort() }); setNova(''); }}>Bloquear</button></div>
       <div className="chips" style={{ marginTop: 10 }}>{ag.bloqueios.map((b) => <button key={b} className="chip" onClick={() => setAg({ ...ag, bloqueios: ag.bloqueios.filter((x) => x !== b) })}>{b.split('-').reverse().join('/')} ×</button>)}{!ag.bloqueios.length && <span className="hint">Nenhuma data bloqueada.</span>}</div>
-      <button className="btn" style={{ marginTop: 20 }} onClick={() => { salvarAgenda(a.id, ag); toast('Agenda salva'); }}>Salvar agenda</button>
+      <button className="btn" style={{ marginTop: 20 }} onClick={() => { salvarAgenda(a.id, ag); toast('Horários salvos'); }}>Salvar horários</button>
     </>
   );
 }

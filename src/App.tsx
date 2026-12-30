@@ -19,6 +19,7 @@ const ExcluirConta = sob(() => import('./pages/PerfilPage'), 'ExcluirConta');
 const Painel = sob(() => import('./pages/Renda'), 'Painel');
 const Anunciar = sob(() => import('./pages/Renda'), 'Anunciar');
 const AgendaPage = sob(() => import('./pages/Renda'), 'AgendaPage');
+const MinhaAgenda = sob(() => import('./pages/MinhaAgenda'), 'MinhaAgenda');
 const Curadoria = sob(() => import('./pages/Renda'), 'Curadoria');
 const EditarAnuncio = sob(() => import('./pages/Renda'), 'EditarAnuncio');
 const Portaria = sob(() => import('./pages/Renda'), 'Portaria');
@@ -91,6 +92,7 @@ export default function App() {
           <Route path="notificacoes" element={<Notificacoes />} />
           <Route path="renda" element={<Painel />} />
           <Route path="renda/anunciar" element={<Anunciar />} />
+          <Route path="renda/agenda" element={<MinhaAgenda />} />
           <Route path="renda/agenda/:id" element={<AgendaPage />} />
           <Route path="renda/editar/:id" element={<EditarAnuncio />} />
           <Route path="renda/portaria/:id" element={<Portaria />} />

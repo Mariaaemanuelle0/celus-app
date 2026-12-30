@@ -11,7 +11,7 @@ Decisões tomadas com a fundadora, Emanuelle Macedo. Prevalecem sobre o pacote o
 - Topo: alternância entre **Procurar** e **Rentabilizar**.
 - Rodapé de Procurar: **Mapa, Feed, Chat, Perfil**. O app abre no Mapa. Não existe aba Início.
 - Comunidades e Feira do Rolo (trocas) ficam dentro do Perfil, cada uma com entrada própria.
-- Rodapé de Rentabilizar: **Painel, Anunciar, Curadoria**.
+- Rodapé de Rentabilizar: **Painel, Agenda, Anunciar, Curadoria**.
 - Livro dos sonhos e reservas ficam dentro do Perfil.
 
 ## Mapa e busca
@@ -228,6 +228,13 @@ Lista que cresce conforme decidimos. Serve de base para os termos de uso, a pol�
 - A logo nova é o "b" minúsculo feito de 14 favos de colmeia, com contorno duplo cor de mel e as cores do Brasil misturadas (verde, amarelo, azul e branco). Ela é o ícone do app instalado, o favicon e a arte da imagem de compartilhar. O nome escrito continua "JOURNAL B." em Fraunces com o ponto vermelho.
 - Abertura: os favos começam na forma da referência aprovada, abelhas (uma por editoria) pousam e mudam de cor, vão embora e os favos se juntam no "b". O nome e o slogan ficam abaixo.
 - Para regerar a logo e os ícones: `node scripts/gerar-logo.cjs`.
+
+## Minha agenda (decidido em dezembro de 2026)
+- Para quem trabalha e para quem aluga espaço se organizar. Fica na aba **Agenda** de Rentabilizar, com atalho no Perfil e resumo de hoje no Painel. Só a própria pessoa vê.
+- Entram sozinhos: reservas e serviços recebidos (com o valor já sem a comissão), eventos dela, o que ela reservou de outros e as datas bloqueadas dos espaços.
+- A pessoa anota compromissos, por horário ou dia inteiro. O compromisso pode **fechar um espaço** naquele horário; não dá para fechar em cima de reserva confirmada.
+- Aviso de **choque de horário** quando ela precisa estar em dois lugares ao mesmo tempo.
+- O botão de cada anúncio para horário de funcionamento e datas bloqueadas passou a se chamar **Horários**.
 
 ## Ideias em discussão
 - **Currículo de freelancer:** histórico de trabalhos e estrelas visível só para quem está contratando; locais também ganham nota de "bom para trabalhar como freelancer". Próxima etapa.

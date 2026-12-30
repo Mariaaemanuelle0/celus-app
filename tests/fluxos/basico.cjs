@@ -42,7 +42,7 @@ await p.waitForURL('**/renda');log('status:',await p.textContent('.status'));});
 await step('curadoria',async()=>{await p.click('nav >> text=Curadoria');log('cur:',await p.textContent('.lead'));
 await p.click('text=Procurar');await p.click('nav >> text=Perfil');await p.check('.sumline.check input');
 await p.click('text=Rentabilizar');await p.click('nav >> text=Curadoria');await p.click('button:has-text("Aprovar")');log('aprov:',await p.textContent('.toast'));});
-await step('agenda',async()=>{await p.click('nav >> text=Painel');await p.click('text=Agenda');await p.fill('input[type=date]','2026-12-25');await p.click('text=Bloquear');await p.click('text=Salvar agenda');log('agenda:',await p.textContent('.toast'));
+await step('agenda',async()=>{await p.click('nav >> text=Painel');await p.click('text=Horários');await p.fill('input[type=date]','2026-12-25');await p.click('text=Bloquear');await p.click('text=Salvar horários');log('agenda:',await p.textContent('.toast'));
 await p.click('nav >> text=Painel');await p.screenshot({path:S+'/t-painel.png',fullPage:true});});
 await step('servico',async()=>{await p.click('text=Procurar');await p.fill('#busca','eletricista');await p.click('.cartao:not(.vaga-cartao) >> nth=0');await p.click('button:has-text("Chamar")');await p.click('text=Gerar Pix');await p.click('text=Simular Pix recebido');await p.waitForTimeout(9000);await p.click('text=Simular conferência do código');await p.waitForTimeout(300);log('servico:',await p.textContent('.eyebrow'));
 await p.click('text=O serviço terminou');await p.waitForTimeout(300);log('aval serv:',await p.textContent('h1'));});

@@ -77,6 +77,12 @@ export function PerfilPage() {
         <span aria-hidden="true">›</span>
       </Link>
 
+      <Link to="/renda/agenda" className="box am-entrada">
+        <span className="entrada-ic cv-cor" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="5" width="16" height="15" rx="2" /><path d="M4 10h16M8 3v4M16 3v4" /></svg></span>
+        <span className="sp"><b>Minha agenda</b><span className="hint" style={{ display: 'block' }}>Reservas, trabalhos e compromissos num lugar só</span></span>
+        <span aria-hidden="true">›</span>
+      </Link>
+
       <Link to="/amizade" className="box am-entrada">
         <span className="entrada-ic am-cor" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="8" cy="8" r="3" /><circle cx="16" cy="8" r="3" /><path d="M2.5 19c.5-3 2.8-5 5.5-5 1.6 0 3 .6 4 1.7 1-1.1 2.4-1.7 4-1.7 2.7 0 5 2 5.5 5" /></svg></span>
         <span className="sp"><b>Buscar amizade</b><span className="hint" style={{ display: 'block' }}>Gente perto, buscando agora</span></span>

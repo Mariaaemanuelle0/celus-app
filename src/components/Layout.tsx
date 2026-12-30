@@ -32,6 +32,7 @@ const DENTRO_DO_PERFIL = /^\/(comunidade|trocas|troca|pessoa|bês|saude|ranking|
 
 const RENDA = [
   { to: '/renda', nome: 'Painel', d: <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /> },
+  { to: '/renda/agenda', nome: 'Agenda', d: <><rect x="4" y="5" width="16" height="15" rx="2" /><path d="M4 10h16M8 3v4M16 3v4" /></> },
   { to: '/renda/anunciar', nome: 'Anunciar', d: <><circle cx="12" cy="12" r="9" /><path d="M12 8v8M8 12h8" /></> },
   { to: '/renda/curadoria', nome: 'Curadoria', d: <><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z" /><path d="M8.5 12l2.5 2.5 4.5-5" /></> },
 ];

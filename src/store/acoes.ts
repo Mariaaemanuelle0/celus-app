@@ -1,4 +1,4 @@
-import type { Anuncio, Encontro, Extra, Ingresso, Pacote, Reserva } from '../data/types';
+import type { Anuncio, Compromisso, Encontro, Extra, Ingresso, Pacote, Reserva } from '../data/types';
 import { distanciaKm, type Ponto } from '../lib/geo';
 import {
   FEIRA_MAX, FEIRA_MIN, RAIO_CHECKIN_M, chaveSemana, codigoQR, diaLocal, janelaAtual,
@@ -99,6 +99,7 @@ export function checarDisponibilidade(a: Anuncio, inicio: number, fim: number, p
     const minFim = minIni + (fim - inicio) / 60_000;
     if (minIni < h[0] || minFim > h[1]) return `Funciona das ${hhmm(h[0])} às ${hhmm(h[1])}. Escolha outro horário ou pacote menor.`;
   }
+  if (ler().compromissos.some((c) => c.anuncioId === a.id && c.inicio < fim && c.fim > inicio)) return 'O anfitrião fechou este horário. Escolha outro.';
   const conflitos = ler().reservas.filter((r) => r.anuncioId === a.id && ['confirmada', 'em_uso'].includes(r.status) && r.inicio < fim && fimPrevisto(r, a) > inicio);
   if (a.porPessoa) {
     const ocupadas = conflitos.reduce((s, r) => s + r.pessoas, 0);
@@ -522,6 +523,28 @@ export function editarAnuncio(id: string, dados: DadosAnuncio, local?: Ponto) {
 export const pausarAnuncio = (id: string) => mudar((d) => { const a = d.anuncios.find((x) => x.id === id); if (a) a.status = a.status === 'pausado' ? 'aprovado' : 'pausado'; });
 export const salvarAgenda = (id: string, agenda: Anuncio['agenda']) => mudar((d) => { const a = d.anuncios.find((x) => x.id === id); if (a) a.agenda = agenda; });
 
+/* ---------- Minha agenda ---------- */
+/** Cria ou atualiza um compromisso. Não deixa fechar um espaço em cima de uma reserva que já existe. */
+export function salvarCompromisso(c: Omit<Compromisso, 'id' | 'userId' | 'criadoEm'>, id?: string): Resultado {
+  const d0 = ler(); const uid = d0.sessao; if (!uid) return falha('Entre na sua conta.');
+  const titulo = c.titulo.trim();
+  if (!titulo) return falha('Escreva o que é o compromisso.');
+  if (!(c.fim > c.inicio)) return falha('Confira o dia e o horário.');
+  if (c.anuncioId) {
+    const a = d0.anuncios.find((x) => x.id === c.anuncioId);
+    if (!a || a.donoId !== uid) return falha('Você só pode fechar os seus próprios espaços.');
+    if (d0.reservas.some((r) => r.anuncioId === a.id && ['confirmada', 'em_uso'].includes(r.status) && r.inicio < c.fim && fimPrevisto(r, a) > c.inicio)) return falha('Esse espaço já tem reserva nesse horário. Escolha outro horário ou anote só para você.');
+  }
+  mudar((d) => {
+    const dados = { ...c, titulo, nota: c.nota?.trim() || undefined };
+    const x = id ? d.compromissos.find((y) => y.id === id && y.userId === uid) : undefined;
+    if (x) Object.assign(x, dados);
+    else d.compromissos.push({ ...dados, id: novoId(), userId: uid, criadoEm: Date.now() });
+  });
+  return { ok: true };
+}
+export const apagarCompromisso = (id: string) => mudar((d) => { d.compromissos = d.compromissos.filter((c) => !(c.id === id && c.userId === d.sessao)); });
+
 export { cobranca };
 
 /** Stories no ar: dentro das 3 h e sem denúncia de usuário pendente (ocultos até a curadoria decidir). */
@@ -814,6 +837,7 @@ export async function excluirConta(senha: string): Promise<Resultado> {
   if (noServidor) { const r = await excluirContaServidor(senha); if (!r.ok) return r; }
   mudar((d) => {
     delete d.usuarios[uid]; delete d.carteiras[uid];
+    d.compromissos = d.compromissos.filter((x) => x.userId !== uid);
     d.sonhos = d.sonhos.filter((x) => x.userId !== uid);
     d.interesses = d.interesses.filter((x) => x.userId !== uid);
     d.checkins = d.checkins.filter((x) => x.userId !== uid);
