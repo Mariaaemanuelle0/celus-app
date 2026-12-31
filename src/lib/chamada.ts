@@ -11,7 +11,7 @@ export const ETAPA_S = 60;
 export const CHAMADA_MAX_S = 15 * 60;
 
 export const escolhidos = (v: Vaga, cands: Candidatura[]) => cands.filter((c) => c.vagaId === v.id && c.status === 'escolhida').length;
-export const vagaCheia = (v: Vaga, cands: Candidatura[]) => v.tipo === 'freela' && escolhidos(v, cands) >= v.quantidade;
+export const vagaCheia = (v: Vaga, cands: Candidatura[]) => v.tipo === 'freela' && (v.preenchidas ?? escolhidos(v, cands)) >= v.quantidade;
 
 export type Etapa = { i: number; raio: number; /** Segundos até ampliar (null no raio maior). */ proxima: number | null };
 /** Em que raio a chamada está agora, ou null se não está tocando. */

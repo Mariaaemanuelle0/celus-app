@@ -41,6 +41,7 @@ const RankingPage = sob(() => import('./pages/Ranking'), 'RankingPage');
 const LoteriaPage = sob(() => import('./pages/Loteria'), 'LoteriaPage');
 const VagaPage = sob(() => import('./pages/Vagas'), 'VagaPage');
 const PublicarVaga = sob(() => import('./pages/Vagas'), 'PublicarVaga');
+const Amarelinho = sob(() => import('./pages/Amarelinho'), 'Amarelinho');
 const FuncoesFreela = sob(() => import('./pages/Vagas'), 'FuncoesFreela');
 const MateriaPage = sob(() => import('./pages/Edicao'), 'MateriaPage');
 const PostPage = sob(() => import('./pages/Edicao'), 'PostPage');
@@ -98,6 +99,7 @@ export default function App() {
           <Route path="renda/editar/:id" element={<EditarAnuncio />} />
           <Route path="renda/portaria/:id" element={<Portaria />} />
           <Route path="renda/curadoria" element={<Curadoria />} />
+          <Route path="amarelinho" element={<Amarelinho />} />
           <Route path="vaga/:id" element={<VagaPage />} />
           <Route path="renda/chamadas" element={<FuncoesFreela />} />
           <Route path="renda/vaga" element={<PublicarVaga />} />

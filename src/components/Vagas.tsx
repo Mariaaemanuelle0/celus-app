@@ -5,7 +5,7 @@ import type { Vaga } from '../data/types';
 import { formatarDistancia } from '../lib/geo';
 import { useDB, useUsuario } from '../store/db';
 import { decidirVaga } from '../store/vagas';
-import { toast } from './ui';
+import { avisar } from './ui';
 
 export const corVaga = (v: Vaga) => (v.tipo === 'fixa' ? EMPREGOS.cor : CATEGORIAS.servicos.cor);
 export const rotuloTipoVaga = (v: Vaga) => (v.tipo === 'fixa' ? `Emprego ${REGIMES[v.regime ?? 'clt']}` : 'Vaga freela');
@@ -75,7 +75,7 @@ export function VagasParaAprovar() {
           <div className="meta">{rotuloTipoVaga(v)}, {nomeVaga(v)}. {v.contratante}, {v.bairro}. {pagamentoVaga(v)}. Publicada por {usuarios[v.donoId]?.nome ?? 'alguém'}.</div>
           <p className="hint">{v.descricao}</p>
           <p className="hint">Confira se a vaga é real, se o pagamento faz sentido e se não pede dinheiro de quem se candidata.</p>
-          <div className="row"><button className="btn sm" onClick={() => { decidirVaga(v.id, true); toast('Vaga aprovada'); }}>Aprovar</button><button className="btn sm ghost" onClick={() => { decidirVaga(v.id, false); toast('Vaga recusada'); }}>Recusar</button></div>
+          <div className="row"><button className="btn sm" onClick={() => avisar(decidirVaga(v.id, true), 'Vaga aprovada')}>Aprovar</button><button className="btn sm ghost" onClick={() => avisar(decidirVaga(v.id, false), 'Vaga recusada')}>Recusar</button></div>
         </div>
       ))}</div> : <div className="empty">Nenhuma vaga para aprovar.</div>}
     </>

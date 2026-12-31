@@ -113,6 +113,8 @@ export type Usuario = {
   amizade?: PrefsAmizade;
   /** Currículo profissional: experiências, formação e o que sabe fazer. */
   curriculo?: Curriculo;
+  /** Pessoa trazida do servidor só para mostrar (candidato, quem publicou). Não é conta deste aparelho. */
+  doServidor?: boolean;
   /** Receber chamadas de freela: o que a pessoa faz ("nicho/profissao"), desde quando está de plantão e onde. O local some ao desligar. */
   freela?: { funcoes: string[]; desde: number | null; local?: { lat: number; lng: number } };
   /** Onde quem anuncia recebe os repasses. */
@@ -287,6 +289,8 @@ export type Vaga = {
   regime?: RegimeVaga;
   jornada?: string;
   quantidade: number;
+  /** Quantas pessoas já foram escolhidas, contado pelo servidor (quem não publicou não vê os candidatos). */
+  preenchidas?: number;
   criadoEm: number;
 };
 export type Candidatura = {

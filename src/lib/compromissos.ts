@@ -145,3 +145,6 @@ export function barrasDaSemana(itens: ItemMeuDia[], dias: number[]): { barras: B
   }
   return { barras, mais };
 }
+
+/** "sex., 01/01, das 19:00 às 01:00" */
+export const quandoVaga = (inicio: number, fim: number) => `${new Date(inicio).toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' })}, das ${horaMin(inicio)} às ${horaMin(fim)}`;

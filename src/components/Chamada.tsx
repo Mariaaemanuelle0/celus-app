@@ -8,7 +8,8 @@ import { itensDaAgenda } from '../lib/compromissos';
 import { distanciaKm, formatarDistancia } from '../lib/geo';
 import { ler, useDB, useUsuario } from '../store/db';
 import { aceitarChamada, atualizarLocalFreela, ligarFreela, dispensarChamada, iniciarChamada, pararChamada } from '../store/vagas';
-import { toast, useAgora, useLocalizacao } from './ui';
+import { alcanceServidor } from '../store/vagasServidor';
+import { avisar, toast, useAgora, useLocalizacao } from './ui';
 
 /** Fica no Layout: aparece por cima de qualquer tela quando uma vaga perto está chamando. */
 export function ChamadaFreela() {
@@ -29,6 +30,7 @@ function Tocando({ u }: { u: Usuario }) {
   const fila = aqui && recebendo(u, agora) ? chamadasPara(u, aqui, vagas, cands, agora) : [];
   const atual = fila[0];
   const id = atual?.v.id;
+  const [ocupado, setOcupado] = useState(false);
   useEffect(() => { if (id) { try { navigator.vibrate?.([300, 150, 300]); } catch { /* aparelho sem vibração */ } } }, [id]);
   if (!atual) return null;
   const { v, d } = atual;
@@ -44,8 +46,8 @@ function Tocando({ u }: { u: Usuario }) {
         <p style={{ margin: 0 }}><b>{v.quando}</b></p>
         <p className="hint chamada-desc">{v.descricao}</p>
         {choque && <div className="alerta warn"><b>Atenção:</b> você já tem “{choque.titulo}” nesse horário.</div>}
-        <button className="btn" onClick={() => { const r = aceitarChamada(v.id, aqui!); if (!r.ok) return toast(r.erro); toast('É seu! Combine os detalhes na conversa'); nav(`/vaga/${v.id}`); }}>Aceitar trabalho</button>
-        <button className="btn ghost" onClick={() => dispensarChamada(v.id)}>Agora não</button>
+        <button className="btn" disabled={ocupado} onClick={async () => { setOcupado(true); const deu = await avisar(aceitarChamada(v.id, aqui!), 'É seu! Combine os detalhes na conversa'); setOcupado(false); if (deu) nav(`/vaga/${v.id}`); }}>{ocupado ? 'Confirmando…' : 'Aceitar trabalho'}</button>
+        <button className="btn ghost" disabled={ocupado} onClick={() => avisar(dispensarChamada(v.id))}>Agora não</button>
         <span className="hint" style={{ textAlign: 'center' }}>{fila.length > 1 ? `Mais ${fila.length - 1} chamando perto de você.` : v.quantidade > 1 ? `${v.quantidade} vagas. Quem aceita primeiro fica com o trabalho.` : 'Quem aceita primeiro fica com o trabalho.'}</span>
       </div>
     </div>
@@ -62,9 +64,9 @@ export function ReceberChamadas() {
   const nav = useNavigate();
   const j = jornadaFreela(u);
   const funcoes = u.freela?.funcoes ?? [];
-  const alternar = () => {
+  const alternar = async () => {
     if (!funcoes.length) return nav('/renda/chamadas');
-    const r = ligarFreela(!j.disponivel, gps);
+    const r = await ligarFreela(!j.disponivel, gps);
     toast(r.ok ? (j.disponivel ? 'Você não recebe mais chamadas' : 'Pronto! Vagas perto de você vão tocar aqui') : r.erro);
   };
   return (
@@ -84,10 +86,20 @@ export function RadarChamada({ v }: { v: Vaga }) {
   const usuarios = useDB((d) => d.usuarios);
   const cands = useDB((d) => d.candidaturas);
   const [erro, setErro] = useState('');
+  // No servidor, só ele sabe onde cada pessoa está: aqui chega apenas o número.
+  const [doServidor, setDoServidor] = useState<number | null>(null);
+  const tocando = !!etapaChamada(v, agora);
+  useEffect(() => {
+    if (!tocando) return;
+    const ver = () => alcanceServidor(v.id).then(setDoServidor).catch(() => {});
+    ver();
+    const id = setInterval(ver, 6000);
+    return () => clearInterval(id);
+  }, [tocando, v.id]);
   if (v.tipo !== 'freela' || v.status !== 'aprovado') return null;
   const e = etapaChamada(v, agora);
   const n = escolhidos(v, cands);
-  const chamar = () => { const r = iniciarChamada(v.id); setErro(r.ok ? '' : r.erro); };
+  const chamar = async () => { const r = await iniciarChamada(v.id); setErro(r.ok ? '' : r.erro); };
   if (n >= v.quantidade) return <div className="alerta ok" style={{ marginTop: 14 }}><b>{v.quantidade > 1 ? 'Equipe completa.' : 'Vaga preenchida.'}</b> A vaga saiu do mapa. Combine os detalhes na conversa.</div>;
   if (!e) return (
     <div className="box radar-vaga">
@@ -97,7 +109,7 @@ export function RadarChamada({ v }: { v: Vaga }) {
       <button className="btn" onClick={chamar}>{v.chamada ? 'Chamar de novo' : 'Chamar quem está perto'}</button>
     </div>
   );
-  const perto = alcance(v, e.raio, usuarios, cands, agora);
+  const perto = doServidor ?? alcance(v, e.raio, usuarios, cands, agora);
   return (
     <div className="box radar-vaga" role="status">
       <svg viewBox="0 0 200 200" className="radar-svg" aria-hidden="true">
@@ -108,7 +120,7 @@ export function RadarChamada({ v }: { v: Vaga }) {
       <b>Chamando a até {e.raio} km</b>
       <span className="hint">{perto ? `Tocando para ${perto} ${perto === 1 ? 'pessoa' : 'pessoas'}.` : 'Ninguém disponível neste raio ainda.'} {e.proxima ? <>Amplia para {RAIOS_KM[e.i + 1]} km em <b className="num">{e.proxima}s</b>.</> : 'Este é o raio maior.'}</span>
       {v.quantidade > 1 && <span className="hint">{n} de {v.quantidade} vagas preenchidas.</span>}
-      <button className="btn sm ghost" onClick={() => { pararChamada(v.id); toast('Chamada parada. A vaga segue no mapa'); }}>Parar chamada</button>
+      <button className="btn sm ghost" onClick={() => avisar(pararChamada(v.id), 'Chamada parada. A vaga segue no mapa')}>Parar chamada</button>
     </div>
   );
 }

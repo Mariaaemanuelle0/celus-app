@@ -111,3 +111,10 @@ export function useLocalizacao() {
   }, []);
   return p;
 }
+
+/** Espera a ação e mostra o resultado: o recado de sucesso ou o motivo de não ter dado certo. */
+export async function avisar(acao: Promise<{ ok: true } | { ok: false; erro: string }>, sucesso?: string): Promise<boolean> {
+  const r = await acao;
+  if (!r.ok) toast(r.erro); else if (sucesso) toast(sucesso);
+  return r.ok;
+}

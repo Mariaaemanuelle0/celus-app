@@ -1,15 +1,16 @@
 // Vagas: freela (trabalho avulso) e emprego fixo. Quem publica é pessoa ou empresa;
 // quem procura se candidata com o currículo do perfil. Tudo passa pela curadoria antes de ir ao mapa.
+// As funções "...Local" valem no modo demonstração. Com o servidor, as mesmas regras são conferidas no banco (migração 0004).
 import type { Candidatura, Vaga } from '../data/types';
 import { moderar } from '../lib/regras';
 import { etapaChamada, jornadaFreela, recebendo, vagaCheia } from '../lib/chamada';
 import { distanciaKm, formatarDistancia, type Ponto } from '../lib/geo';
 import { ler, mudar, notificar, novoId } from './db';
+import { noBanco, type Resultado } from './vagasServidor';
 
-type Resultado = { ok: true; id?: string } | { ok: false; erro: string };
 const falha = (erro: string): { ok: false; erro: string } => ({ ok: false, erro });
 
-export type DadosVaga = Omit<Vaga, 'id' | 'donoId' | 'status' | 'criadoEm' | 'chamada'>;
+export type DadosVaga = Omit<Vaga, 'id' | 'donoId' | 'status' | 'criadoEm' | 'chamada' | 'preenchidas'>;
 
 /** Telefone, link, e-mail ou pagamento por fora não entram: o contato acontece pelo app. */
 function conferirTexto(...txts: (string | undefined)[]): string | null {
@@ -21,7 +22,7 @@ function conferirTexto(...txts: (string | undefined)[]): string | null {
   return null;
 }
 
-export function publicarVaga(dados: DadosVaga): Resultado {
+export async function publicarVaga(dados: DadosVaga): Promise<Resultado> {
   const d0 = ler();
   const uid = d0.sessao;
   if (!uid) return falha('Entre na sua conta para publicar uma vaga.');
@@ -47,12 +48,14 @@ export function publicarVaga(dados: DadosVaga): Resultado {
   if (v.tipo === 'freela' && !v.pagamento) return falha('Informe quanto paga o freela.');
   const erro = conferirTexto(v.titulo, v.descricao, v.contratante, v.profissaoLivre, v.quando, v.jornada);
   if (erro) return falha(erro);
-  const id = novoId();
-  mudar((d) => { d.vagas.unshift({ ...v, id, donoId: uid, status: 'pendente', criadoEm: Date.now() }); });
-  return { ok: true, id };
+  return noBanco('vaga_publicar', { d: v }, () => {
+    const id = novoId();
+    mudar((d) => { d.vagas.unshift({ ...v, id, donoId: uid, status: 'pendente', criadoEm: Date.now() }); });
+    return { ok: true, id };
+  });
 }
 
-export function candidatar(vagaId: string, mensagem: string): Resultado {
+function candidatarLocal(vagaId: string, mensagem: string): Resultado {
   const d0 = ler();
   const uid = d0.sessao;
   if (!uid) return falha('Entre na sua conta para se candidatar.');
@@ -71,12 +74,12 @@ export function candidatar(vagaId: string, mensagem: string): Resultado {
   return { ok: true };
 }
 
-export function desistir(vagaId: string) {
+function desistirLocal(vagaId: string) {
   const uid = ler().sessao;
   if (uid) mudar((d) => { d.candidaturas = d.candidaturas.filter((c) => !(c.vagaId === vagaId && c.userId === uid && c.status === 'enviada')); });
 }
 
-export function decidirCandidato(candId: string, status: Candidatura['status']): Resultado {
+function decidirCandidatoLocal(candId: string, status: Candidatura['status']): Resultado {
   const d0 = ler();
   const c = d0.candidaturas.find((x) => x.id === candId);
   const v = c && d0.vagas.find((x) => x.id === c.vagaId);
@@ -90,7 +93,7 @@ export function decidirCandidato(candId: string, status: Candidatura['status']):
   return { ok: true };
 }
 
-export function encerrarVaga(vagaId: string) {
+function encerrarVagaLocal(vagaId: string) {
   const uid = ler().sessao;
   mudar((d) => {
     const v = d.vagas.find((x) => x.id === vagaId);
@@ -101,7 +104,7 @@ export function encerrarVaga(vagaId: string) {
 }
 
 /** Curadoria (equipe Journal B). */
-export function decidirVaga(vagaId: string, aprovar: boolean) {
+function decidirVagaLocal(vagaId: string, aprovar: boolean) {
   const uid = ler().sessao;
   mudar((d) => {
     if (!uid || !d.usuarios[uid]?.equipeCelus) return;
@@ -114,7 +117,7 @@ export function decidirVaga(vagaId: string, aprovar: boolean) {
 }
 
 /** Conversa da vaga: só entre quem publicou e a pessoa escolhida. */
-export function mensagemVaga(candId: string, txt: string): Resultado {
+function mensagemVagaLocal(candId: string, txt: string): Resultado {
   const d0 = ler();
   const uid = d0.sessao;
   const c = d0.candidaturas.find((x) => x.id === candId);
@@ -134,7 +137,7 @@ export function mensagemVaga(candId: string, txt: string): Resultado {
 
 /* ---------- Chamada por proximidade ---------- */
 /** Começa (ou recomeça) a chamar quem está perto, do raio menor para o maior. Quem disse "agora não" antes volta a ser chamado. */
-export function iniciarChamada(vagaId: string): Resultado {
+function iniciarChamadaLocal(vagaId: string): Resultado {
   const d0 = ler();
   const v = d0.vagas.find((x) => x.id === vagaId);
   if (!v || v.donoId !== d0.sessao) return falha('Só quem publicou a vaga pode chamar.');
@@ -144,11 +147,11 @@ export function iniciarChamada(vagaId: string): Resultado {
   mudar((d) => { d.vagas.find((x) => x.id === vagaId)!.chamada = { inicio: Date.now(), recusas: [] }; });
   return { ok: true };
 }
-export const pararChamada = (vagaId: string) => mudar((d) => { const v = d.vagas.find((x) => x.id === vagaId); if (v?.chamada && v.donoId === d.sessao) v.chamada.parada = true; });
-export const dispensarChamada = (vagaId: string) => mudar((d) => { const v = d.vagas.find((x) => x.id === vagaId); if (v?.chamada && d.sessao && !v.chamada.recusas.includes(d.sessao)) v.chamada.recusas.push(d.sessao); });
+const pararChamadaLocal = (vagaId: string) => mudar((d) => { const v = d.vagas.find((x) => x.id === vagaId); if (v?.chamada && v.donoId === d.sessao) v.chamada.parada = true; });
+const dispensarChamadaLocal = (vagaId: string) => mudar((d) => { const v = d.vagas.find((x) => x.id === vagaId); if (v?.chamada && d.sessao && !v.chamada.recusas.includes(d.sessao)) v.chamada.recusas.push(d.sessao); });
 
 /** Quem aceita primeiro fica com o trabalho. A candidatura já nasce escolhida, com a conversa aberta. */
-export function aceitarChamada(vagaId: string, aqui: Ponto): Resultado {
+function aceitarChamadaLocal(vagaId: string, aqui: Ponto): Resultado {
   const d0 = ler();
   const u = d0.usuarios[d0.sessao ?? ''];
   const v = d0.vagas.find((x) => x.id === vagaId);
@@ -173,7 +176,7 @@ export function aceitarChamada(vagaId: string, aqui: Ponto): Resultado {
 }
 
 /** Quem pegou o freela não pode mais ir: a vaga abre de novo e volta a chamar quem está perto. */
-export function desistirFreela(vagaId: string) {
+function desistirFreelaLocal(vagaId: string) {
   mudar((d) => {
     const v = d.vagas.find((x) => x.id === vagaId);
     const c = d.candidaturas.find((x) => x.vagaId === vagaId && x.userId === d.sessao && x.status === 'escolhida');
@@ -186,15 +189,17 @@ export function desistirFreela(vagaId: string) {
   });
 }
 
-/** Funções em que a pessoa aceita ser chamada. */
-export const salvarFuncoes = (funcoes: string[]) => mudar((d) => {
+/** Marca ou desmarca uma função em que a pessoa aceita ser chamada. */
+const alternarFuncaoLocal = (f: string) => mudar((d) => {
   const u = d.usuarios[d.sessao ?? '']; if (!u) return;
+  const antes = u.freela?.funcoes ?? [];
+  const funcoes = antes.includes(f) ? antes.filter((x) => x !== f) : [...antes, f];
   u.freela = { ...u.freela, desde: funcoes.length ? u.freela?.desde ?? null : null, funcoes };
   if (!u.freela.desde) delete u.freela.local;
 });
 
 /** Liga ou desliga as chamadas. A localização só fica guardada enquanto está ligado. */
-export function ligarFreela(ligar: boolean, local: Ponto | null): Resultado {
+function ligarFreelaLocal(ligar: boolean, local: Ponto | null): Resultado {
   const u = ler().usuarios[ler().sessao ?? ''];
   if (!u) return falha('Entre na sua conta.');
   if (ligar) {
@@ -206,4 +211,20 @@ export function ligarFreela(ligar: boolean, local: Ponto | null): Resultado {
   mudar((d) => { const x = d.usuarios[u.id]; x.freela = { funcoes: x.freela?.funcoes ?? [], desde: ligar ? Date.now() : null, ...(ligar && local ? { local } : {}) }; });
   return { ok: true };
 }
-export const atualizarLocalFreela = (local: Ponto) => mudar((d) => { const f = d.usuarios[d.sessao ?? '']?.freela; if (f?.desde) f.local = local; });
+const atualizarLocalFreelaLocal = (local: Ponto) => mudar((d) => { const f = d.usuarios[d.sessao ?? '']?.freela; if (f?.desde) f.local = local; });
+
+/* ---------- O que as telas usam ---------- */
+export const candidatar = (vagaId: string, mensagem: string) => noBanco('vaga_candidatar', { alvo: vagaId, texto: mensagem }, () => candidatarLocal(vagaId, mensagem));
+export const desistir = (vagaId: string) => noBanco('vaga_desistir', { alvo: vagaId }, () => desistirLocal(vagaId));
+export const decidirCandidato = (candId: string, status: Candidatura['status']) => noBanco('vaga_escolher', { cand: candId, novo: status }, () => decidirCandidatoLocal(candId, status));
+export const encerrarVaga = (vagaId: string) => noBanco('vaga_encerrar', { alvo: vagaId }, () => encerrarVagaLocal(vagaId));
+export const decidirVaga = (vagaId: string, aprovar: boolean) => noBanco('vaga_decidir', { alvo: vagaId, aprovar }, () => decidirVagaLocal(vagaId, aprovar));
+export const mensagemVaga = (candId: string, txt: string) => noBanco('vaga_mensagem', { cand: candId, texto: txt }, () => mensagemVagaLocal(candId, txt));
+export const iniciarChamada = (vagaId: string) => noBanco('vaga_chamar', { alvo: vagaId }, () => iniciarChamadaLocal(vagaId));
+export const pararChamada = (vagaId: string) => noBanco('vaga_parar', { alvo: vagaId }, () => pararChamadaLocal(vagaId));
+export const dispensarChamada = (vagaId: string) => noBanco('vaga_dispensar', { alvo: vagaId }, () => dispensarChamadaLocal(vagaId), () => dispensarChamadaLocal(vagaId));
+export const aceitarChamada = (vagaId: string, aqui: Ponto) => noBanco('vaga_aceitar', { alvo: vagaId, la: aqui.lat, ln: aqui.lng }, () => aceitarChamadaLocal(vagaId, aqui));
+export const desistirFreela = (vagaId: string) => noBanco('vaga_desistir', { alvo: vagaId }, () => desistirFreelaLocal(vagaId));
+export const alternarFuncao = (f: string) => noBanco('freela_funcoes', () => ({ lista: ler().usuarios[ler().sessao ?? '']?.freela?.funcoes ?? [] }), () => alternarFuncaoLocal(f), () => alternarFuncaoLocal(f));
+export const ligarFreela = (ligar: boolean, local: Ponto | null) => noBanco('freela_ligar', { ligar, la: local?.lat ?? null, ln: local?.lng ?? null }, () => ligarFreelaLocal(ligar, local));
+export const atualizarLocalFreela = (local: Ponto) => noBanco('freela_local', { la: local.lat, ln: local.lng }, () => atualizarLocalFreelaLocal(local), () => atualizarLocalFreelaLocal(local));

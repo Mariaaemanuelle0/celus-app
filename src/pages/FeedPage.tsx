@@ -69,6 +69,7 @@ export function FeedPage() {
 
       <div className="chips ed-filtros" role="group" aria-label="Seções">
         {Object.entries(FILTROS).map(([k, n]) => <button key={k} className="chip" aria-pressed={filtro === k} onClick={() => setFiltro(k as keyof typeof FILTROS)}>{n}</button>)}
+        <Link to="/amarelinho" className="chip amarelinho-link">Amarelinho</Link>
       </div>
 
       {manchete && <Manchete m={manchete} />}

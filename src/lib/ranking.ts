@@ -42,6 +42,7 @@ export function ranking(d: Pick<DB, 'usuarios' | 'carteiras' | 'anuncios' | 'loc
   const frac = agora >= fim ? 1 : Math.max(0.05, (agora - ini) / (fim - ini));
   const reais: Participante[] = [];
   for (const u of Object.values(d.usuarios)) {
+    if (u.doServidor) continue;
     const comercio = comercioDe(d, u.id);
     if ((tipo === 'comercios') !== !!comercio) continue;
     const pontos = (d.carteiras[u.id]?.hist ?? []).filter((h) => h.t >= ini && h.t < fim && contaNoRanking(h)).reduce((s, h) => s + h.v, 0);

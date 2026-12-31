@@ -852,3 +852,9 @@ a.chip { text-decoration: none; }
 .radar-svg .onda { stroke: var(--ponto); transform-origin: 100px 100px; animation: radar-onda 1.8s ease-out infinite; }
 @keyframes radar-onda { from { transform: scale(.1); opacity: .9; } to { transform: scale(1); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .chamada, .radar-svg .onda { animation: none; } }
+
+/* ================= Amarelinho (emprego fixo) ================= */
+.amarelinho-link { background: #FFD60A; border-color: #0B0B0B; color: #0B0B0B; text-decoration: none; }
+.amarelinho-topo { background: #FFD60A; color: #0B0B0B; padding: 16px 16px 14px; margin: 8px 0 14px; border-top: 3px double #0B0B0B; border-bottom: 3px double #0B0B0B; }
+.amarelinho-topo h1 { margin: 0; font-size: 36px; font-weight: 900; color: inherit; }
+.amarelinho-topo p { margin: 2px 0 0; font-weight: 600; }

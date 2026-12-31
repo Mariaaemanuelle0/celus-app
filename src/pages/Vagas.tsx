@@ -3,19 +3,19 @@
 import { useState } from 'react';
 import { RadarChamada, ReceberChamadas } from '../components/Chamada';
 import { ComoChegar } from '../components/Rota';
-import { deInput, diaInput, horaMin, somarDias } from '../lib/compromissos';
+import { deInput, diaInput, quandoVaga, somarDias } from '../lib/compromissos';
 import { formatarDistancia } from '../lib/geo';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { CATEGORIAS, EMPREGOS, PROFISSOES, REGIMES, UNIDADES_VAGA, nomeVaga, pagamentoVaga } from '../data/catalogo';
 import type { Candidatura, RegimeVaga, TipoVaga, Vaga } from '../data/types';
 import { EscolherLocal } from '../components/EscolherLocal';
 import { BlocoCurriculo } from '../components/BlocoCurriculo';
 import { IconeVaga, corVaga, rotuloTipoVaga } from '../components/Vagas';
-import { Voltar, toast, useLocalizacao } from '../components/ui';
+import { Voltar, avisar, toast, useLocalizacao } from '../components/ui';
 import { centroPiloto, type Ponto } from '../lib/geo';
 import { nomeCurto } from '../lib/ranking';
 import { useDB, useUsuario } from '../store/db';
-import { candidatar, decidirCandidato, desistir, desistirFreela, salvarFuncoes, encerrarVaga, mensagemVaga, publicarVaga } from '../store/vagas';
+import { candidatar, decidirCandidato, desistir, desistirFreela, alternarFuncao, encerrarVaga, mensagemVaga, publicarVaga } from '../store/vagas';
 
 const quando = (t: number) => new Date(t).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 
@@ -59,12 +59,12 @@ function Candidatar({ v, minha }: { v: Vaga; minha?: Candidatura }) {
     <div className="box" style={{ padding: 14, marginTop: 14 }}>
       <b>{{ enviada: 'Candidatura enviada', escolhida: 'Você foi escolhido!', recusada: 'A vaga seguiu com outra pessoa' }[minha.status]}</b>
       <p className="hint" style={{ margin: '4px 0 0' }}>{minha.status === 'enviada' ? `Enviada em ${quando(minha.t)}. Avisamos você quando ${v.contratante} responder.` : minha.status === 'escolhida' ? 'Combine os detalhes na conversa abaixo.' : 'Obrigado por se candidatar. Tem mais vagas no mapa.'}</p>
-      {minha.status === 'enviada' && <button className="btn sm ghost" style={{ marginTop: 10 }} onClick={() => { desistir(v.id); toast('Candidatura retirada'); }}>Retirar candidatura</button>}
+      {minha.status === 'enviada' && <button className="btn sm ghost" style={{ marginTop: 10 }} onClick={() => avisar(desistir(v.id), 'Candidatura retirada')}>Retirar candidatura</button>}
       {minha.status === 'escolhida' && <>
         {v.status === 'aprovado' && <ComoChegar lat={v.lat} lng={v.lng} rotulo="Ir até o trabalho" />}
         <Conversa c={minha} />
         {v.tipo === 'freela' && v.status === 'aprovado' && (sair
-          ? <div className="alerta warn" style={{ marginTop: 12 }}>Quem contratou vai ser avisado e a vaga volta a chamar outras pessoas.<div className="row" style={{ marginTop: 8 }}><button className="btn sm" onClick={() => { desistirFreela(v.id); toast('Avisamos quem contratou'); }}>Confirmar</button><button className="btn sm ghost" onClick={() => setSair(false)}>Voltar</button></div></div>
+          ? <div className="alerta warn" style={{ marginTop: 12 }}>Quem contratou vai ser avisado e a vaga volta a chamar outras pessoas.<div className="row" style={{ marginTop: 8 }}><button className="btn sm" onClick={() => avisar(desistirFreela(v.id), 'Avisamos quem contratou')}>Confirmar</button><button className="btn sm ghost" onClick={() => setSair(false)}>Voltar</button></div></div>
           : <button className="btn sm ghost" style={{ marginTop: 12 }} onClick={() => setSair(true)}>Não posso mais ir</button>)}
       </>}
     </div>
@@ -79,7 +79,7 @@ function Candidatar({ v, minha }: { v: Vaga; minha?: Candidatura }) {
         : <p className="hint" style={{ marginTop: -6 }}>Quem tem currículo é escolhido mais vezes. <Link to="/perfil/curriculo">Montar meu currículo</Link></p>}
       <label className="campo">Mensagem para quem contrata (opcional)<textarea id="vaga-msg" rows={3} maxLength={400} value={msg} onChange={(e) => setMsg(e.target.value)} placeholder="Ex.: Já trabalhei em buffet por 2 anos e tenho a roupa preta." /></label>
       {erro && <p className="erro">{erro}</p>}
-      <button className="btn" onClick={() => { const r = candidatar(v.id, msg); if (r.ok) { toast('Candidatura enviada'); setErro(''); } else setErro(r.erro); }}>Candidatar-me</button>
+      <button className="btn" onClick={async () => { const r = await candidatar(v.id, msg); if (r.ok) { toast('Candidatura enviada'); setErro(''); } else setErro(r.erro); }}>Candidatar-me</button>
       <p className="hint" style={{ marginTop: 8 }}>Ninguém cobra para você se candidatar. Se pedirem dinheiro, denuncie.</p>
     </div>
   );
@@ -98,7 +98,7 @@ function Candidatos({ v, cands }: { v: Vaga; cands: Candidatura[] }) {
         return (
           <div key={c.id} className="box vaga-cand" style={{ padding: 14 }}>
             <div className="row" style={{ flexWrap: 'nowrap' }}>
-              <div className="sp"><b>{p ? nomeCurto(p.nome) : 'Pessoa'}</b><div className="hint">{cv?.titulo || 'Sem currículo'}. {c.aceitouAKm !== undefined ? `Aceitou a chamada a ${formatarDistancia(c.aceitouAKm)}` : quando(c.t)}</div></div>
+              <div className="sp"><b>{p ? nomeCurto(p.nome) : 'Pessoa'}</b><div className="hint">{cv?.titulo || (p?.doServidor ? 'Currículo não compartilhado' : 'Sem currículo')}. {c.aceitouAKm !== undefined ? `Aceitou a chamada a ${formatarDistancia(c.aceitouAKm)}` : quando(c.t)}</div></div>
               <span className={`vaga-st ${c.status}`}>{{ enviada: 'Nova', escolhida: 'Escolhida', recusada: 'Recusada' }[c.status]}</span>
             </div>
             {c.mensagem && <p style={{ margin: '8px 0 0' }}>“{c.mensagem}”</p>}
@@ -106,8 +106,8 @@ function Candidatos({ v, cands }: { v: Vaga; cands: Candidatura[] }) {
               {cv && <button className="btn sm ghost" onClick={() => setAberto(aberto === c.id ? null : c.id)}>{aberto === c.id ? 'Fechar currículo' : 'Ver currículo'}</button>}
               <Link className="btn sm ghost" to={`/pessoa/${c.userId}`}>Perfil</Link>
               {c.status === 'enviada' && <>
-                <button className="btn sm" onClick={() => { decidirCandidato(c.id, 'escolhida'); toast('Pessoa escolhida. Avisamos ela.'); }}>Escolher</button>
-                <button className="btn sm ghost" onClick={() => decidirCandidato(c.id, 'recusada')}>Recusar</button>
+                <button className="btn sm" onClick={() => avisar(decidirCandidato(c.id, 'escolhida'), 'Pessoa escolhida. Avisamos ela.')}>Escolher</button>
+                <button className="btn sm ghost" onClick={() => avisar(decidirCandidato(c.id, 'recusada'))}>Recusar</button>
               </>}
             </div>
             {aberto === c.id && cv && <div style={{ marginTop: 12 }}><BlocoCurriculo c={cv} /></div>}
@@ -115,7 +115,7 @@ function Candidatos({ v, cands }: { v: Vaga; cands: Candidatura[] }) {
           </div>
         );
       })}</div>
-      {v.status !== 'encerrada' && <button className="btn ghost" style={{ marginTop: 16 }} onClick={() => { encerrarVaga(v.id); toast('Vaga encerrada'); }}>Encerrar vaga</button>}
+      {v.status !== 'encerrada' && <button className="btn ghost" style={{ marginTop: 16 }} onClick={() => avisar(encerrarVaga(v.id), 'Vaga encerrada')}>Encerrar vaga</button>}
     </>
   );
 }
@@ -123,6 +123,7 @@ function Candidatos({ v, cands }: { v: Vaga; cands: Candidatura[] }) {
 function Conversa({ c }: { c: Candidatura }) {
   const u = useUsuario()!;
   const [txt, setTxt] = useState('');
+  const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState('');
   return (
     <div className="vaga-conversa">
@@ -131,7 +132,7 @@ function Conversa({ c }: { c: Candidatura }) {
       {!c.conversa?.length && <p className="hint" style={{ margin: '0 0 8px' }}>Combinem horário, local e o que levar. Telefone e links ficam de fora.</p>}
       <div className="row" style={{ flexWrap: 'nowrap', gap: 8 }}>
         <input className="sp" aria-label="Mensagem" value={txt} maxLength={500} onChange={(e) => setTxt(e.target.value)} placeholder="Escreva aqui" />
-        <button className="btn sm" onClick={() => { const r = mensagemVaga(c.id, txt); if (r.ok) { setTxt(''); setErro(''); } else setErro(r.erro); }}>Enviar</button>
+        <button className="btn sm" disabled={enviando} onClick={async () => { setEnviando(true); const r = await mensagemVaga(c.id, txt); setEnviando(false); if (r.ok) { setTxt(''); setErro(''); } else setErro(r.erro); }}>Enviar</button>
       </div>
       {erro && <p className="erro">{erro}</p>}
     </div>
@@ -147,24 +148,28 @@ export function PublicarVaga() {
   const u = useUsuario()!;
   const gps = useLocalizacao();
   const nav = useNavigate();
+  const [params] = useSearchParams();
   const [f, setF] = useState<Rascunho>({
-    tipo: 'freela', nicho: 'restaurante', profissao: Object.keys(PROFISSOES.restaurante)[0], profissaoLivre: '', titulo: '', descricao: '', contratante: u.nome,
+    tipo: params.get('tipo') === 'fixa' ? 'fixa' : 'freela', nicho: 'restaurante', profissao: Object.keys(PROFISSOES.restaurante)[0], profissaoLivre: '', titulo: '', descricao: '', contratante: u.nome,
     bairro: '', local: null, pagamento: '', unidade: 'servico', dia: diaInput(Date.now()), de: '', ate: '', chamar: true, regime: 'clt', jornada: '', quantidade: '1',
   });
   const [erro, setErro] = useState('');
+  const [enviando, setEnviando] = useState(false);
   const set = <K extends keyof Rascunho>(k: K, val: Rascunho[K]) => setF((x) => ({ ...x, [k]: val }));
   const fixa = f.tipo === 'fixa';
-  const enviar = () => {
+  const enviar = async () => {
     const onde = f.local ?? gps ?? centroPiloto();
     if (!fixa && (!f.dia || !f.de || !f.ate || f.de === f.ate)) return setErro('Diga o dia e o horário do trabalho.');
     const inicio = fixa ? undefined : deInput(f.dia, f.de);
     // Terminou "antes" de começar: o trabalho vira a noite.
     const fim = fixa ? undefined : deInput(f.ate < f.de ? diaInput(somarDias(deInput(f.dia), 1)) : f.dia, f.ate);
-    const r = publicarVaga({
+    setEnviando(true);
+    const r = await publicarVaga({
       tipo: f.tipo, nicho: f.nicho, profissao: f.profissao, profissaoLivre: f.profissaoLivre, titulo: f.titulo, descricao: f.descricao, contratante: f.contratante,
       bairro: f.bairro, lat: onde.lat, lng: onde.lng, pagamento: Number(f.pagamento.replace(/\D/g, '')) || 0, unidade: fixa ? 'mes' : f.unidade,
-      quando: inicio && fim ? `${new Date(inicio).toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' })}, das ${horaMin(inicio)} às ${horaMin(fim)}` : undefined, inicio, fim, chamarAoAprovar: !fixa && f.chamar, regime: f.regime, jornada: f.jornada, quantidade: Number(f.quantidade) || 1,
+      quando: inicio && fim ? quandoVaga(inicio, fim) : undefined, inicio, fim, chamarAoAprovar: !fixa && f.chamar, regime: f.regime, jornada: f.jornada, quantidade: Number(f.quantidade) || 1,
     });
+    setEnviando(false);
     if (!r.ok) { setErro(r.erro); return; }
     toast('Vaga enviada para a curadoria');
     nav(`/vaga/${r.id}`);
@@ -213,7 +218,7 @@ export function PublicarVaga() {
           <EscolherLocal valor={f.local ?? gps ?? centroPiloto()} gps={gps} onChange={(p) => set('local', p)} /></div>
         <p className="hint">Sem telefone, e-mail ou link no texto: quem se candidata fala com você pelo app. Nunca cobre nada de quem se candidata.</p>
         {erro && <p className="erro">{erro}</p>}
-        <button className="btn" onClick={enviar}>Enviar para aprovação</button>
+        <button className="btn" disabled={enviando} onClick={enviar}>Enviar para aprovação</button>
       </div>
     </>
   );
@@ -223,7 +228,6 @@ export function PublicarVaga() {
 export function FuncoesFreela() {
   const u = useUsuario()!;
   const marcadas = u.freela?.funcoes ?? [];
-  const alternar = (f: string) => salvarFuncoes(marcadas.includes(f) ? marcadas.filter((x) => x !== f) : [...marcadas, f]);
   return (
     <>
       <Voltar para="/renda" />
@@ -232,7 +236,7 @@ export function FuncoesFreela() {
       <ReceberChamadas />
       {Object.entries(CATEGORIAS.servicos.subs).filter(([k]) => PROFISSOES[k]).map(([k, n]) => (
         <div key={k} style={{ marginTop: 18 }}><div className="flabel">{n}</div><div className="chips">{Object.entries(PROFISSOES[k]).filter(([p]) => p !== 'outro').map(([p, nome]) => (
-          <button type="button" key={p} className="chip" aria-pressed={marcadas.includes(`${k}/${p}`)} onClick={() => alternar(`${k}/${p}`)}>{nome}</button>
+          <button type="button" key={p} className="chip" aria-pressed={marcadas.includes(`${k}/${p}`)} onClick={() => avisar(alternarFuncao(`${k}/${p}`))}>{nome}</button>
         ))}</div></div>
       ))}
       <p className="hint" style={{ marginTop: 18 }}>Sua localização é usada só enquanto as chamadas estão ligadas. Quem contrata vê a distância, nunca o seu endereço.</p>

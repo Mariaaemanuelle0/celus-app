@@ -28,6 +28,7 @@ Leia antes de qualquer tarefa:
 - `npm run dev` — servidor local
 - `npm run build` — checagem de tipos + build de produção
 - `npm run teste:fluxos` — testes de ponta a ponta. Rodar antes de cada publicação: `npm run build:teste` (sempre no modo demonstração, nunca toca no Supabase de verdade) e `npm run preview` rodando; outro endereço via `CELUS_URL`. Na primeira vez: `npx playwright install chromium`.
+- `tests/banco/`: `vagas.mjs` testa as migrações e as permissões num Postgres em memória; `servidor.mjs` + `app.cjs` testam o app com várias pessoas. Precisam do PGlite, instalado fora do projeto (`PGLITE=caminho/do/dist/index.js`).
 - Supabase: rodar os arquivos de `supabase/migrations/` em ordem no SQL Editor do painel. Com `.env` preenchido, o app usa o servidor para contas; sem ele, fica no modo demonstração.
 
 ## Identidade visual
